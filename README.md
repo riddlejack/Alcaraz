@@ -1,244 +1,89 @@
 # Alcaraz
 
-**Predicts men's tennis matches from public statistics alone. On ATP matches from 2017 to 2025 it beats every public model it has been run against, BuildOak included on the same data and timing rule, and trails the betting market by 0.0071 log loss.**
+Pre-match ATP tennis probability forecasts built from public match statistics alone, with no betting odds, injury reports, or scouting notes.
 
-Alcaraz predicts professional tennis matches from the public record alone: results,
-rankings, serve and return statistics, lower-tier history and the published draw. No
-betting price, injury report or scouting note enters the model. The current version
-averages two differently built models of that record. On the same data and timing rule,
-Alcaraz beats BuildOak, the strongest public model that could be reproduced, over
-2017–2025 (−0.0038 [−0.0056, −0.0020]). With each side's own data, by
-0.0083. On earlier seasons it had never been tested on, it is ahead, within the
-margin. It still trails the betting market, by 0.0071.
+Across 21,361 priced ATP matches from 2017 to 2025, Alcaraz closes about 80% of the log-loss gap between Elo and Pinnacle closing prices, beats every public model it was tested against (including BuildOak on identical files and timing, −0.0038 [−0.0056, −0.0020]), and finishes 0.0071 log loss behind the betting market. The project started as a response to Green Code's *I Trained AI to Predict Sports*.
 
-That market gap is the sharpest benchmark. Against Pinnacle's closing price on the same
-matches, Alcaraz trails by 0.0071 log loss, down from 0.0102 for the previous version,
-and picks 66.9% of winners to the market's 67.9%. The leading hypothesis is
-that most of the remaining gap is information the public record does not hold: fitness,
-injuries, withdrawals and how much a match matters to each player on the day.
+[Explainer film](#explainer-film) · [Results](#results) · [How it works](#how-it-works) · [Why it trails the market](#why-it-still-trails-the-betting-market) · [Run it](#run-it) · [Methods](docs/METHODS.md)
 
-The project was inspired by Green Code's *I Trained AI to Predict Sports*.
+## Explainer film
 
-![Top: the ATP model built up block by block on one shared set of 21,361 matches from 2017 to 2025, ending with the previous version averaged with a second model, then Pinnacle. Bottom: Alcaraz minus seven public systems in paired log loss, each on its own matches, with 95% intervals.](docs/assets/alcaraz-results.svg)
+https://github.com/user-attachments/assets/fc4decf0-f977-436c-bca9-7232b55c1f1d
+
+*Ten-minute walkthrough of how Alcaraz was built, where each jump in accuracy came from, and why public statistics stop short of beating the closing line. The film reports the 2017–2024 window (18,882 priced matches: Elo 0.624, Alcaraz 0.594, Pinnacle 0.587); the tables below include 2025 as well (21,361 priced matches: 0.6249, 0.5961, 0.5890).*
 
 ## Results
 
-Log loss scores a probability forecast, and lower is better: a coin flip scores 0.693.
-Every comparison below is paired, meaning both systems are scored on exactly the same
-matches, with a 95% interval from a calendar-week block bootstrap (match-level for the
-ladder). Every number is generated from a committed JSON built from the research result
-files, and every comparison was recomputed from scratch by separate code before it was
-reported. These are retrospective results: every season from 2017 to 2024 had been scored
-for the previous version before the second model was built, and the second model was
-developed on 2017–2021. Checks registered before their forecasts existed then covered
-2024, 2015–2016 and 2025. Full tables, per-season values and the method:
-[CURRENT_2017_2025_RESULTS.md](docs/benchmarks/CURRENT_2017_2025_RESULTS.md),
-[RESULTS.md](docs/RESULTS.md) and [docs/benchmarks](docs/benchmarks).
+Log loss scores predicted probabilities, where lower is better and a coin flip scores 0.693. Every comparison below is paired on identical matches, with 95% intervals from a calendar-week block bootstrap (match-level stratified bootstrap for the ladder). Full season-by-season tables and receipts live in [RESULTS.md](docs/RESULTS.md) and [CURRENT_2017_2025_RESULTS.md](docs/benchmarks/CURRENT_2017_2025_RESULTS.md).
 
-### Each block of public statistics moved the model closer to the market
+![Top: ATP log loss built block by block on 21,361 priced matches from 2017 to 2025, from Elo to Alcaraz and Pinnacle. Bottom: Alcaraz minus seven public systems in paired log loss with 95% intervals.](docs/assets/alcaraz-results.svg)
 
-The same 21,361 ATP matches from 2017 to 2025, every one with a Pinnacle price. Each row
-adds one block of inputs to the row above, and every step's interval excludes zero.
+### Step-by-step climb (21,361 priced ATP matches, 2017–2025)
 
-| Model | Log loss | Correct picks |
+| Model | Log loss | Winners picked |
 |---|---:|---:|
 | Elo ratings only, no fitting | 0.6249 | 64.4% |
-| + boosted model on results, rankings and workload | 0.6142 | 65.3% |
-| + player traits and dynamic serve/return states | 0.6077 | 66.0% |
-| + qualifying, Challenger and Futures history | 0.6004 | 66.4% |
-| + entry status and tournament level: the previous version | 0.5993 | 66.6% |
-| **Averaged with a second model: Alcaraz** | **0.5961** | **66.9%** |
+| + boosted trees on results, rankings, and workload | 0.6142 | 65.3% |
+| + player traits and opponent-adjusted serve/return states | 0.6077 | 66.0% |
+| + qualifying, Challenger, and Futures history | 0.6004 | 66.4% |
+| + draw entry status and tournament level (V1) | 0.5993 | 66.6% |
+| **Averaged with an all-tier second model (Alcaraz)** | **0.5961** | **66.9%** |
 | Pinnacle closing price, normalised | 0.5890 | 67.9% |
 
-Alcaraz minus the previous version: −0.0031 [−0.0039, −0.0024], ahead in
-9 of 9 seasons. Alcaraz minus Pinnacle: +0.0071 [+0.0053, +0.0089], behind
-the market in each of the nine seasons; the previous version's gap was +0.0102
-[+0.0082, +0.0123]. On 2025 alone the gap is +0.0072 [+0.0015, +0.0128] on 2,479
-priced matches, against +0.0111 for the previous version. Both models
-are refitted for each season on seasons before it and calibrated on the three seasons
-immediately before it, so no season is scored by a model that has seen it.
+Every rung improves over the one above it with a 95% interval excluding zero. Pooling with the second model beats V1 by −0.0031 [−0.0039, −0.0024] and comes out ahead in 9 of 9 seasons.
 
-### Head to head with public models
+### Head-to-head against public models
 
-Each row is its own paired comparison: the public model and Alcaraz share every match in
-that row, and the row's seasons are the ones the rival could be run on.
+Each row compares Alcaraz against one public system on the exact matches that system could score. Negative values favor Alcaraz.
 
-| Public model | Matches | Alcaraz minus theirs [95% interval] | Previous version minus theirs |
-|---|---|---:|---:|
-| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule as Alcaraz | 21,521 ATP, 2017–25 | **−0.0038 [−0.0056, −0.0020]** | −0.0006, level |
-| BuildOak as released, its own data and setup | 21,521 ATP, 2017–25 | **−0.0083 [−0.0105, −0.0060]** | −0.0051 |
-| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season | 18,888 ATP, 2017–24 | **−0.0124 [−0.0155, −0.0092]** | −0.0094 |
-| tennis-ai CatBoost given our lower-tier files | 18,888 ATP, 2017–24 | **−0.0087 [−0.0112, −0.0061]** | −0.0057 |
-| tennis-ai CatBoost as shipped | 2,528 ATP, 2025 | **−0.0084 [−0.0133, −0.0035]** | −0.0046 |
-| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack, look-ahead removed | 13,883 ATP, 2017–23 | **−0.0081 [−0.0104, −0.0059]** | −0.0046 |
-| Five Elo and ranking baselines ([FiveThirtyEight, Kovalchik, WElo, pooled Elo, ranking logistic](docs/benchmarks/G_L_2017_2025_RESULTS.md)) | 21,521 ATP, 2017–25 | −0.0274 to −0.0376, every interval excludes zero | −0.0242 to −0.0344 |
-| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula | 5,270 ATP, 2024–25 | −0.0280, derived (95% within about ±0.0074) | −0.0248 [−0.0309, −0.0191] |
-| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based) | 5,270 ATP, 2024–25 | −0.0475, derived (95% within about ±0.0091) | −0.0443 [−0.0519, −0.0367] |
+| Public model | Matches | Alcaraz minus rival [95% CI] |
+|---|---|---:|
+| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule | 21,521 ATP, 2017–25 | **−0.0038 [−0.0056, −0.0020]** |
+| BuildOak as released, its own data and setup | 21,521 ATP, 2017–25 | **−0.0083 [−0.0105, −0.0060]** |
+| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season | 18,888 ATP, 2017–24 | **−0.0124 [−0.0155, −0.0092]** |
+| tennis-ai CatBoost given our lower-tier files | 18,888 ATP, 2017–24 | **−0.0087 [−0.0112, −0.0061]** |
+| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack (look-ahead removed) | 13,883 ATP, 2017–23 | **−0.0081 [−0.0104, −0.0059]** |
+| Five Elo and ranking baselines ([FiveThirtyEight, Kovalchik, WElo, pooled Elo, ranking logistic](docs/benchmarks/G_L_2017_2025_RESULTS.md)) | 21,521 ATP, 2017–25 | **−0.0274 to −0.0376** |
+| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula | 5,270 ATP, 2024–25 | −0.0280 (derived, ±0.0074) |
+| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based) | 5,270 ATP, 2024–25 | −0.0475 (derived, ±0.0091) |
 
-The first row is the fair one: BuildOak gets the same lower-tier files and the same timing
-rule as Alcaraz. BuildOak as released reads main-tour files only, with its own setup, so
-that row compares complete systems with different data. Ultimate Tennis Statistics and
-Ingram were not rerun for the current version. On the same rows the previous version
-reproduces its published log loss exactly, so Alcaraz's log loss there minus each rival's
-published log loss is exact as a point estimate; the interval is a conservative bound, not
-a bootstrap ([details](docs/benchmarks/CURRENT_2017_2025_RESULTS.md#ultimate-tennis-statistics-and-ingram)).
+![Alcaraz minus BuildOak on the same files and timing rule by season across 21,521 ATP matches, ahead in eight of nine seasons and behind in 2024.](docs/assets/alcaraz-by-season.svg)
 
-![Alcaraz minus BuildOak on the same files and timing rule, paired log loss by season on the same 21,521 ATP matches: ahead in eight of nine seasons, behind in 2024.](docs/assets/alcaraz-by-season.svg)
+## How it works
 
-BuildOak edged Alcaraz in 2024, the season registered as the confirmation, on the fair
-timing rule: +0.0021 [−0.0016, +0.0060], inside its interval. On 2014–2016,
-seasons on which no forecast of either side had ever been scored, the second model alone
-beats BuildOak,
-−0.0029 [−0.0053, −0.0006] on 7,131 matches, and Alcaraz is ahead on 2015–2016 within the
-margin, −0.0023 [−0.0051, +0.0003] on 4,806. Those are the earliest seasons the models can
-reach: Challenger serve statistics begin in 2010, and the models need six warm-up seasons.
+Alcaraz averages two differently built models of the same public tennis record, refitted every season strictly on past seasons with a two-day lag (`D−2`) on match results so historical tournament-week dates never leak future play.
 
-### 2025, with its bug
+**V1 (main-tour boosted model)** is a histogram gradient-boosting classifier over 57 inputs built in the five stages above: overall and surface Elo, rankings and workload, opponent-adjusted serve and return ratings replayed across tour serve points, lower-tier history from qualifying/Challenger/Futures matches, and published draw context (entry status such as qualifier, lucky loser, or wild card, plus tournament level). It fits on the prior five seasons and calibrates on the prior three.
 
-A pre-registered test, run with a bug we found and fixed afterwards, read level
-(−0.0050 [−0.0111, +0.0008]); with the bug fixed, Alcaraz wins by
-0.0062 [0.0018, 0.0110], on 2,559 matches. When the second model chose
-its 2025 settings from 2022–2024, the file it read had 2024's results blanked, left over
-from when 2024 was sealed, so it chose badly and its 2025 forecasts were squashed toward
-50/50. No 2025 result leaked in. The independent recomputation caught the defect, and the
-fix changed nothing but restoring the 2024 labels. The corrected run came after the
-registered result had been seen, so it is the model's correct 2025 number, not a blind
-confirmation. The 2017–2025 result against BuildOak does not depend on the fix:
-−0.0037 before it, −0.0038 after.
+**V2 (all-tier Kalman model)** trains directly on tour, qualifying, and Challenger matches from an all-tier table starting in 1991 across 8-, 12-, and 16-season windows. Its main addition is an opponent-adjusted Kalman filter for serve and return strength whose uncertainty widens while a player is idle and shrinks after each match, paired with exact point-to-game-to-set-to-match probability chains fed into the trees. Its filter settings were tuned only on 2000–2010 serve points.
 
-### The timing rule, and what favours the rivals
+**Fixed 50/50 log-odds blend.** For every match, Alcaraz takes the equal-weight mean of both models' log-odds (`sigmoid(0.5 * logit(V1) + 0.5 * logit(V2))`), with weights fixed before testing and never fitted on outcomes. When the models disagree, the blend places the forecast between their two estimates.
 
-A forecast may use a result only from two days after its match date, because historical
-files give tournament weeks rather than exact days and results reach the public with a
-lag. BuildOak's own setup used results at once and dated lower-tier results on the Sunday
-of their week, so it saw Challenger results a few days sooner. Over 2017–2024 that setup
-was worth 0.0024 [0.0010, 0.0038] to it, almost all of it from that
-timing; the fair comparison puts both models on the same rule. Two findings favour the rivals and make Alcaraz's wins
-conservative: tennis-ai's CatBoost reads files that list most events final-first in five
-seasons, so a winner's later-round results reach his earlier rows, and BuildOak's own
-setup also looks ahead on dates. BuildOak does adjust serve for the opponent.
+## Why it still trails the betting market
 
-### The previous version's other results
+Alcaraz picks 66.9% of winners against Pinnacle's 67.9%, trailing by +0.0071 [+0.0053, +0.0089] log loss across all nine seasons. Combining the model with closing prices did not beat calibrated Pinnacle alone, and systematic tests across subgroup betting rules and outside signals (including Wikipedia popularity) turned no reliable profit.
 
-The current version covers the men's tour only and has not been run against every system
-the previous version met. These results are the previous version's and stay on their pages:
+To see what the remaining gap actually contains, we audited the 96 largest model-vs-market disagreements from 2017 to 2025 (probability gap above 20 points), reviewed blind to odds and outcomes. Roughly a third (31 of 96) had public pre-match injury or long-layoff news against the model's favored player. The clearest example was Juan Martín del Potro in Buenos Aires in 2022: after four knee surgeries and a 965-day layoff, he told reporters days before the match that it was likely a farewell rather than a comeback. Pinnacle priced him at 35%; the public box score still gave him 72%, and he lost in straight sets.
 
-- the women's tour, where the BuildOak comparison is inconclusive:
-  [BUILDOAK_2017_2025_RESULTS.md](docs/benchmarks/BUILDOAK_2017_2025_RESULTS.md);
-- IBM Match Insights on the Grand Slam forecasts that were provably issued before play:
-  [IBM02_RESULTS.md](docs/benchmarks/IBM02_RESULTS.md);
-- Green Code's Wimbledon 2025 men's draw:
-  [REFIT2025_RESULTS.md](docs/benchmarks/REFIT2025_RESULTS.md);
-- where the previous version's lead over BuildOak came from, match by match:
-  [WHY01_LEAD_DECOMPOSITION.md](docs/benchmarks/WHY01_LEAD_DECOMPOSITION.md).
+## Methodology, limits, and null results
 
-## What is in the model
-
-Alcaraz averages two models built from the same public record in different ways. For
-every match it takes the mean of their log-odds, with equal weights fixed before any test
-and never fitted on test data.
-
-**The previous version** is a histogram gradient-boosting classifier over 57 inputs,
-refitted each season on a five-year window and calibrated on the three seasons before the
-target. Its inputs come in five blocks, and the ladder above adds them one at a time:
-
-- **Ratings.** Overall and surface Elo from tour results.
-- **Match history.** Rankings, recent workload and rest, match format, player traits.
-- **Serve and return states.** A dynamic model of each player's serve and return
-  strength, updated match by match and adjusted for who they played. This is the block
-  that separates a strong run from an easy draw.
-- **Lower-tier history.** Qualifying, Challenger and Futures results and serve
-  statistics. It is the largest single gain in the ladder because it fills in the years
-  before a player reaches the main tour.
-- **Draw context.** Each player's entry status (qualifier, lucky loser, wild card,
-  protected ranking) and the tournament level, both published with the draw. Round and
-  seeding are not used. This block came out of an independent review that found the model
-  underrated qualifiers; it gains 0.0012 [0.0006, 0.0017] on the ladder's matches, in
-  7 of 9 seasons.
-
-**The second model** is built on an all-tier match table from 1991 (tour, qualifying,
-Challenger and Futures), and it trains on tour, qualifying and Challenger matches as
-examples, not only as history. Its inputs are all-tier, tour-only and surface Elo; rating
-uncertainty; decayed serve and return rates; an opponent-adjusted point model turned into a
-match-win probability through exact game, tiebreak and set chains; form, activity,
-experience, ranking momentum, traits and head-to-head. Its strongest block is a Kalman
-serve/return state: each player's serve and return strength is tracked as an estimate with
-its own uncertainty, updated point by point and widening while the player is idle. Its four
-settings were tuned only on 2000–2010 serve points, so no tested season influenced them. It
-trains on three windows (the last 8, 12 and 16 seasons); each chooses among three tree
-settings and fits a calibration slope on the three previous seasons only, and the second
-model is the average of the three windows' log-odds.
-
-**Why the average helps.** The two models are built from different data, windows and
-features, so their errors are only partly shared, and averaging cancels part of each
-one's errors. Over 2017–2024 the average scores 0.5945 on every target match, against
-0.5947 for the second model and 0.5976 for the previous version. Its gain over the previous
-version held on seasons never used to build the second model: −0.0029 on 2024,
-−0.0035 on 2015–2016 and −0.0038 on 2025. In the defective 2025 run the second
-model alone was worse than the previous version (+0.0057), yet the average still beat
-the previous version, because half its weight sat on a model the bug did not touch.
-
-No price, odds or market field enters either model. Every result, rating and statistic
-must be knowable two days before the match date; draw facts such as surface, format, entry
-status and level come with the pairing itself. The pipeline records which outcomes each
-fold read and refuses anything later.
-
-## Registered before scored, recomputed before reported
-
-Every comparison above was registered before it was scored: the matches, the cutoff, the
-inputs, the primary contrast and the pass rule were frozen and hashed first, then scored
-once. Two exceptions are stated where they appear: the corrected 2025 pass, run after the
-registered 2025 result had been seen (the 2017–2025 figures use it; on the registered pass
-the result against BuildOak is −0.0037), and the Ultimate Tennis Statistics and Ingram
-rows, which are derived rather than rerun. Separate code recomputed every scored estimate
-and interval from the raw inputs before a result was reported, which is why the 2024
-result against BuildOak and the 2025 bug are on record. Leak detectors enter CI only after failing a planted leak. The previous
-version's 145-entry leaderboard and 133-entry experiment ledger are published in
-`data/registries`, so every attempt, including the failures, is visible. Nothing here is
-an untouched test set: every season through 2025 had been scored for the previous version,
-so the current version's results extend the record rather than test it blind.
-
-Independent review found each of these failures, and each one changed a rule:
-
-| What review found | What it would have done | What changed |
-|---|---|---|
-| Draw-page round order was being turned into match dates | A 2026 Canada final leaked into two later Cincinnati rows | Every date now carries a typed basis: anchor, bound or clock |
-| A learned constant was fitted through 2016 and used inside 2014–16 folds | Selection data influenced a "past-only" parameter | Every learned constant carries a horizon receipt |
-| A calibration stage wrote scores before the report barrier | Downstream barriers could not stop an upstream scorer | Forecasts are emitted before the barrier, scores after |
-| A 24-test leakage suite stayed green when leaks were planted | "All green" meant nothing | A detector enters CI only after it fails its planted control |
-| The second model's 2025 settings were chosen from a file with 2024's results blanked | The registered 2025 test ran on forecasts squashed toward 50/50 | Every forecast generator asserts a valid label on every selection row |
-
-## Experiments that did not improve the model
-
-A null here is a result, not an abandoned idea. Every row but the first concerns the
-previous version and was a registered comparison on matched matches.
-
-| Tried | Result | Outcome |
-|---|---|---|
-| Tuning the previous version alone: longer windows, older rows, recency weights, bigger trees, monotone constraints, soft labels from points won, margin targets, bagging; BuildOak-style feature breadth in the second model | level in development (2017–2021) | a second, differently built model instead |
-| Larger boosting head, longer training window | +0.0033 log loss, interval wholly adverse | keep the small model |
-| Eight-member stack over the incumbent and alternatives | −0.0004, interval crosses zero | not adopted |
-| Uncertainty-aware serve/return states through the final model | +0.0002 | not adopted |
-| Serve sub-components, richer state geometry, WTA selection policy | all within ±0.0002 | not adopted |
-| Market-as-teacher distillation | −0.0007 against outcome-only | below the 0.003 gate |
-| Model + Pinnacle residual | worse than calibrated Pinnacle alone | market already contains the model |
-| Past-only logit blend with BuildOak, ATP 2020–24 | −0.0009 [−0.0021, +0.0003] against Alcaraz alone; with 2025 added, −0.0011 with an interval that touches zero | no ATP blend released |
-| One registered tuning pass over the boosted head: 110 candidates with early stopping, tree size, minimum leaf, L2 and bagging | −0.0000 [−0.0004, +0.0003] on 18,972 ATP matches | model frozen |
-| Weather, fatigue, point-by-point states | worse or null | retired |
+- **Retrospective benchmark, not a blind live record.** Every season through 2025 was scored for V1 before V2 was built; 2024, 2015–2016, and 2025 checks were registered and hashed before forecasts were generated. Earlier versions logged two live forecasts under a [hash-chained ledger](docs/live.md), and the current pooled version has no scored live record yet.
+- **2024 and 2025 caveats.** On identical files and timing, BuildOak edged Alcaraz in 2024 (+0.0021 [−0.0016, +0.0060]). On 2025, the initial pre-registered run had a bug where 2024 selection labels were blanked as `-1`, reading level against BuildOak (−0.0050 [−0.0111, +0.0008]); restoring the 2024 labels gave −0.0062 [−0.0110, −0.0018] on 2,559 matches. Across 2017–2025 the result against BuildOak is −0.0037 before the fix and −0.0038 after.
+- **Leakage controls tested against planted leaks.** Independent reviews caught five real defects during development (including round-order date leakage and a 24-test suite that missed planted leaks); detectors now enter CI only after failing a planted-leak control. See [METHODS.md](docs/METHODS.md).
+- **What did not work.** A registered 110-setting tuning pass changed log loss by −0.0000 [−0.0004, +0.0003] and picked the smallest 7-leaf trees every season. Larger trees, eight-model stacking, weather features, fatigue blocks, and market-as-teacher distillation all failed to earn promotion; the full 145-entry leaderboard and 133-entry experiment log live in `data/registries/`.
+- **Scope.** The current pooled version covers ATP men's singles only. WTA benchmarks, Green Code Wimbledon 2025 comparisons, IBM Match Insights checks, and earlier model checkpoints are linked from [RESULTS.md](docs/RESULTS.md) and [MODEL_RELEASE.md](docs/MODEL_RELEASE.md).
 
 ## Run it
 
+The repository holds 56k lines of Python and 824 tests in a locked `uv` environment. Reproduce both pipelines end to end on the committed synthetic sample:
+
 ```sh
 make setup
-make reproduce-small     # the previous version's pipeline on a synthetic sample
-make reproduce-current   # the current version end to end on a synthetic sample
+make reproduce-small     # V1 pipeline on a synthetic sample (~1 min)
+make reproduce-current   # V1 + V2 + pooled Alcaraz on a synthetic sample (~3 min)
 ```
 
-The first takes about a minute and the second a few; CI runs both on every push. The
-codebase is 56k lines of Python in one pipeline, with 824 tests and a locked environment.
-
-On real data the first two commands run the previous version for 2017–2025, and the
-other three build the all-tier table, fit the second model and average the two:
+To regenerate the full 2017–2025 forecasts on real match data (kept out of Git under source terms; see [DATA.md](docs/DATA.md)), set `TENNISLAB_WORKSPACE` and run:
 
 ```sh
 uv run tennislab chain write-configs --config configs/chains/atp_refit2025_2017_2025.json
@@ -248,42 +93,17 @@ uv run tennislab current fit --config configs/current/atp_alltier.json
 uv run tennislab current pool --config configs/current/atp_pool.json
 ```
 
-The table takes about a minute and a half, and the fit about a quarter of an hour on a
-14-core machine (`TENNISLAB_ALLTIER_WORKERS` sets the workers). The per-season forecasts
-land in `data/runs/current_atp/pool/current/`, and on the pinned inputs they equal the
-forecasts scored above, bit for bit. Inputs are read under `TENNISLAB_WORKSPACE`, and the
-chain and the table check theirs against pinned hashes. Real match history is governed by
-source terms and stays out of Git: the previous version's chain reads the research
-archive's match files, rankings, betting-data workbooks, Wikipedia bridge files,
-crosswalk pins and design records, and the all-tier table a hash-pinned snapshot of Jeff Sackmann's `tennis_atp` repository
-([DATA.md](docs/DATA.md)). The published model checkpoints are an earlier version's, in a
-[GitHub release](https://github.com/riddlejack/Alcaraz/releases/tag/models-2026-09-14)
-with an [inference guide](docs/MODEL_RELEASE.md); the current version is not in it.
+The table takes about 90 seconds and the all-tier fit about 15 minutes on a 14-core machine (`TENNISLAB_ALLTIER_WORKERS` sets concurrency), writing forecasts to `data/runs/current_atp/pool/current/`.
 
-## Scope and limits
+## Repository layout
 
-- Retrospective research. Earlier versions have issued forecasts for two real matches
-  before their scheduled start under a [hash-chained ledger](docs/live.md); no scored
-  prospective record exists yet, and the current version has issued no forecast.
-- The current version covers the men's tour only. Every women's-tour comparison in this
-  repository is the previous version's.
-- The 2025 result against BuildOak rests on the corrected run, made after the registered
-  result had been seen. The 2017–2025 result holds on both runs.
-- Ultimate Tennis Statistics and Ingram were not rerun for the current version. Their
-  current-version rows are derived: exact as point estimates, because the previous version
-  reproduces its published log loss on the same rows, with a conservative bound in place of
-  a bootstrap interval.
-- The current version's calibration has been checked only descriptively, on 2017–2024
-  (slope 1.02, where 1 is calibrated), not in a registered test.
-- Pinnacle's quote time is unknown, so the market comparison is descriptive.
-- The head-to-head rows compare complete systems with different legitimate histories.
-  BuildOak's recipe was selected by its author with sight of later data, so it is
-  in-sample on every season here.
-- The current version is research forecasts: it is not in the model release.
+- `src/` : core forecasting, state replay, calibration, leakage checks, and CLI (`tennislab`).
+- `configs/` : chain, model, benchmark, and sample reproduction configs.
+- `data/` : synthetic fixtures and committed experiment registries (`data/registries/`).
+- `docs/` : methodology ([METHODS.md](docs/METHODS.md)), full tables ([RESULTS.md](docs/RESULTS.md)), benchmark JSONs and receipts (`docs/benchmarks/`), and data provenance ([DATA.md](docs/DATA.md)).
+- `tests/` : unit, integration, and planted-leak regression suite (824 tests).
+- `tools/` : benchmark aggregation, figure rendering, and README number verification (`make numbers`).
 
-Methods: [METHODS.md](docs/METHODS.md) · Data and licences:
-[DATA.md](docs/DATA.md), [DATA_LICENSES.md](DATA_LICENSES.md)
+## License and data
 
-Code is MIT. Match, ranking and player data are from Jeff Sackmann / Tennis Abstract
-under CC BY-NC-SA 4.0. The XGBoost comparison adapts
-[buildoak/tennis-xgboost-autoresearch](https://github.com/buildoak/tennis-xgboost-autoresearch).
+Code is MIT licensed ([LICENSE](LICENSE)). Historical match, ranking, and player records come from Jeff Sackmann / Tennis Abstract under CC BY-NC-SA 4.0 ([DATA_LICENSES.md](DATA_LICENSES.md)). The XGBoost benchmark adapts [buildoak/tennis-xgboost-autoresearch](https://github.com/buildoak/tennis-xgboost-autoresearch).

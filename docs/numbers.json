@@ -28,6 +28,14 @@
       "strict": true,
       "allowed": [
         {
+          "text": "80%",
+          "reason": "approximate share of Elo-to-Pinnacle gap closed: (0.6249 - 0.5961)/(0.6249 - 0.5890) = 80.3% (2017-2025) and 80.8% (2017-2024)"
+        },
+        {
+          "text": "20%",
+          "reason": "complement of ~80% gap closed"
+        },
+        {
           "text": "95%",
           "reason": "interval level (method constant)"
         },
@@ -37,122 +45,145 @@
         },
         {
           "text": "57",
-          "reason": "model input count, stated only in text (docs/benchmarks/tune01.json systems.tune01.role: 'bundle (57 model columns)')"
+          "reason": "model input count (docs/benchmarks/tune01.json systems.tune01.role: 'bundle (57 model columns)')"
+        },
+        {
+          "text": "8",
+          "reason": "second model training window, 8 seasons (method constant)"
+        },
+        {
+          "text": "12",
+          "reason": "second model training window, 12 seasons (method constant)"
+        },
+        {
+          "text": "16",
+          "reason": "second model training window, 16 seasons (method constant)"
+        },
+        {
+          "text": "50",
+          "reason": "equal 50/50 blend weight (method constant)"
+        },
+        {
+          "text": "7",
+          "reason": "smallest leaf count in TUNE01 menu (7 leaves)"
+        },
+        {
+          "text": "24",
+          "reason": "size of the legacy leakage test suite found blind during review"
+        },
+        {
+          "text": "56k",
+          "reason": "NO JSON: tracked src/ Python lines (55,770 on 2026-11-02)"
+        },
+        {
+          "text": "824",
+          "reason": "NO JSON: pytest collected tests (824 on 2026-11-02)"
+        },
+        {
+          "text": "90",
+          "reason": "approximate wall-clock runtime of current table command (seconds)"
+        },
+        {
+          "text": "15",
+          "reason": "approximate wall-clock runtime of current all-tier fit (minutes)"
+        },
+        {
+          "text": "14",
+          "reason": "worker count for timed all-tier fit (TENNISLAB_ALLTIER_WORKERS)"
         },
         {
           "text": "4.0",
           "reason": "licence version, CC BY-NC-SA 4.0"
         },
         {
-          "text": "24",
-          "reason": "history, not a result: size of the leakage suite the review found blind (the 24-test suite of the 2026-09-13 rebuild)"
+          "text": "18,882",
+          "reason": "film window (2017-2024 priced ATP matches, docs/ladder_2017_2024.json)"
         },
         {
-          "text": "56k",
-          "reason": "NO JSON: tracked src/ Python lines, 55,770 on 2026-11-02 after the current version's code; recount when src/ changes"
+          "text": "0.624",
+          "reason": "film window (2017-2024 Elo log loss rounded to 3 decimals, 0.6237)"
         },
         {
-          "text": "824",
-          "reason": "NO JSON: tests collected by pytest (sum of per-file counts from pytest --collect-only -q), 824 on 2026-11-02; recount when tests change"
+          "text": "0.594",
+          "reason": "film window (2017-2024 pooled Alcaraz log loss rounded to 3 decimals, 0.5943)"
         },
         {
-          "text": "14",
-          "reason": "run note, not a result: the worker count of the timed all-tier fit (TENNISLAB_ALLTIER_WORKERS)"
+          "text": "0.587",
+          "reason": "film window (2017-2024 Pinnacle log loss rounded to 3 decimals, 0.5873)"
         },
         {
-          "text": "−0.0007",
-          "reason": "NO PRODUCT JSON: market-as-teacher result (archive TEACHER/JOINT records; data/registries/leaderboard.csv)"
+          "text": "96",
+          "reason": "EDGE03 audit cohort: 96 largest model-vs-market disagreements (>20-point gap, 2017-2025)"
         },
         {
-          "text": "0.003",
-          "reason": "NO PRODUCT JSON: the registered market-as-teacher gate (experiments table)"
+          "text": "20",
+          "reason": "EDGE03 audit threshold: >20 percentage-point model-vs-market gap"
         },
         {
-          "text": "+0.0033",
-          "reason": "NO PRODUCT JSON: experiments table (prose)"
+          "text": "31",
+          "reason": "EDGE03 audit finding: 31 of 96 cases with public pre-match injury/layoff news against model's player"
         },
         {
-          "text": "−0.0004",
-          "reason": "NO PRODUCT JSON: Campaign E stack (derivable from LANDING_PAGE_FACTS.json only), experiments table"
+          "text": "965",
+          "reason": "del Potro days since prior match (June 2019 Queen's to Feb 2022 Buenos Aires)"
         },
         {
-          "text": "+0.0002",
-          "reason": "NO PRODUCT JSON: experiments table (UNC01; archive)"
+          "text": "35%",
+          "reason": "Pinnacle pre-match probability for del Potro vs Delbonis, Buenos Aires 2022 (34.8%)"
         },
         {
-          "text": "±0.0002",
-          "reason": "NO PRODUCT JSON: experiments table (serve components, state geometry, WTA selection; archive)"
-        },
-        {
-          "text": "8",
-          "reason": "second model's training window, last 8 seasons (method constant)"
-        },
-        {
-          "text": "12",
-          "reason": "second model's training window, last 12 seasons (method constant)"
-        },
-        {
-          "text": "16",
-          "reason": "second model's training window, last 16 seasons (method constant)"
-        },
-        {
-          "text": "1",
-          "reason": "calibration slope of a calibrated forecast (definition)"
+          "text": "72%",
+          "reason": "Alcaraz pooled probability for del Potro vs Delbonis, Buenos Aires 2022 (71.6%)"
         }
       ],
       "bindings": [
         {
-          "context": "**Predicts men's tennis matches from public statistics alone. On ATP matches from 2017 to 2025 it beats every public model it has been run against, BuildOak included on the same data and timing rule, and trails the betting market by",
-          "text": "0.0071",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|f4}}"
-        },
-        {
-          "context": "2017–2025 (",
-          "text": "−0.0038",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "2017–2025 (",
-          "text": "[−0.0056, −0.0020]",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "0.0083. On e",
-          "text": "0.0083",
-          "value": "{{cur:buildoak_released/current/y2017_2025/difference/log_loss|abs4}}"
-        },
-        {
-          "context": "margin. It still trails the betting market, by",
-          "text": "0.0071",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|f4}}"
-        },
-        {
-          "context": "matches, Alcaraz trails by",
-          "text": "0.0071",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|f4}}"
-        },
-        {
-          "context": "matches, Alcaraz trails by",
-          "text": "0.0102",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_pinnacle_normalised]/match_weighted_delta|f4}}"
-        },
-        {
-          "context": "and picks",
-          "text": "66.9%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
-        },
-        {
-          "context": "and picks",
-          "text": "67.9%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
-        },
-        {
-          "context": "![Top: the ATP model built up block by block on one shared set of",
+          "context": "Across 21,361 priced ATP matches from 2017 to 2025",
           "text": "21,361",
           "value": "{{cur:ladder_2017_2025/pooled/n|int}}"
         },
         {
-          "context": "The same",
+          "context": "Across 21,361 priced ATP matches from 2017 to 2025",
+          "text": "−0.0038",
+          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
+        },
+        {
+          "context": "Across 21,361 priced ATP matches from 2017 to 2025",
+          "text": "[−0.0056, −0.0020]",
+          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
+        },
+        {
+          "context": "Across 21,361 priced ATP matches from 2017 to 2025",
+          "text": "0.0071",
+          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|f4}}"
+        },
+        {
+          "context": "the tables below include 2025 as well",
+          "text": "21,361",
+          "value": "{{cur:ladder_2017_2025/pooled/n|int}}"
+        },
+        {
+          "context": "the tables below include 2025 as well",
+          "text": "0.6249",
+          "value": "{{cur:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
+        },
+        {
+          "context": "the tables below include 2025 as well",
+          "text": "0.5961",
+          "value": "{{cur:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
+        },
+        {
+          "context": "the tables below include 2025 as well",
+          "text": "0.5890",
+          "value": "{{cur:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
+        },
+        {
+          "context": "![Top: ATP log loss built block by block on",
+          "text": "21,361",
+          "value": "{{cur:ladder_2017_2025/pooled/n|int}}"
+        },
+        {
+          "context": "### Step-by-step climb (",
           "text": "21,361",
           "value": "{{cur:ladder_2017_2025/pooled/n|int}}"
         },
@@ -167,52 +198,52 @@
           "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/elo/accuracy|pct1}}"
         },
         {
-          "context": "| + boosted model on results, rankings and workload |",
+          "context": "| + boosted trees on results, rankings, and workload |",
           "text": "0.6142",
           "value": "{{cur:ladder_2017_2025/pooled/log_loss_atp_p0_match_weighted|f4}}"
         },
         {
-          "context": "| + boosted model on results, rankings and workload |",
+          "context": "| + boosted trees on results, rankings, and workload |",
           "text": "65.3%",
           "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/atp_p0/accuracy|pct1}}"
         },
         {
-          "context": "| + player traits and dynamic serve/return states |",
+          "context": "| + player traits and opponent-adjusted serve/return states |",
           "text": "0.6077",
           "value": "{{ladder:tours/ATP/pooled/log_loss_atp_p1_match_weighted|f4}}"
         },
         {
-          "context": "| + player traits and dynamic serve/return states |",
+          "context": "| + player traits and opponent-adjusted serve/return states |",
           "text": "66.0%",
           "value": "{{acc:tours/ATP/overall/atp_p1/accuracy|pct1}}"
         },
         {
-          "context": "| + qualifying, Challenger and Futures history |",
+          "context": "| + qualifying, Challenger, and Futures history |",
           "text": "0.6004",
           "value": "{{cur:ladder_2017_2025/pooled/log_loss_atp_full_tier_match_weighted|f4}}"
         },
         {
-          "context": "| + qualifying, Challenger and Futures history |",
+          "context": "| + qualifying, Challenger, and Futures history |",
           "text": "66.4%",
           "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/atp_full_tier/accuracy|pct1}}"
         },
         {
-          "context": "| + entry status and tournament level: the previous version |",
+          "context": "| + draw entry status and tournament level (V1) |",
           "text": "0.5993",
           "value": "{{cur:ladder_2017_2025/pooled/log_loss_previous_match_weighted|f4}}"
         },
         {
-          "context": "| + entry status and tournament level: the previous version |",
+          "context": "| + draw entry status and tournament level (V1) |",
           "text": "66.6%",
           "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/previous/accuracy|pct1}}"
         },
         {
-          "context": "| **Averaged with a second model: Alcaraz** | **",
+          "context": "| **Averaged with an all-tier second model (Alcaraz)** |",
           "text": "0.5961",
           "value": "{{cur:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
         },
         {
-          "context": "| **Averaged with a second model: Alcaraz** | **",
+          "context": "| **Averaged with an all-tier second model (Alcaraz)** |",
           "text": "66.9%",
           "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
         },
@@ -227,109 +258,39 @@
           "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
         },
         {
-          "context": "Alcaraz minus the previous version:",
+          "context": "Pooling with the second model beats V1 by",
           "text": "−0.0031",
           "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/match_weighted_delta|neg|s4}}"
         },
         {
-          "context": "Alcaraz minus the previous version:",
+          "context": "Pooling with the second model beats V1 by",
           "text": "−0.0039",
           "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/interval_upper|neg|s4}}"
         },
         {
-          "context": "Alcaraz minus the previous version:",
+          "context": "Pooling with the second model beats V1 by",
           "text": "−0.0024",
           "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/interval_lower|neg|s4}}"
         },
         {
-          "context": "9 of 9 seaso",
-          "text": "9",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/years - cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/years_negative|d}}"
-        },
-        {
-          "context": "9 of 9 seaso",
+          "context": "Pooling with the second model beats V1 by",
           "text": "9",
           "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/years|d}}"
         },
         {
-          "context": "9 of 9 seaso",
-          "text": "+0.0071",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|s4}}"
-        },
-        {
-          "context": "9 of 9 seaso",
-          "text": "+0.0053",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_lower|s4}}"
-        },
-        {
-          "context": "9 of 9 seaso",
-          "text": "+0.0089",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_upper|s4}}"
-        },
-        {
-          "context": "the market in each of the",
-          "text": "nine",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/years|word}}"
-        },
-        {
-          "context": "the market in each of the",
-          "text": "+0.0102",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_pinnacle_normalised]/match_weighted_delta|s4}}"
-        },
-        {
-          "context": "[+0.0082, +0",
-          "text": "+0.0082",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_pinnacle_normalised]/interval_lower|s4}}"
-        },
-        {
-          "context": "[+0.0082, +0",
-          "text": "+0.0123",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_pinnacle_normalised]/interval_upper|s4}}"
-        },
-        {
-          "context": "[+0.0082, +0",
-          "text": "+0.0072",
-          "value": "{{cur:ladder_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|s4}}"
-        },
-        {
-          "context": "[+0.0082, +0",
-          "text": "+0.0015",
-          "value": "{{cur:ladder_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_lower|s4}}"
-        },
-        {
-          "context": "[+0.0082, +0",
-          "text": "+0.0128",
-          "value": "{{cur:ladder_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_upper|s4}}"
-        },
-        {
-          "context": "[+0.0082, +0",
-          "text": "2,479",
-          "value": "{{cur:ladder_2025/pooled/n|int}}"
-        },
-        {
-          "context": "priced matches, against",
-          "text": "+0.0111",
-          "value": "{{cur:ladder_2025/contrasts/[contrast=previous_minus_pinnacle_normalised]/match_weighted_delta|s4}}"
-        },
-        {
-          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule as Alcaraz |",
+          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule |",
           "text": "21,521",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/n|int}}"
         },
         {
-          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule as Alcaraz |",
+          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule |",
           "text": "−0.0038",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
-          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule as Alcaraz |",
+          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule |",
           "text": "[−0.0056, −0.0020]",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule as Alcaraz |",
-          "text": "−0.0006",
-          "value": "{{cur:fair_buildoak/corrected/previous_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
           "context": "| BuildOak as released, its own data and setup |",
@@ -347,11 +308,6 @@
           "value": "{{cur:buildoak_released/current/y2017_2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "| BuildOak as released, its own data and setup |",
-          "text": "−0.0051",
-          "value": "{{cur:buildoak_released/previous/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
           "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season |",
           "text": "18,888",
           "value": "{{cur:catboost_walk_forward/current/n|int}}"
@@ -365,11 +321,6 @@
           "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season |",
           "text": "[−0.0155, −0.0092]",
           "value": "{{cur:catboost_walk_forward/current/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season |",
-          "text": "−0.0094",
-          "value": "{{cur:catboost_walk_forward/previous/difference/log_loss|s4}}"
         },
         {
           "context": "| tennis-ai CatBoost given our lower-tier files |",
@@ -387,74 +338,34 @@
           "value": "{{cur:catboost_lower_tier/current/y2017_2024/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "| tennis-ai CatBoost given our lower-tier files |",
-          "text": "−0.0057",
-          "value": "{{cur:catboost_lower_tier/previous/y2017_2024/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| tennis-ai CatBoost as shipped |",
-          "text": "2,528",
-          "value": "{{cur:shipped_catboost_2025/current/checkpoint/n|int}}"
-        },
-        {
-          "context": "| tennis-ai CatBoost as shipped |",
-          "text": "−0.0084",
-          "value": "{{cur:shipped_catboost_2025/current/checkpoint/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| tennis-ai CatBoost as shipped |",
-          "text": "[−0.0133, −0.0035]",
-          "value": "{{cur:shipped_catboost_2025/current/checkpoint/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| tennis-ai CatBoost as shipped |",
-          "text": "−0.0046",
-          "value": "{{cur:shipped_catboost_2025/previous/checkpoint/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack, look-ahead removed |",
+          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack (look-ahead removed) |",
           "text": "13,883",
           "value": "{{cur:stack/current/n|int}}"
         },
         {
-          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack, look-ahead removed |",
+          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack (look-ahead removed) |",
           "text": "−0.0081",
           "value": "{{cur:stack/current/difference/log_loss|s4}}"
         },
         {
-          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack, look-ahead removed |",
+          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack (look-ahead removed) |",
           "text": "[−0.0104, −0.0059]",
           "value": "{{cur:stack/current/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack, look-ahead removed |",
-          "text": "−0.0046",
-          "value": "{{cur:stack/previous/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| Five Elo and ranking baselines ([FiveThirtyEight, Kovalchik, WElo, pooled Elo, ranking logistic](docs/benchmarks/G_L_2017_2025_RESULTS.md)) |",
+          "context": "| Five Elo and ranking baselines (",
           "text": "21,521",
           "value": "{{cur:baselines/current/k32_pooled/n|int}}"
         },
         {
-          "context": "| Five Elo and ranking baselines ([FiveThirtyEight, Kovalchik, WElo, pooled Elo, ranking logistic](docs/benchmarks/G_L_2017_2025_RESULTS.md)) |",
+          "context": "| Five Elo and ranking baselines (",
           "text": "−0.0274",
           "value": "{{cur:baselines/current/k32_pooled/difference/log_loss|s4}}"
         },
         {
-          "context": "| Five Elo and ranking baselines ([FiveThirtyEight, Kovalchik, WElo, pooled Elo, ranking logistic](docs/benchmarks/G_L_2017_2025_RESULTS.md)) |",
+          "context": "| Five Elo and ranking baselines (",
           "text": "−0.0376",
           "value": "{{cur:baselines/current/rank_logistic/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| Five Elo and ranking baselines ([FiveThirtyEight, Kovalchik, WElo, pooled Elo, ranking logistic](docs/benchmarks/G_L_2017_2025_RESULTS.md)) |",
-          "text": "−0.0242",
-          "value": "{{cur:baselines/previous/k32_pooled/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| Five Elo and ranking baselines ([FiveThirtyEight, Kovalchik, WElo, pooled Elo, ranking logistic](docs/benchmarks/G_L_2017_2025_RESULTS.md)) |",
-          "text": "−0.0344",
-          "value": "{{cur:baselines/previous/rank_logistic/difference/log_loss|s4}}"
         },
         {
           "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula |",
@@ -472,16 +383,6 @@
           "value": "±{{cur:uts_ingram_derived/current_minus_uts_bound|f4}}"
         },
         {
-          "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula |",
-          "text": "−0.0248",
-          "value": "{{ui25:uts/primary/pooled_2024_2025/incumbent_minus_external_log_loss|s4}}"
-        },
-        {
-          "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula |",
-          "text": "[−0.0309, −0.0191]",
-          "value": "{{ui25:uts/primary/pooled_2024_2025/uncertainty/results/8/percentile_95|ci4}}"
-        },
-        {
           "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based) |",
           "text": "5,270",
           "value": "{{ui25:ingram/primary/pooled_2024_2025/n|int}}"
@@ -497,229 +398,104 @@
           "value": "±{{cur:uts_ingram_derived/current_minus_ingram_bound|f4}}"
         },
         {
-          "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based) |",
-          "text": "−0.0443",
-          "value": "{{ui25:ingram/primary/pooled_2024_2025/incumbent_minus_external_log_loss|s4}}"
-        },
-        {
-          "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based) |",
-          "text": "[−0.0519, −0.0367]",
-          "value": "{{ui25:ingram/primary/pooled_2024_2025/uncertainty/results/8/percentile_95|ci4}}"
-        },
-        {
-          "context": "![Alcaraz minus BuildOak on the same files and timing rule, paired log loss by season on the same",
+          "context": "![Alcaraz minus BuildOak on the same files and timing rule by season across",
           "text": "21,521",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/n|int}}"
         },
         {
-          "context": "timing rule:",
+          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
+          "text": "66.9%",
+          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
+        },
+        {
+          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
+          "text": "67.9%",
+          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
+        },
+        {
+          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
+          "text": "+0.0071",
+          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|s4}}"
+        },
+        {
+          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
+          "text": "+0.0053",
+          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_lower|s4}}"
+        },
+        {
+          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
+          "text": "+0.0089",
+          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_upper|s4}}"
+        },
+        {
+          "context": "**2024 and 2025 caveats.**",
           "text": "+0.0021",
           "value": "{{cur:fair_buildoak/y2017_2024/current_vs_fair_buildoak/y2024/difference/log_loss|s4}}"
         },
         {
-          "context": "timing rule:",
+          "context": "**2024 and 2025 caveats.**",
           "text": "[−0.0016, +0.0060]",
           "value": "{{cur:fair_buildoak/y2017_2024/current_vs_fair_buildoak/y2024/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "−0.0029 [−0.",
-          "text": "−0.0029",
-          "value": "{{cur:fair_buildoak/y2014_2016/second_model_vs_fair_buildoak_2014_2016/difference/log_loss|s4}}"
-        },
-        {
-          "context": "−0.0029 [−0.",
-          "text": "[−0.0053, −0.0006]",
-          "value": "{{cur:fair_buildoak/y2014_2016/second_model_vs_fair_buildoak_2014_2016/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "−0.0029 [−0.",
-          "text": "7,131",
-          "value": "{{cur:fair_buildoak/y2014_2016/second_model_vs_fair_buildoak_2014_2016/n|int}}"
-        },
-        {
-          "context": "margin,",
-          "text": "−0.0023",
-          "value": "{{cur:fair_buildoak/y2014_2016/current_vs_fair_buildoak_2015_2016/difference/log_loss|s4}}"
-        },
-        {
-          "context": "margin,",
-          "text": "[−0.0051, +0.0003]",
-          "value": "{{cur:fair_buildoak/y2014_2016/current_vs_fair_buildoak_2015_2016/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "margin,",
-          "text": "4,806",
-          "value": "{{cur:fair_buildoak/y2014_2016/current_vs_fair_buildoak_2015_2016/n|int}}"
-        },
-        {
-          "context": "(−0.0050 [−0",
+          "context": "**2024 and 2025 caveats.**",
           "text": "−0.0050",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
         },
         {
-          "context": "(−0.0050 [−0",
+          "context": "**2024 and 2025 caveats.**",
           "text": "[−0.0111, +0.0008]",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "0.0062 [0.00",
-          "text": "0.0062",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/difference/log_loss|abs4}}"
+          "context": "**2024 and 2025 caveats.**",
+          "text": "−0.0062",
+          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
         },
         {
-          "context": "0.0062 [0.00",
-          "text": "0.0018",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss/1|abs4}}"
+          "context": "**2024 and 2025 caveats.**",
+          "text": "[−0.0110, −0.0018]",
+          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "0.0062 [0.00",
-          "text": "0.0110",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss/0|abs4}}"
-        },
-        {
-          "context": "0.0062 [0.00",
+          "context": "**2024 and 2025 caveats.**",
           "text": "2,559",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/n|int}}"
         },
         {
-          "context": "−0.0037 befo",
+          "context": "**2024 and 2025 caveats.**",
           "text": "−0.0037",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
-          "context": "BuildOak is −0.0037",
-          "text": "−0.0037",
-          "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "−0.0037 befo",
+          "context": "**2024 and 2025 caveats.**",
           "text": "−0.0038",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
-          "context": "was worth",
-          "text": "0.0024",
-          "value": "{{cur:fair_buildoak/y2017_2024/native_setup_worth/fair_minus_native/difference/log_loss|abs4}}"
-        },
-        {
-          "context": "was worth",
-          "text": "0.0010",
-          "value": "{{cur:fair_buildoak/y2017_2024/native_setup_worth/fair_minus_native/interval_95_block8/log_loss/0|abs4}}"
-        },
-        {
-          "context": "was worth",
-          "text": "0.0038",
-          "value": "{{cur:fair_buildoak/y2017_2024/native_setup_worth/fair_minus_native/interval_95_block8/log_loss/1|abs4}}"
-        },
-        {
-          "context": "  underrated qualifiers; it gains",
-          "text": "0.0012",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=atp_full_tier_minus_previous]/match_weighted_delta|f4}}"
-        },
-        {
-          "context": "  underrated qualifiers; it gains",
-          "text": "0.0006",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=atp_full_tier_minus_previous]/interval_lower|f4}}"
-        },
-        {
-          "context": "  underrated qualifiers; it gains",
-          "text": "0.0017",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=atp_full_tier_minus_previous]/interval_upper|f4}}"
-        },
-        {
-          "context": "  7 of 9 sea",
-          "text": "7",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=atp_full_tier_minus_previous]/years - cur:ladder_2017_2025/contrasts/[contrast=atp_full_tier_minus_previous]/years_negative|d}}"
-        },
-        {
-          "context": "  7 of 9 sea",
-          "text": "9",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=atp_full_tier_minus_previous]/years|d}}"
-        },
-        {
-          "context": "one's errors. Over 2017–2024 the average scores",
-          "text": "0.5945",
-          "value": "{{cur:members/y2017_2024/scores/current/log_loss|f4}}"
-        },
-        {
-          "context": "0.5947 for t",
-          "text": "0.5947",
-          "value": "{{cur:members/y2017_2024/scores/second_model/log_loss|f4}}"
-        },
-        {
-          "context": "0.5947 for t",
-          "text": "0.5976",
-          "value": "{{cur:members/y2017_2024/scores/previous/log_loss|f4}}"
-        },
-        {
-          "context": "version held on seasons never used to build the second model:",
-          "text": "−0.0029",
-          "value": "{{cur:current_vs_previous_unseen/y2024/difference/log_loss|s4}}"
-        },
-        {
-          "context": "−0.0035 on 2",
-          "text": "−0.0035",
-          "value": "{{cur:current_vs_previous_unseen/y2015_2016/difference/log_loss|s4}}"
-        },
-        {
-          "context": "−0.0035 on 2",
-          "text": "−0.0038",
-          "value": "{{cur:current_vs_previous_unseen/y2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "model alone was worse than the previous version (",
-          "text": "+0.0057",
-          "value": "{{cur:fair_buildoak/registered/second_model_vs_previous/y2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "version's 14",
-          "text": "145",
-          "value": "{{ladder:research_degrees_of_freedom/leaderboard_entries|d}}"
-        },
-        {
-          "context": "version's 14",
-          "text": "133",
-          "value": "{{ladder:research_degrees_of_freedom/experiment_ledger_entries|d}}"
-        },
-        {
-          "context": "| Past-only logit blend with BuildOak, ATP 2020–24 |",
-          "text": "−0.0009",
-          "value": "{{bo:contrasts/contrast3_blend/primary_blend_minus_arm1/difference/match_weighted/log_loss|s4}}"
-        },
-        {
-          "context": "| Past-only logit blend with BuildOak, ATP 2020–24 |",
-          "text": "[−0.0021, +0.0003]",
-          "value": "{{bo:contrasts/contrast3_blend/primary_blend_minus_arm1/intervals_95/log_loss/8|ci4}}"
-        },
-        {
-          "context": "| Past-only logit blend with BuildOak, ATP 2020–24 |",
-          "text": "−0.0011",
-          "value": "{{bo25:contrasts/contrast3_blend/primary_blend_minus_arm1/difference/match_weighted/log_loss|s4}}"
-        },
-        {
-          "context": "| One registered tuning pass over the boosted head:",
+          "context": "**What did not work.**",
           "text": "110",
           "value": "{{tune:systems/tune01/menu/candidates|d}}"
         },
         {
-          "context": "| One registered tuning pass over the boosted head:",
+          "context": "**What did not work.**",
           "text": "−0.0000",
           "value": "{{tune:contrast_tune01_minus_arm0/difference/match_weighted/log_loss|s4}}"
         },
         {
-          "context": "| One registered tuning pass over the boosted head:",
+          "context": "**What did not work.**",
           "text": "[−0.0004, +0.0003]",
           "value": "{{tune:contrast_tune01_minus_arm0/intervals_95/log_loss/8|ci4}}"
         },
         {
-          "context": "| One registered tuning pass over the boosted head:",
-          "text": "18,972",
-          "value": "{{tune:cohort/n|int}}"
+          "context": "**What did not work.**",
+          "text": "145",
+          "value": "{{ladder:research_degrees_of_freedom/leaderboard_entries|d}}"
         },
         {
-          "context": "  (slope",
-          "text": "1.02",
-          "value": "{{cur:calibration_2017_2024/current/slope|f2}}"
+          "context": "**What did not work.**",
+          "text": "133",
+          "value": "{{ladder:research_degrees_of_freedom/experiment_ledger_entries|d}}"
         }
       ]
     },
