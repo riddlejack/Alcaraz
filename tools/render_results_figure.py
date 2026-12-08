@@ -1,45 +1,29 @@
-"""Render the README results figure from the generated result artifacts.
+"""Render the README and benchmark SVG figures directly from committed JSON artifacts.
 
 Every plotted number is read from a committed artifact; nothing is typed in by hand.
-
-- Panel A, the ATP feature ladder: match-weighted log loss per rung from
-  ``docs/ladder.json`` and winner-picking accuracy from ``docs/winner_accuracy.json``
-  (ATP overall rows). Both must describe the same matched cohort.
-- Panel B, paired log-loss differences against public systems, each on its own cohort:
-  BuildOak over ATP 2017–2024 from ``docs/benchmarks/buildoak_2017_2024.json`` (ARMS01
-  contrast 2, ``full_tier_entry``), Ultimate Tennis Statistics on ATP 2024 from
-  ``docs/benchmarks/EXTERNAL_2024_2025_RESULTS.json`` and Ingram on ATP 2024 from
-  ``docs/benchmarks/ingram_2024.json`` (both ``full_tier``), each with its primary
-  eight-week block-bootstrap 95% interval. The cohorts differ, so every row carries its
-  own cohort and Alcaraz-rung label; each row's two sides must have the same size.
-
-matplotlib is deliberately not part of the locked ``uv`` environment. Run this script
-with the system ``python3`` (tested with matplotlib 3.11), not ``uv run``::
+Figures are emitted directly as clean, self-contained SVG using only the Python standard
+library, so this script runs cleanly under either ``python3`` or ``uv run python``::
 
     python3 tools/render_results_figure.py   # from the repository root
 
-``--buildoak-json`` and ``--why01-json`` name a successor JSON under ``docs/benchmarks``
-(for example ``buildoak_2017_2025.json``), and ``--external-json uts_ingram_2024_2025.json``
-replaces the 2024 UTS and Ingram rows with their pooled 2024–2025 rows (a system without a
-result yet is left out). The defaults reproduce the committed figures.
-Axis ranges widen only when a value falls outside the default frame, and the history
-subtitle takes its years from the WHY01 JSON's ``meta.years`` when present.
+- ``docs/assets/alcaraz-results.svg``:
+  - Panel A, the ATP feature ladder: match-weighted log loss and winner-picking accuracy
+    per rung on identical priced ATP matches (``ladder_2017_2025`` from
+    ``docs/benchmarks/current_2017_2025.json``, with the P1 rung read from
+    ``docs/ladder.json`` and ``docs/winner_accuracy.json`` after checking every shared
+    rung matches to 1e-12).
+  - Panel B, paired log-loss differences against public systems, each on its own cohort,
+    with primary eight-week calendar-week block-bootstrap 95% intervals.
+- ``docs/assets/alcaraz-by-season.svg``:
+  - Per-season paired log-loss difference against BuildOak on identical lower-tier files
+    and timing rule (``fair_buildoak/corrected``), with the pooled average and its 95%
+    interval band.
+- ``docs/assets/alcaraz-lead-by-history.svg``:
+  - WHY01 decomposition: Alcaraz minus BuildOak and the lower-tier block's gain by the
+    less-experienced player's prior main-tour matches (``why01_2017_2025.json``).
 
-By default it draws the current version from ``--current-json`` (``current_2017_2025.json``);
-``--previous`` draws the previous version's figures as above. In the default mode panel A is the
-ladder of that JSON (``ladder_2017_2025``) ending with the previous and the current version,
-with the P1 rung, which that pass did not rerun, read from ``docs/ladder.json`` and
-``docs/winner_accuracy.json`` after every shared rung is checked equal on the same matches;
-panel B is the current version against each public model the JSON holds, each on its own
-matches; the per-season figure is the current version against BuildOak on the same files
-and timing rule (``fair_buildoak/corrected``).
-
-It writes ``docs/assets/alcaraz-results.svg``, the per-season BuildOak figure
-``docs/assets/alcaraz-by-season.svg`` (ARMS01
-contrast 2 annual paired differences from ``docs/benchmarks/buildoak_2017_2024.json``), and
-``docs/assets/alcaraz-lead-by-history.svg`` (WHY01 decomposition: Alcaraz minus
-BuildOak and the lower-tier block's gain by the less-experienced player's prior main-tour
-matches, from the WHY01 JSON, ``why01_2017_2025.json`` by default).
+``--previous`` draws the previous version's figures (ARMS01 / UTS / Ingram layout) using
+``--buildoak-json`` and optional ``--external-json``.
 """
 
 from __future__ import annotations
@@ -48,44 +32,252 @@ import argparse
 import json
 from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape
 
 ROOT = Path(".")  # run from the repository root, like the other docs tools
 
-# Design tokens (light mode).
+# Editorial design tokens (rendered on a warm paper card that stays crisp on GitHub light & dark).
 SURFACE = "#fcfcfb"
-TEXT1 = "#0b0b0b"
-TEXT2 = "#52514e"
-TEXT3 = "#8a8985"
-GRID = "#e6e5e1"
-BLUE = "#2a78d6"  # Alcaraz
-ORANGE = "#eb6834"  # market
-NEUTRAL = "#9a9994"  # other systems
+CARD_BORDER = "#e5e3dc"
+DIVIDER = "#eae8e1"
+INK1 = "#141413"
+INK2 = "#4f4e4a"
+INK3 = "#7d7b74"
+GRID = "#ebe9e3"
+ZERO = "#8f8d86"
+BLUE = "#2563eb"
+BLUE_DARK = "#1d4ed8"
+BLUE_SOFT = "#eff5ff"
+BLUE_BORDER = "#c7dcfe"
+BLUE_ZONE = "#f6f9ff"
+CI_BAND = "#eef3fc"
+CORAL = "#dc5b32"
+CORAL_DARK = "#b84420"
+CORAL_SOFT = "#fdf3ef"
+CORAL_ZONE = "#fdf5f2"
+NEUTRAL = "#8e8c85"
+NEUTRAL_BAR = "#cbc9c2"
 
-# Ladder rung key -> (label, colour), bottom to top of the plotted order.
+FONT_SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif'
+MINUS = "\u2212"
+
+# Ladder rung key -> (label, colour), top to bottom of the plotted order.
 LADDER_RUNGS = (
     ("elo", "Elo only (K=32, overall + surface)", NEUTRAL),
-    ("atp_p0", "+ boosted model on results, ranks, workload", NEUTRAL),
-    ("atp_p1", "+ traits, dynamic serve/return states", NEUTRAL),
-    ("atp_full_tier", "+ qualifying, Challenger, Futures history", NEUTRAL),
-    ("atp_full_tier_entry", "+ entry status, tournament level", BLUE),
-    ("pinnacle_normalised", "Pinnacle closing price (normalised)", ORANGE),
+    ("atp_p0", "+ boosted trees (results, ranks, workload)", NEUTRAL),
+    ("atp_p1", "+ player traits & serve/return states", NEUTRAL),
+    ("atp_full_tier", "+ qualifying, Challenger & Futures history", NEUTRAL),
+    ("atp_full_tier_entry", "+ draw entry status & tournament level", BLUE),
+    ("pinnacle_normalised", "Pinnacle closing price (normalised)", CORAL),
 )
 PRIMARY_BLOCK_WEEKS = 8
-# The ARMS01 comparison JSON; the 2017-2025 successor is passed with --buildoak-json.
 BUILDOAK_JSON = "buildoak_2017_2024.json"
-# The WHY01 decomposition JSON (the committed history figure uses the 2017-2025 one).
 WHY01_JSON = "why01_2017_2025.json"
-# The current version's JSON; --previous draws the previous version's figures instead.
 CURRENT_JSON = "current_2017_2025.json"
+
+# Current-version ladder: rung key in current_2017_2025.json (None: from docs/ladder.json).
+CURRENT_RUNGS = (
+    ("elo", "elo", "Elo only (K=32, overall + surface)", NEUTRAL),
+    ("atp_p0", "atp_p0", "+ boosted trees (results, ranks, workload)", NEUTRAL),
+    (None, "atp_p1", "+ player traits & serve/return states", NEUTRAL),
+    ("atp_full_tier", "atp_full_tier", "+ qualifying, Challenger & Futures history", NEUTRAL),
+    ("previous", "atp_full_tier_entry", "+ draw entry status & level (V1)", NEUTRAL),
+    ("current", None, "Alcaraz (50/50 blend with all-tier V2)", BLUE),
+    ("pinnacle_normalised", "pinnacle_normalised", "Pinnacle closing price (normalised)", CORAL),
+)
+SHARED_TOLERANCE = 1e-12
+BASELINE_NAMES = {
+    "fivethirtyeight_surface": "FiveThirtyEight surface Elo",
+    "k32_pooled": "pooled Elo, K=32",
+    "kovalchik_overall_major": "Kovalchik Elo",
+    "rank_logistic": "ranking logistic",
+    "welo": "WElo",
+}
 
 
 def _load(path: Path) -> Any:
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _require(condition: bool, message: str) -> None:
     if not condition:
         raise SystemExit(f"render_results_figure: {message}")
+
+
+def _fmt_signed(value: float, digits: int = 4) -> str:
+    formatted = f"{abs(value):.{digits}f}"
+    if value < 0 and float(formatted) > 0:
+        return f"{MINUS}{formatted}"
+    if value > 0 and float(formatted) > 0:
+        return f"+{formatted}"
+    return f"{MINUS if value < 0 else '+'}{formatted}"
+
+
+def _fmt_tick(value: float, digits: int = 3) -> str:
+    if abs(value) < 1e-12:
+        return f"{0.0:.{digits}f}"
+    sign = MINUS if value < 0 else ("+" if value > 0 else "")
+    return f"{sign}{abs(value):.{digits}f}"
+
+
+def _fmt_unsigned_tick(value: float, digits: int = 2) -> str:
+    if abs(value) < 1e-12:
+        return f"{0.0:.{digits}f}"
+    sign = MINUS if value < 0 else ""
+    return f"{sign}{abs(value):.{digits}f}"
+
+
+def _fmt_ci(low: float, high: float, digits: int = 4) -> str:
+    return f"[{_fmt_signed(low, digits)}, {_fmt_signed(high, digits)}]"
+
+
+def _svg_open(width: int, height: int, title: str) -> list[str]:
+    return [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'width="{width}" height="{height}" role="img" aria-label="{escape(title)}">',
+        f"  <title>{escape(title)}</title>",
+        "  <style>",
+        f"    text {{ font-family: {FONT_SANS}; }}",
+        "    .num { font-variant-numeric: tabular-nums; }",
+        "    .halo { paint-order: stroke; stroke: #fcfcfb; stroke-width: 4.5px; "
+        "stroke-linejoin: round; }",
+        f"    .halo-band {{ paint-order: stroke; stroke: {CI_BAND}; stroke-width: 5px; "
+        "stroke-linejoin: round; }",
+        "  </style>",
+        f'  <rect x="0.75" y="0.75" width="{width - 1.5:.2f}" height="{height - 1.5:.2f}" '
+        f'rx="12" fill="{SURFACE}" stroke="{CARD_BORDER}" stroke-width="1.25"/>',
+    ]
+
+
+def _text(
+    x: float,
+    y: float,
+    content: str,
+    *,
+    size: float = 11.5,
+    weight: str = "400",
+    fill: str = INK1,
+    anchor: str = "start",
+    baseline: str = "alphabetic",
+    letter_spacing: str | None = None,
+    cls: str | None = None,
+) -> str:
+    attrs = [
+        f'x="{x:.2f}"',
+        f'y="{y:.2f}"',
+        f'font-size="{size:g}"',
+        f'font-weight="{weight}"',
+        f'fill="{fill}"',
+        f'text-anchor="{anchor}"',
+    ]
+    if baseline != "alphabetic":
+        attrs.append(f'dominant-baseline="{baseline}"')
+    if letter_spacing:
+        attrs.append(f'letter-spacing="{letter_spacing}"')
+    if cls:
+        attrs.append(f'class="{cls}"')
+    return f"  <text {' '.join(attrs)}>{escape(content)}</text>"
+
+
+def _line(
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    *,
+    stroke: str = GRID,
+    width: float = 1.0,
+    dash: str | None = None,
+    opacity: float | None = None,
+    cap: str | None = None,
+) -> str:
+    attrs = [
+        f'x1="{x1:.2f}"',
+        f'y1="{y1:.2f}"',
+        f'x2="{x2:.2f}"',
+        f'y2="{y2:.2f}"',
+        f'stroke="{stroke}"',
+        f'stroke-width="{width:g}"',
+    ]
+    if dash:
+        attrs.append(f'stroke-dasharray="{dash}"')
+    if opacity is not None:
+        attrs.append(f'stroke-opacity="{opacity:g}"')
+    if cap:
+        attrs.append(f'stroke-linecap="{cap}"')
+    return f"  <line {' '.join(attrs)}/>"
+
+
+def _rect(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    *,
+    fill: str,
+    rx: float = 0.0,
+    stroke: str | None = None,
+    stroke_width: float = 1.0,
+    opacity: float | None = None,
+) -> str:
+    attrs = [
+        f'x="{x:.2f}"',
+        f'y="{y:.2f}"',
+        f'width="{w:.2f}"',
+        f'height="{h:.2f}"',
+        f'fill="{fill}"',
+    ]
+    if rx > 0:
+        attrs.append(f'rx="{rx:g}"')
+    if stroke:
+        attrs.append(f'stroke="{stroke}"')
+        attrs.append(f'stroke-width="{stroke_width:g}"')
+    if opacity is not None:
+        attrs.append(f'fill-opacity="{opacity:g}"')
+    return f"  <rect {' '.join(attrs)}/>"
+
+
+def _circle(
+    cx: float,
+    cy: float,
+    r: float,
+    *,
+    fill: str,
+    stroke: str = SURFACE,
+    stroke_width: float = 2.0,
+) -> str:
+    return (
+        f'  <circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r:g}" '
+        f'fill="{fill}" stroke="{stroke}" stroke-width="{stroke_width:g}"/>'
+    )
+
+
+def _rounded_vertical_bar_path(
+    x: float, y_zero: float, y_tip: float, width: float, radius: float = 4.5
+) -> str:
+    """Path for a vertical bar with flat base at y_zero and rounded corners at y_tip."""
+    h = abs(y_tip - y_zero)
+    r = min(radius, width / 2.0, h)
+    x2 = x + width
+    if y_tip >= y_zero:
+        # Extending downward from y_zero to y_tip.
+        return (
+            f"M {x:.2f} {y_zero:.2f} "
+            f"L {x2:.2f} {y_zero:.2f} "
+            f"L {x2:.2f} {y_tip - r:.2f} "
+            f"Q {x2:.2f} {y_tip:.2f} {x2 - r:.2f} {y_tip:.2f} "
+            f"L {x + r:.2f} {y_tip:.2f} "
+            f"Q {x:.2f} {y_tip:.2f} {x:.2f} {y_tip - r:.2f} Z"
+        )
+    # Extending upward from y_zero to y_tip.
+    return (
+        f"M {x:.2f} {y_zero:.2f} "
+        f"L {x:.2f} {y_tip + r:.2f} "
+        f"Q {x:.2f} {y_tip:.2f} {x + r:.2f} {y_tip:.2f} "
+        f"L {x2 - r:.2f} {y_tip:.2f} "
+        f"Q {x2:.2f} {y_tip:.2f} {x2:.2f} {y_tip + r:.2f} "
+        f"L {x2:.2f} {y_zero:.2f} Z"
+    )
 
 
 def ladder_rows(root: Path) -> tuple[list[tuple[str, float, float, str]], int, list[int]]:
@@ -99,26 +291,6 @@ def ladder_rows(root: Path) -> tuple[list[tuple[str, float, float, str]], int, l
         log_loss = float(pooled[f"log_loss_{key}_match_weighted"])
         rows.append((label, log_loss, 100.0 * float(accuracy[key]["accuracy"]), colour))
     return rows, n, [int(year) for year in pooled["years"]]
-
-
-# Current-version ladder: rung key in current_2017_2025.json (None: from docs/ladder.json).
-CURRENT_RUNGS = (
-    ("elo", "elo", "Elo only (K=32, overall + surface)", NEUTRAL),
-    ("atp_p0", "atp_p0", "+ boosted model on results, ranks, workload", NEUTRAL),
-    (None, "atp_p1", "+ traits, dynamic serve/return states", NEUTRAL),
-    ("atp_full_tier", "atp_full_tier", "+ qualifying, Challenger, Futures history", NEUTRAL),
-    ("previous", "atp_full_tier_entry", "+ entry status, level: previous version", NEUTRAL),
-    ("current", None, "averaged with a second model: Alcaraz", BLUE),
-    ("pinnacle_normalised", "pinnacle_normalised", "Pinnacle closing price (normalised)", ORANGE),
-)
-SHARED_TOLERANCE = 1e-12
-BASELINE_NAMES = {
-    "fivethirtyeight_surface": "FiveThirtyEight surface Elo",
-    "k32_pooled": "pooled Elo, K 32",
-    "kovalchik_overall_major": "Kovalchik Elo",
-    "rank_logistic": "ranking logistic",
-    "welo": "WElo",
-}
 
 
 def ladder_rows_current(
@@ -162,7 +334,7 @@ def _brief_row(label: str, brief: dict[str, Any]) -> tuple[str, float, float, fl
     span = str(years[0]) if len(years) == 1 else f"{years[0]}–{str(years[-1])[2:]}"
     low, high = brief["interval_95_block8"]["log_loss"]
     return (
-        f"{label}\n{int(brief['n']):,} ATP, {span}",
+        f"{label}\n{int(brief['n']):,} ATP · {span}",
         float(brief["difference"]["log_loss"]),
         float(low),
         float(high),
@@ -178,23 +350,23 @@ def comparison_rows_current(root: Path, current_json: str) -> list[tuple[str, fl
     display = BASELINE_NAMES.get(closest, closest)
     return [
         _brief_row(
-            "BuildOak, same files and timing rule",
+            "BuildOak (same files & timing)",
             data["fair_buildoak"]["corrected"]["current_vs_fair_buildoak"]["y2017_2025"],
         ),
-        _brief_row("BuildOak as released", data["buildoak_released"]["current"]["y2017_2025"]),
+        _brief_row("BuildOak (as released)", data["buildoak_released"]["current"]["y2017_2025"]),
         _brief_row(
-            "tennis-ai CatBoost, our lower-tier files",
+            "tennis-ai CatBoost (our lower-tier files)",
             data["catboost_lower_tier"]["current"]["y2017_2024"],
         ),
         _brief_row(
-            "tennis-ai CatBoost, refitted each season", data["catboost_walk_forward"]["current"]
+            "tennis-ai CatBoost (refitted each season)", data["catboost_walk_forward"]["current"]
         ),
-        _brief_row("tennis_elo stack, look-ahead removed", data["stack"]["current"]),
+        _brief_row("tennis_elo stack (look-ahead removed)", data["stack"]["current"]),
         _brief_row(
-            "tennis-ai CatBoost as shipped",
+            "tennis-ai CatBoost (as shipped)",
             data["shipped_catboost_2025"]["current"]["checkpoint"],
         ),
-        _brief_row(f"Closest of five Elo/ranking baselines ({display})", baselines[closest]),
+        _brief_row(f"Closest Elo/ranking baseline ({display})", baselines[closest]),
     ]
 
 
@@ -206,10 +378,6 @@ def _interval(results: dict[str, Any], weeks: int) -> tuple[float, float]:
 def pooled_external_rows(
     external: dict[str, Any],
 ) -> list[tuple[str, float, float, float]]:
-    """UTS and Ingram rows from the EXT2025 JSON (``uts_ingram_2024_2025.json``): the pooled
-    block against the frozen model, each row with its own match count; a system whose slot is
-    still empty (``primary`` null) is left out. Every row uses the frozen model, so the labels
-    carry no model name."""
     rows = []
     for key, name in (("uts", "Ultimate Tennis Statistics"), ("ingram", "Ingram point model")):
         series = external[key]["primary"]
@@ -225,7 +393,7 @@ def pooled_external_rows(
         )
         rows.append(
             (
-                f"{name}\n{int(pooled['n']):,} ATP, {seasons[0]}–{str(seasons[-1])[2:]}",
+                f"{name}\n{int(pooled['n']):,} ATP · {seasons[0]}–{str(seasons[-1])[2:]}",
                 float(pooled["incumbent_minus_external_log_loss"]),
                 *(
                     float(bound)
@@ -239,12 +407,8 @@ def pooled_external_rows(
 def comparison_rows(
     root: Path, buildoak_json: str = BUILDOAK_JSON, external_json: str | None = None
 ) -> list[tuple[str, float, float, float]]:
-    """Alcaraz-minus-system paired log loss and its primary interval, one cohort per row.
-
-    By default UTS and Ingram are the accepted 2024 rows; ``external_json`` names the EXT2025
-    JSON whose pooled rows replace them."""
+    """Alcaraz-minus-system paired log loss and its primary interval, one cohort per row."""
     benchmarks = root / "docs/benchmarks"
-
     arms01 = _load(benchmarks / buildoak_json)
     buildoak = arms01["contrasts"]["contrast2_arm1_minus_buildoak"]
     _require(
@@ -252,11 +416,9 @@ def comparison_rows(
         "buildoak primary block is not eight weeks",
     )
     years = buildoak["years"]
-    # The accepted rows pair different model versions, so each names its own; the EXT2025
-    # rows all use the frozen model and name none.
     model = "" if external_json is not None else f" · {arms01['systems']['arm1']['label']}"
     buildoak_row = (
-        f"BuildOak XGBoost\n{int(buildoak['n']):,} ATP, {years[0]}–{str(years[-1])[2:]}{model}",
+        f"BuildOak XGBoost\n{int(buildoak['n']):,} ATP · {years[0]}–{str(years[-1])[2:]}{model}",
         float(buildoak["difference"]["match_weighted"]["log_loss"]),
         *(float(bound) for bound in buildoak["intervals_95"]["log_loss"][str(PRIMARY_BLOCK_WEEKS)]),
     )
@@ -269,7 +431,7 @@ def comparison_rows(
     weeks = int(paired["primary_mean_block_weeks"])
     _require(weeks == PRIMARY_BLOCK_WEEKS, f"UTS primary block is {weeks} weeks")
     uts_row = (
-        f"Ultimate Tennis Statistics\n{int(uts['cohort']['matches']):,} ATP, "
+        f"Ultimate Tennis Statistics\n{int(uts['cohort']['matches']):,} ATP · "
         f"{uts['cohort']['season']} · full_tier",
         float(paired["alcaraz_minus_external"]),
         *(float(bound) for bound in paired["primary_95_interval"]),
@@ -286,7 +448,7 @@ def comparison_rows(
         "UTS and Ingram 2024 cohorts differ in size",
     )
     ingram_row = (
-        f"Ingram point model\n{int(ingram['incumbent']['n']):,} ATP, "
+        f"Ingram point model\n{int(ingram['incumbent']['n']):,} ATP · "
         f"{uts['cohort']['season']} · full_tier",
         float(ingram["incumbent_minus_ingram_log_loss"]),
         *_interval(ingram["uncertainty"]["results"], weeks),
@@ -301,168 +463,649 @@ def render(
     external_json: str | None = None,
     current_json: str | None = None,
 ) -> list[Path]:
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib import rcParams
-
     if current_json is None:
         rows, ladder_n, years = ladder_rows(root)
         comps = comparison_rows(root, buildoak_json, external_json)
-        ladder_note = "Each rung adds one block of public statistics; every step is paired on identical matches"
-        sources = "Sources: docs/ladder.json, docs/winner_accuracy.json, docs/benchmarks/*.json. "
+        ladder_note = "Each rung adds one block of public statistics on identical priced matches."
+        sources = "Sources: docs/ladder.json, docs/winner_accuracy.json, docs/benchmarks/*.json"
     else:
         rows, ladder_n, years = ladder_rows_current(root, current_json)
         comps = comparison_rows_current(root, current_json)
         ladder_note = (
-            "Each rung adds one block of public statistics; the last averages the rung above with "
-            "a second model"
+            "Each step adds one block of public statistics; the final model averages V1 with "
+            "an all-tier second model."
         )
-        sources = f"Sources: docs/benchmarks/{current_json}, docs/ladder.json (P1 rung). "
+        sources = f"Sources: docs/benchmarks/{current_json}, docs/ladder.json (P1 rung)"
 
-    rcParams.update(
-        {
-            "font.family": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
-            "font.size": 11,
-            "axes.edgecolor": GRID,
-            "axes.labelcolor": TEXT2,
-            "xtick.color": TEXT2,
-            "ytick.color": TEXT1,
-            "text.color": TEXT1,
-            "svg.fonttype": "none",
-            "svg.hashsalt": "alcaraz-results",
-        }
+    elo_val = rows[0][1]
+    model_val = rows[-2][1]
+    market_val = rows[-1][1]
+    gap_closed_pct = 100.0 * (elo_val - model_val) / (elo_val - market_val)
+    to_market = model_val - market_val
+
+    width = 880
+    pad_l = 32.0
+    pad_r = 32.0
+
+    # Vertical geometry.
+    row_h_a = 36.0
+    row_h_b = 44.0
+
+    p1_header_y = 30.0
+    p1_col_hdr_y = 104.0
+    p1_bracket_y = 136.0
+    p1_rows_top = 158.0
+    p1_rows_bottom = p1_rows_top + len(rows) * row_h_a
+    p1_axis_y = p1_rows_bottom + 6.0
+    divider_y = p1_axis_y + 44.0
+
+    p2_header_y = divider_y + 28.0
+    p2_col_hdr_y = p2_header_y + 68.0
+    p2_rows_top = p2_col_hdr_y + 12.0
+    p2_rows_bottom = p2_rows_top + len(comps) * row_h_b
+    p2_axis_y = p2_rows_bottom + 6.0
+    footer_rule_y = p2_axis_y + 44.0
+    height = int(footer_rule_y + 38.0)
+
+    parts = _svg_open(
+        width,
+        height,
+        f"Alcaraz ATP results on {ladder_n:,} matches ({years[0]}–{years[-1]}) and paired "
+        "comparisons against public tennis models",
     )
 
-    # Stacked panels: at README column width a side-by-side layout shrinks the type
-    # below legibility, so the figure is one column wide and two panels tall.
-    tall = len(comps) > 3
-    fig, (ax1, ax2) = plt.subplots(
-        2,
-        1,
-        figsize=(8.6, 12.0 if tall else 9.0),
-        gridspec_kw={
-            "height_ratios": [1.45, 1.75 if tall else 1.0],
-            "hspace": 0.62 if not tall else 0.42,
-        },
-    )
-    fig.patch.set_facecolor(SURFACE)
-
-    # Panel A: the ladder on one cohort.
-    ax1.set_facecolor(SURFACE)
-    ys = list(range(len(rows)))[::-1]
-    for y, (_label, log_loss, acc, colour) in zip(ys, rows, strict=True):
-        ax1.plot([0.58, log_loss], [y, y], color=GRID, lw=1, zorder=1)
-        ax1.scatter([log_loss], [y], s=90, color=colour, edgecolor=SURFACE, linewidth=2, zorder=3)
-        ax1.text(
-            log_loss + 0.0012,
-            y,
-            f"{log_loss:.4f}   ·   {acc:.1f}% picks",
-            va="center",
-            ha="left",
-            fontsize=10,
-            color=TEXT2,
+    # ------------------------------------------------------------------
+    # PANEL A: Step-by-step climb
+    # ------------------------------------------------------------------
+    parts.append(
+        _text(
+            pad_l,
+            p1_header_y,
+            f"ATP FEATURE LADDER  ·  {ladder_n:,} PRICED MATCHES  ·  {years[0]}–{years[-1]}",
+            size=10,
+            weight="700",
+            fill=BLUE,
+            letter_spacing="0.08em",
         )
-    ax1.set_yticks(ys)
-    ax1.set_yticklabels([row[0] for row in rows], fontsize=10.5)
-    ax1.set_xlim(
-        min(0.580, min(r[1] for r in rows) - 0.004), max(0.640, max(r[1] for r in rows) + 0.012)
     )
-    ax1.set_ylim(-0.6, len(rows) - 0.55)
-    ax1.set_xticks([0.58, 0.59, 0.60, 0.61, 0.62, 0.63])
-    ax1.set_xlabel("log loss (lower is better)")
-    ax1.grid(axis="x", color=GRID, lw=1)
-    for side in ("top", "right", "left"):
-        ax1.spines[side].set_visible(False)
-    ax1.tick_params(axis="y", length=0)
-    ax1.set_title(
-        f"Same {ladder_n:,} ATP matches, {years[0]}–{years[-1]}",
-        loc="left",
-        fontsize=12.5,
-        fontweight="bold",
-        color=TEXT1,
-        pad=22,
+    parts.append(
+        _text(
+            pad_l,
+            p1_header_y + 25,
+            f"Closing {gap_closed_pct:.0f}% of the Elo-to-market gap",
+            size=19,
+            weight="700",
+            fill=INK1,
+            letter_spacing="-0.015em",
+        )
     )
-    ax1.text(
-        0,
-        1.015,
-        ladder_note,
-        transform=ax1.transAxes,
-        fontsize=9.5,
-        color=TEXT3,
-        va="bottom",
+    parts.append(
+        _text(
+            pad_l,
+            p1_header_y + 45,
+            ladder_note,
+            size=12.2,
+            fill=INK2,
+        )
     )
 
-    # Panel B: paired differences against public systems.
-    ax2.set_facecolor(SURFACE)
-    ys2 = list(range(len(comps)))[::-1]
-    ax2.axvline(0, color=TEXT3, lw=1, zorder=1)
-    for y, (_label, delta, low, high) in zip(ys2, comps, strict=True):
-        ax2.plot([low, high], [y, y], color=BLUE, lw=2, solid_capstyle="round", zorder=2)
-        ax2.scatter([delta], [y], s=90, color=BLUE, edgecolor=SURFACE, linewidth=2, zorder=3)
-        ax2.text(
-            delta,
-            y - 0.2,
-            f"{delta:+.4f}  [{low:+.4f}, {high:+.4f}]",
-            fontsize=9.5,
-            color=TEXT2,
-            va="top",
-            ha="center",
+    # Panel A horizontal coordinates.
+    a_x0 = 330.0
+    a_x1 = 694.0
+    a_min = min(0.584, min(r[1] for r in rows) - 0.005)
+    a_max = max(0.630, max(r[1] for r in rows) + 0.005)
+
+    def ax_map(val: float) -> float:
+        return a_x0 + (val - a_min) / (a_max - a_min) * (a_x1 - a_x0)
+
+    col_ll_x = 774.0
+    col_acc_x = width - pad_r
+
+    # Column headers for Panel A.
+    parts.append(
+        _text(
+            pad_l,
+            p1_col_hdr_y,
+            "MODEL STAGE",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            letter_spacing="0.07em",
         )
-    ax2.set_yticks(ys2)
-    ax2.set_yticklabels([comp[0] for comp in comps], fontsize=10.5)
-    ax2.set_ylim(-0.75, len(comps) - 0.55)
-    if current_json is None:
-        ax2.set_xlim(-0.072, 0.022)
-        ax2.set_xticks([-0.06, -0.04, -0.02, 0.0, 0.02])
-    else:
-        ax2.set_xlim(min(-0.036, min(c[2] for c in comps) - 0.004), 0.006)
-        ax2.set_xticks([-0.03, -0.02, -0.01, 0.0])
-    ax2.set_xlabel("Alcaraz minus system, paired log loss (negative favours Alcaraz)")
-    ax2.grid(axis="x", color=GRID, lw=1)
-    for side in ("top", "right", "left"):
-        ax2.spines[side].set_visible(False)
-    ax2.tick_params(axis="y", length=0)
-    ax2.set_title(
-        "Paired against public models, each on its own matches",
-        loc="left",
-        fontsize=12.5,
-        fontweight="bold",
-        color=TEXT1,
-        pad=22,
     )
+    parts.append(
+        _text(
+            a_x0,
+            p1_col_hdr_y,
+            "← BETTER (LOWER LOG LOSS)",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            letter_spacing="0.07em",
+        )
+    )
+    parts.append(
+        _text(
+            col_ll_x,
+            p1_col_hdr_y,
+            "LOG LOSS",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            anchor="end",
+            letter_spacing="0.07em",
+        )
+    )
+    parts.append(
+        _text(
+            col_acc_x,
+            p1_col_hdr_y,
+            "WINNERS",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            anchor="end",
+            letter_spacing="0.07em",
+        )
+    )
+
+    # Row highlight bands drawn first so gridlines and reference lines run cleanly across them.
+    for idx, (_label, _log_loss, _acc, colour) in enumerate(rows):
+        cy = p1_rows_top + idx * row_h_a + row_h_a / 2.0
+        if colour == BLUE:
+            parts.append(
+                _rect(
+                    pad_l - 10,
+                    cy - row_h_a / 2.0 + 2,
+                    width - pad_l - pad_r + 20,
+                    row_h_a - 4,
+                    fill=BLUE_SOFT,
+                    rx=7,
+                    stroke=BLUE_BORDER,
+                    stroke_width=0.8,
+                )
+            )
+        elif colour == CORAL:
+            parts.append(
+                _rect(
+                    pad_l - 10,
+                    cy - row_h_a / 2.0 + 2,
+                    width - pad_l - pad_r + 20,
+                    row_h_a - 4,
+                    fill=CORAL_SOFT,
+                    rx=7,
+                )
+            )
+
+    # Gridlines for Panel A.
+    a_ticks = [0.59, 0.60, 0.61, 0.62, 0.63]
+    for tick in a_ticks:
+        if a_min <= tick <= a_max:
+            tx = ax_map(tick)
+            parts.append(_line(tx, p1_rows_top - 6, tx, p1_axis_y, stroke=GRID, width=1.0))
+            parts.append(
+                _text(
+                    tx,
+                    p1_axis_y + 16,
+                    f"{tick:.2f}",
+                    size=10.5,
+                    fill=INK3,
+                    anchor="middle",
+                    cls="num",
+                )
+            )
+
+    # Gap-closure summary bar above the ladder rows.
+    x_elo = ax_map(elo_val)
+    x_mod = ax_map(model_val)
+    x_mkt = ax_map(market_val)
+
+    # Vertical dashed reference anchors at Pinnacle and Elo.
+    parts.append(
+        _line(
+            x_mkt,
+            p1_bracket_y + 4,
+            x_mkt,
+            p1_axis_y,
+            stroke=CORAL,
+            width=1.1,
+            dash="3,3",
+            opacity=0.45,
+        )
+    )
+    parts.append(
+        _line(
+            x_elo,
+            p1_bracket_y + 4,
+            x_elo,
+            p1_axis_y,
+            stroke=NEUTRAL,
+            width=1.0,
+            dash="3,3",
+            opacity=0.45,
+        )
+    )
+
+    # Closed gap bar (Alcaraz -> Elo) and remaining gap bar (Pinnacle -> Alcaraz).
+    parts.append(
+        _rect(
+            x_mod,
+            p1_bracket_y - 3,
+            x_elo - x_mod,
+            6,
+            fill=BLUE,
+            rx=3,
+            opacity=0.22,
+        )
+    )
+    parts.append(
+        _rect(
+            x_mkt,
+            p1_bracket_y - 3,
+            x_mod - x_mkt,
+            6,
+            fill=CORAL,
+            rx=3,
+            opacity=0.26,
+        )
+    )
+    parts.append(
+        _text(
+            (x_mod + x_elo) / 2.0,
+            p1_bracket_y - 8,
+            f"~{gap_closed_pct:.0f}% closed ({_fmt_signed(model_val - elo_val)})",
+            size=10.2,
+            weight="700",
+            fill=BLUE_DARK,
+            anchor="middle",
+            cls="num",
+        )
+    )
+    parts.append(
+        _text(
+            x_mkt - 4,
+            p1_bracket_y - 8,
+            f"+{to_market:.4f} gap",
+            size=10.2,
+            weight="600",
+            fill=CORAL_DARK,
+            anchor="start",
+            cls="num",
+        )
+    )
+
+    # Draw Panel A row content.
+    for idx, (label, log_loss, acc, colour) in enumerate(rows):
+        cy = p1_rows_top + idx * row_h_a + row_h_a / 2.0
+        is_alcaraz = colour == BLUE
+        is_market = colour == CORAL
+
+        label_fill = BLUE_DARK if is_alcaraz else (CORAL_DARK if is_market else INK1)
+        label_weight = "700" if (is_alcaraz or is_market) else "400"
+        parts.append(
+            _text(
+                pad_l,
+                cy,
+                label,
+                size=11.5,
+                weight=label_weight,
+                fill=label_fill,
+                baseline="central",
+            )
+        )
+
+        # Progress bar from Elo anchor leftward to this rung.
+        px = ax_map(log_loss)
+        if idx > 0:
+            bar_color = BLUE if is_alcaraz else (CORAL if is_market else NEUTRAL_BAR)
+            bar_h = 5.0 if (is_alcaraz or is_market) else 3.5
+            bar_op = 0.85 if (is_alcaraz or is_market) else 0.75
+            parts.append(
+                _rect(
+                    px,
+                    cy - bar_h / 2.0,
+                    max(0.0, x_elo - px),
+                    bar_h,
+                    fill=bar_color,
+                    rx=bar_h / 2.0,
+                    opacity=bar_op,
+                )
+            )
+        dot_r = 6.0 if (is_alcaraz or is_market) else 4.8
+        dot_stroke = BLUE_SOFT if is_alcaraz else (CORAL_SOFT if is_market else SURFACE)
+        parts.append(_circle(px, cy, dot_r, fill=colour, stroke=dot_stroke, stroke_width=2.0))
+
+        # Right-hand tabular numeric columns.
+        num_fill = BLUE_DARK if is_alcaraz else (CORAL_DARK if is_market else INK1)
+        acc_fill = BLUE_DARK if is_alcaraz else (CORAL_DARK if is_market else INK2)
+        parts.append(
+            _text(
+                col_ll_x,
+                cy,
+                f"{log_loss:.4f}",
+                size=11.5,
+                weight="700" if (is_alcaraz or is_market) else "500",
+                fill=num_fill,
+                anchor="end",
+                baseline="central",
+                cls="num",
+            )
+        )
+        parts.append(
+            _text(
+                col_acc_x,
+                cy,
+                f"{acc:.1f}%",
+                size=11.2,
+                weight="600" if (is_alcaraz or is_market) else "400",
+                fill=acc_fill,
+                anchor="end",
+                baseline="central",
+                cls="num",
+            )
+        )
+
+    parts.append(_line(a_x0, p1_axis_y, a_x1, p1_axis_y, stroke=CARD_BORDER, width=1.0))
+    parts.append(
+        _text(
+            (a_x0 + a_x1) / 2.0,
+            p1_axis_y + 33,
+            "Match-weighted log loss (lower is better)",
+            size=10.8,
+            fill=INK3,
+            anchor="middle",
+        )
+    )
+
+    # Section divider.
+    parts.append(_line(pad_l, divider_y, width - pad_r, divider_y, stroke=DIVIDER, width=1.25))
+
+    # ------------------------------------------------------------------
+    # PANEL B: Paired head-to-head against public models
+    # ------------------------------------------------------------------
     crossing = [label.split("\n")[0] for label, _, low, high in comps if low < 0 < high]
-    subtitle = "95% calendar-week block bootstrap"
     if crossing:
         noun = "interval crosses" if len(crossing) == 1 else "intervals cross"
-        subtitle += f"; the {' and '.join(crossing)} {noun} zero"
+        subtitle_b = (
+            f"Paired log loss (Alcaraz minus rival) · 95% calendar-week block bootstrap; "
+            f"the {' and '.join(crossing)} {noun} zero"
+        )
     else:
-        subtitle += "; every interval excludes zero"
-    ax2.text(0, 1.015, subtitle, transform=ax2.transAxes, fontsize=9.5, color=TEXT3, va="bottom")
+        subtitle_b = (
+            "Paired log loss (Alcaraz minus rival) · 95% calendar-week block bootstrap; "
+            "every interval excludes zero"
+        )
 
-    fig.text(
-        0.01,
-        0.035,
-        sources + "Retrospective, outcome-exposed development\ncomparisons; intervals condition on "
-        "saved forecasts.",
-        fontsize=8.5,
-        color=TEXT3,
-        va="top",
+    parts.append(
+        _text(
+            pad_l,
+            p2_header_y,
+            "PUBLIC MODEL BENCHMARKS  ·  PAIRED COHORTS",
+            size=10,
+            weight="700",
+            fill=BLUE,
+            letter_spacing="0.08em",
+        )
+    )
+    parts.append(
+        _text(
+            pad_l,
+            p2_header_y + 25,
+            "Ahead of every public model tested",
+            size=19,
+            weight="700",
+            fill=INK1,
+            letter_spacing="-0.015em",
+        )
+    )
+    parts.append(_text(pad_l, p2_header_y + 45, subtitle_b, size=12.2, fill=INK2))
+
+    # Panel B horizontal coordinates.
+    b_x0 = 330.0
+    b_x1 = 668.0
+    if current_json is None:
+        b_min = min(-0.072, min(c[2] for c in comps) - 0.004)
+        b_max = max(0.018, max(c[3] for c in comps) + 0.004)
+        b_ticks = [-0.06, -0.04, -0.02, 0.0]
+    else:
+        b_min = min(-0.034, min(c[2] for c in comps) - 0.003)
+        b_max = max(0.003, max(c[3] for c in comps) + 0.002)
+        b_ticks = [-0.03, -0.02, -0.01, 0.0]
+
+    def bx_map(val: float) -> float:
+        return b_x0 + (val - b_min) / (b_max - b_min) * (b_x1 - b_x0)
+
+    x_zero = bx_map(0.0)
+
+    # Soft blue zone left of zero (Alcaraz ahead), aligned strictly to row band height.
+    parts.append(
+        _rect(
+            b_x0,
+            p2_rows_top + 2,
+            max(0.0, x_zero - b_x0),
+            p2_rows_bottom - p2_rows_top - 4,
+            fill=BLUE_ZONE,
+        )
     )
 
+    # Row highlight bands drawn before vertical gridlines and zero axis so gridlines stay unbroken.
+    for idx in range(len(comps)):
+        cy = p2_rows_top + idx * row_h_b + row_h_b / 2.0
+        if idx == 0:
+            parts.append(
+                _rect(
+                    pad_l - 10,
+                    cy - row_h_b / 2.0 + 3,
+                    width - pad_l - pad_r + 20,
+                    row_h_b - 6,
+                    fill=BLUE_SOFT,
+                    rx=7,
+                    stroke=BLUE_BORDER,
+                    stroke_width=0.8,
+                )
+            )
+        elif idx % 2 == 0:
+            parts.append(
+                _rect(
+                    pad_l - 10,
+                    cy - row_h_b / 2.0 + 3,
+                    width - pad_l - pad_r + 20,
+                    row_h_b - 6,
+                    fill="#f6f5f1",
+                    rx=6,
+                    opacity=0.65,
+                )
+            )
+
+    # Column headers for Panel B.
+    parts.append(
+        _text(
+            pad_l,
+            p2_col_hdr_y,
+            "PUBLIC SYSTEM & COHORT",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            letter_spacing="0.07em",
+        )
+    )
+    parts.append(
+        _text(
+            x_zero - 8,
+            p2_col_hdr_y,
+            "← ALCARAZ AHEAD",
+            size=9.5,
+            weight="700",
+            fill=BLUE_DARK,
+            anchor="end",
+            letter_spacing="0.06em",
+        )
+    )
+    parts.append(
+        _text(
+            width - pad_r - 114,
+            p2_col_hdr_y,
+            "DELTA",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            anchor="end",
+            letter_spacing="0.07em",
+        )
+    )
+    parts.append(
+        _text(
+            width - pad_r,
+            p2_col_hdr_y,
+            "95% CI",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            anchor="end",
+            letter_spacing="0.07em",
+        )
+    )
+
+    # Gridlines & zero reference line drawn cleanly across all rows.
+    for tick in b_ticks:
+        if b_min <= tick <= b_max:
+            tx = bx_map(tick)
+            is_zero = abs(tick) < 1e-12
+            parts.append(
+                _line(
+                    tx,
+                    p2_rows_top + 2,
+                    tx,
+                    p2_axis_y,
+                    stroke=ZERO if is_zero else GRID,
+                    width=1.4 if is_zero else 1.0,
+                )
+            )
+            parts.append(
+                _text(
+                    tx,
+                    p2_axis_y + 16,
+                    _fmt_unsigned_tick(tick, 2),
+                    size=10.5,
+                    weight="600" if is_zero else "400",
+                    fill=INK2 if is_zero else INK3,
+                    anchor="middle",
+                    cls="num",
+                )
+            )
+
+    # Draw Panel B row content.
+    for idx, (label, delta, low, high) in enumerate(comps):
+        cy = p2_rows_top + idx * row_h_b + row_h_b / 2.0
+        name_line, cohort_line = label.split("\n", 1)
+        is_primary = idx == 0
+
+        # Two-line left label.
+        parts.append(
+            _text(
+                pad_l,
+                cy - 6.5,
+                name_line,
+                size=11.4,
+                weight="700" if is_primary else "500",
+                fill=BLUE_DARK if is_primary else INK1,
+                baseline="central",
+            )
+        )
+        parts.append(
+            _text(
+                pad_l,
+                cy + 9.0,
+                cohort_line,
+                size=10.0,
+                fill=INK3,
+                baseline="central",
+                cls="num",
+            )
+        )
+
+        # CI whisker + dot.
+        x_lo = bx_map(low)
+        x_hi = bx_map(high)
+        x_pt = bx_map(delta)
+        parts.append(_line(x_lo, cy, x_hi, cy, stroke=BLUE, width=2.8, cap="round"))
+        parts.append(_line(x_lo, cy - 3.5, x_lo, cy + 3.5, stroke=BLUE, width=1.4, cap="round"))
+        parts.append(_line(x_hi, cy - 3.5, x_hi, cy + 3.5, stroke=BLUE, width=1.4, cap="round"))
+        parts.append(
+            _circle(
+                x_pt,
+                cy,
+                5.5 if is_primary else 4.8,
+                fill=BLUE_DARK if is_primary else BLUE,
+                stroke=BLUE_SOFT if is_primary else SURFACE,
+                stroke_width=2.0,
+            )
+        )
+
+        # Right-hand tabular delta and CI.
+        parts.append(
+            _text(
+                width - pad_r - 114,
+                cy,
+                _fmt_signed(delta),
+                size=11.3,
+                weight="700" if is_primary else "600",
+                fill=BLUE_DARK if is_primary else INK1,
+                anchor="end",
+                baseline="central",
+                cls="num",
+            )
+        )
+        parts.append(
+            _text(
+                width - pad_r,
+                cy,
+                _fmt_ci(low, high),
+                size=10.3,
+                fill=INK2,
+                anchor="end",
+                baseline="central",
+                cls="num",
+            )
+        )
+
+    parts.append(_line(b_x0, p2_axis_y, b_x1, p2_axis_y, stroke=CARD_BORDER, width=1.0))
+    parts.append(
+        _text(
+            (b_x0 + b_x1) / 2.0,
+            p2_axis_y + 33,
+            "Alcaraz minus public model, paired log loss (negative favors Alcaraz)",
+            size=10.8,
+            fill=INK3,
+            anchor="middle",
+        )
+    )
+
+    # Footer.
+    parts.append(_line(pad_l, footer_rule_y, width - pad_r, footer_rule_y, stroke=DIVIDER))
+    parts.append(
+        _text(
+            pad_l,
+            footer_rule_y + 21,
+            f"{sources}  ·  Retrospective, outcome-exposed development comparisons; intervals "
+            "condition on saved forecasts.",
+            size=10.0,
+            fill=INK3,
+        )
+    )
+
+    parts.append("</svg>\n")
     output_dir.mkdir(parents=True, exist_ok=True)
     svg = output_dir / "alcaraz-results.svg"
-    fig.savefig(svg, format="svg", bbox_inches="tight", facecolor=SURFACE, metadata={"Date": None})
-    plt.close(fig)
+    svg.write_text("\n".join(parts), encoding="utf-8")
     return [svg]
 
 
 def season_rows_current(
     root: Path, current_json: str
-) -> tuple[list[tuple[int, float]], int, int, float]:
+) -> tuple[list[tuple[int, float]], int, int, float, tuple[float, float]]:
     """The current version minus BuildOak on the same files and timing rule, per season
-    (corrected 2025 pass)."""
+    (corrected 2025 pass), plus the pooled difference and its 95% block-bootstrap interval."""
     brief = _load(root / "docs/benchmarks" / current_json)["fair_buildoak"]["corrected"][
         "current_vs_fair_buildoak"
     ]["y2017_2025"]
@@ -470,12 +1113,22 @@ def season_rows_current(
     rows = [(int(year), float(annual[year])) for year in sorted(annual, key=int)]
     negative = sum(1 for _year, delta in rows if delta < 0)
     _require(negative == int(brief["years_negative"]), "years_negative mismatch")
-    return rows, int(brief["n"]), negative, float(brief["difference"]["log_loss"])
+    lo, hi = brief["interval_95_block8"]["log_loss"]
+    return (
+        rows,
+        int(brief["n"]),
+        negative,
+        float(brief["difference"]["log_loss"]),
+        (
+            float(lo),
+            float(hi),
+        ),
+    )
 
 
 def season_rows(
     root: Path, buildoak_json: str = BUILDOAK_JSON
-) -> tuple[list[tuple[int, float]], int, int, float]:
+) -> tuple[list[tuple[int, float]], int, int, float, tuple[float, float]]:
     """Alcaraz-minus-BuildOak paired log loss per season, ARMS01 contrast 2."""
     arms01 = _load(root / "docs/benchmarks" / buildoak_json)
     contrast = arms01["contrasts"]["contrast2_arm1_minus_buildoak"]
@@ -486,7 +1139,8 @@ def season_rows(
     negative = sum(1 for _year, delta in rows if delta < 0)
     _require(negative == int(contrast["difference"]["years_negative"]), "years_negative mismatch")
     pooled = float(contrast["difference"]["match_weighted"]["log_loss"])
-    return rows, int(contrast["n"]), negative, pooled
+    lo, hi = contrast["intervals_95"]["log_loss"][str(PRIMARY_BLOCK_WEEKS)]
+    return rows, int(contrast["n"]), negative, pooled, (float(lo), float(hi))
 
 
 def render_by_season(
@@ -495,108 +1149,314 @@ def render_by_season(
     buildoak_json: str = BUILDOAK_JSON,
     current_json: str | None = None,
 ) -> list[Path]:
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib import rcParams
-
     if current_json is None:
-        rows, n, negative, pooled = season_rows(root, buildoak_json)
-        who = ""
-        source = f"Source: docs/benchmarks/{buildoak_json} (ARMS01 contrast 2). "
-    else:
-        rows, n, negative, pooled = season_rows_current(root, current_json)
-        who = "; BuildOak on the same files and timing rule"
-        source = f"Source: docs/benchmarks/{current_json} (fair_buildoak, corrected 2025 pass). "
-    rcParams.update(
-        {
-            "font.family": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
-            "font.size": 11,
-            "axes.edgecolor": GRID,
-            "axes.labelcolor": TEXT2,
-            "xtick.color": TEXT1,
-            "ytick.color": TEXT2,
-            "text.color": TEXT1,
-            "svg.fonttype": "none",
-            "svg.hashsalt": "alcaraz-by-season",
-        }
-    )
-    fig, ax = plt.subplots(figsize=(8.6, 3.6))
-    fig.patch.set_facecolor(SURFACE)
-    ax.set_facecolor(SURFACE)
-    xs = list(range(len(rows)))
-    ax.axhline(0, color=TEXT3, lw=1, zorder=1)
-    ax.axhline(pooled, color=BLUE, lw=1, ls=(0, (4, 3)), zorder=1)
-    ax.text(
-        -0.35,
-        0.0028,
-        f"dashed line: all seasons pooled, {pooled:+.4f}",
-        fontsize=9,
-        color=BLUE,
-        ha="left",
-        va="center",
-    )
-    for x, (_year, delta) in zip(xs, rows, strict=True):
-        colour = BLUE if delta < 0 else NEUTRAL
-        ax.bar(x, delta, width=0.62, color=colour, zorder=2)
-        ax.text(
-            x,
-            delta - 0.0006 if delta < 0 else delta + 0.0006,
-            f"{delta:+.4f}",
-            fontsize=9,
-            color=TEXT2,
-            ha="center",
-            va="top" if delta < 0 else "bottom",
+        rows, n, negative, pooled, (ci_lo, ci_hi) = season_rows(root, buildoak_json)
+        subtitle = (
+            f"Paired log loss (Alcaraz minus BuildOak) on {n:,} ATP matches, "
+            f"{rows[0][0]}–{rows[-1][0]}"
         )
-    ax.set_xticks(xs)
-    ax.set_xticklabels([str(year) for year, _delta in rows])
+        source = f"Source: docs/benchmarks/{buildoak_json} (ARMS01 contrast 2)"
+    else:
+        rows, n, negative, pooled, (ci_lo, ci_hi) = season_rows_current(root, current_json)
+        subtitle = (
+            f"Paired log loss (Alcaraz minus BuildOak) on the same {n:,} ATP matches, "
+            f"{rows[0][0]}–{rows[-1][0]}  ·  identical lower-tier files and D{MINUS}2 timing"
+        )
+        source = f"Source: docs/benchmarks/{current_json} (fair_buildoak, corrected 2025 pass)"
+
+    width = 880
+    height = 428
+    pad_l = 32.0
+    pad_r = 32.0
+
+    # Plot bounds with a dedicated right annotation gutter for the pooled badge & direction cues.
+    x_left = 84.0
+    x_right = 674.0
+    y_top = 112.0
+    y_bottom = 342.0
+
     deltas = [delta for _year, delta in rows]
-    ax.set_ylim(min(-0.0165, min(deltas) - 0.0025), max(0.0045, max(deltas) + 0.0025))
-    ax.set_yticks([-0.015, -0.010, -0.005, 0.0])
-    ax.set_ylabel("Alcaraz minus BuildOak, paired log loss")
-    ax.grid(axis="y", color=GRID, lw=1)
-    for side in ("top", "right", "bottom"):
-        ax.spines[side].set_visible(False)
-    ax.tick_params(axis="x", length=0)
-    ax.set_title(
-        f"Ahead of BuildOak in {negative} of {len(rows)} seasons",
-        loc="left",
-        fontsize=12.5,
-        fontweight="bold",
-        color=TEXT1,
-        pad=20,
+    y_max = max(0.0042, max(deltas) + 0.0020)
+    y_min = min(-0.0110, min(deltas) - 0.0020)
+
+    def y_map(val: float) -> float:
+        return y_top + (y_max - val) / (y_max - y_min) * (y_bottom - y_top)
+
+    y_zero = y_map(0.0)
+    y_pooled = y_map(pooled)
+    y_ci_top = y_map(ci_hi)
+    y_ci_bot = y_map(ci_lo)
+
+    parts = _svg_open(
+        width,
+        height,
+        f"Ahead of BuildOak in {negative} of {len(rows)} seasons ({rows[0][0]}–{rows[-1][0]})",
     )
-    ax.text(
-        0,
-        1.02,
-        f"Same {n:,} ATP matches, {rows[0][0]}–{rows[-1][0]}{who}; negative favours Alcaraz",
-        transform=ax.transAxes,
-        fontsize=9.5,
-        color=TEXT3,
-        va="bottom",
+
+    # Header.
+    parts.append(
+        _text(
+            pad_l,
+            30,
+            f"SEASON-BY-SEASON  ·  BUILDOAK HEAD-TO-HEAD  ·  {rows[0][0]}–{rows[-1][0]}",
+            size=10,
+            weight="700",
+            fill=BLUE,
+            letter_spacing="0.08em",
+        )
     )
-    fig.text(
-        0.01,
-        -0.02,
-        source + "Retrospective development comparison.",
-        fontsize=8.5,
-        color=TEXT3,
-        va="top",
+    parts.append(
+        _text(
+            pad_l,
+            55,
+            f"Ahead of BuildOak in {negative} of {len(rows)} seasons",
+            size=19,
+            weight="700",
+            fill=INK1,
+            letter_spacing="-0.015em",
+        )
     )
+    parts.append(_text(pad_l, 75, subtitle, size=12.1, fill=INK2))
+
+    # Directional shaded zone above zero (BuildOak ahead).
+    parts.append(
+        _rect(
+            x_left,
+            y_top,
+            x_right - x_left,
+            y_zero - y_top,
+            fill=CORAL_ZONE,
+            opacity=0.85,
+        )
+    )
+    parts.append(
+        _text(
+            pad_l,
+            y_top - 10,
+            "LOG LOSS DIFF",
+            size=9.0,
+            weight="700",
+            fill=INK3,
+            anchor="start",
+            letter_spacing="0.06em",
+        )
+    )
+
+    # Pooled 95% CI band (solid tint so text halos inside the band blend seamlessly).
+    parts.append(
+        _rect(
+            x_left,
+            y_ci_top,
+            x_right - x_left,
+            max(0.0, y_ci_bot - y_ci_top),
+            fill=CI_BAND,
+        )
+    )
+
+    # Horizontal gridlines and y-axis ticks.
+    ticks = [0.004, 0.002, 0.0, -0.002, -0.004, -0.006, -0.008, -0.010]
+    for tick in ticks:
+        if y_min <= tick <= y_max:
+            ty = y_map(tick)
+            is_zero = abs(tick) < 1e-12
+            if not is_zero:
+                parts.append(_line(x_left, ty, x_right, ty, stroke=GRID, width=1.0))
+            parts.append(
+                _text(
+                    x_left - 10,
+                    ty,
+                    _fmt_tick(tick, 3),
+                    size=10.5,
+                    weight="600" if is_zero else "400",
+                    fill=INK1 if is_zero else INK3,
+                    anchor="end",
+                    baseline="central",
+                    cls="num",
+                )
+            )
+
+    # Pooled dashed reference line.
+    parts.append(
+        _line(
+            x_left,
+            y_pooled,
+            x_right,
+            y_pooled,
+            stroke=BLUE,
+            width=1.5,
+            dash="5,4",
+            opacity=0.8,
+        )
+    )
+
+    # Bars and labels.
+    pitch = (x_right - x_left) / len(rows)
+    bar_w = min(44.0, pitch * 0.66)
+
+    for idx, (year, delta) in enumerate(rows):
+        cx = x_left + (idx + 0.5) * pitch
+        bx = cx - bar_w / 2.0
+        y_tip = y_map(delta)
+        is_ahead = delta < 0
+        bar_fill = BLUE if is_ahead else CORAL
+
+        path_d = _rounded_vertical_bar_path(bx, y_zero, y_tip, bar_w, radius=4.5)
+        parts.append(f'  <path d="{path_d}" fill="{bar_fill}"/>')
+
+        # Place bar value cleanly outside the tip with a background-matched halo so the dashed
+        # pooled line breaks cleanly around digits with no visible halo ring.
+        if is_ahead:
+            label_y = y_tip + 14.5
+            label_fill = INK1
+            in_band = y_ci_top - 4.0 <= label_y <= y_ci_bot + 6.0
+            halo_cls = "num halo-band" if in_band else "num halo"
+        else:
+            label_y = y_tip - 8.5
+            label_fill = CORAL_DARK
+            halo_cls = "num"
+        parts.append(
+            _text(
+                cx,
+                label_y,
+                _fmt_signed(delta),
+                size=10.6,
+                weight="700" if not is_ahead else "600",
+                fill=label_fill,
+                anchor="middle",
+                cls=halo_cls,
+            )
+        )
+
+        # Year label along bottom axis.
+        parts.append(
+            _text(
+                cx,
+                y_bottom + 20,
+                str(year),
+                size=11.5,
+                weight="700" if not is_ahead else "500",
+                fill=CORAL_DARK if not is_ahead else INK1,
+                anchor="middle",
+                cls="num",
+            )
+        )
+
+    # Crisp zero baseline drawn cleanly over bar joins.
+    parts.append(_line(x_left, y_zero, x_right, y_zero, stroke=ZERO, width=1.4))
+
+    # Right gutter annotations (zero collisions with any bar).
+    gutter_x = x_right + 14.0
+    gutter_w = width - pad_r - gutter_x
+
+    # BuildOak ahead zone cue.
+    cue_top_y = (y_top + y_zero) / 2.0
+    parts.append(
+        _text(
+            gutter_x,
+            cue_top_y - 5,
+            "↑ BuildOak ahead",
+            size=11.0,
+            weight="700",
+            fill=CORAL_DARK,
+        )
+    )
+    parts.append(
+        _text(
+            gutter_x,
+            cue_top_y + 10,
+            "positive log-loss diff",
+            size=9.8,
+            fill=INK3,
+        )
+    )
+
+    # Pooled callout card linked directly to the dashed line.
+    pill_h = 46.0
+    pill_y = y_pooled - pill_h / 2.0
+    parts.append(_line(x_right, y_pooled, gutter_x, y_pooled, stroke=BLUE, width=1.4))
+    parts.append(
+        _rect(
+            gutter_x,
+            pill_y,
+            gutter_w,
+            pill_h,
+            fill=BLUE_SOFT,
+            rx=7,
+            stroke=BLUE_BORDER,
+            stroke_width=1.0,
+        )
+    )
+    parts.append(
+        _text(
+            gutter_x + 10,
+            pill_y + 18,
+            f"Pooled  {_fmt_signed(pooled)}",
+            size=11.4,
+            weight="700",
+            fill=BLUE_DARK,
+            cls="num",
+        )
+    )
+    parts.append(
+        _text(
+            gutter_x + 10,
+            pill_y + 34,
+            f"95% CI {_fmt_ci(ci_lo, ci_hi)}",
+            size=9.6,
+            fill=INK2,
+            cls="num",
+        )
+    )
+
+    # Alcaraz ahead zone cue below the pooled card.
+    cue_bot_y = min(y_bottom - 18.0, pill_y + pill_h + 30.0)
+    parts.append(
+        _text(
+            gutter_x,
+            cue_bot_y,
+            "↓ Alcaraz ahead",
+            size=11.0,
+            weight="700",
+            fill=BLUE_DARK,
+        )
+    )
+    parts.append(
+        _text(
+            gutter_x,
+            cue_bot_y + 14,
+            "lower log loss",
+            size=9.8,
+            fill=INK3,
+        )
+    )
+
+    # Footer.
+    footer_rule_y = y_bottom + 42.0
+    parts.append(_line(pad_l, footer_rule_y, width - pad_r, footer_rule_y, stroke=DIVIDER))
+    parts.append(
+        _text(
+            pad_l,
+            footer_rule_y + 21,
+            f"{source}  ·  Shaded band shows pooled 95% block-bootstrap CI  ·  "
+            "Retrospective development comparison.",
+            size=10.0,
+            fill=INK3,
+        )
+    )
+
+    parts.append("</svg>\n")
     output_dir.mkdir(parents=True, exist_ok=True)
     svg = output_dir / "alcaraz-by-season.svg"
-    fig.savefig(svg, format="svg", bbox_inches="tight", facecolor=SURFACE, metadata={"Date": None})
-    plt.close(fig)
+    svg.write_text("\n".join(parts), encoding="utf-8")
     return [svg]
 
 
 HISTORY_BANDS = (
-    ("thin_history: <10 prior main-tour matches", "fewer than 10"),
-    ("thin_history: 10-24", "10 to 24"),
-    ("thin_history: 25-49", "25 to 49"),
-    ("thin_history: 50-99", "50 to 99"),
-    ("thin_history: >=100", "100 or more"),
+    ("thin_history: <10 prior main-tour matches", "Fewer than 10 matches"),
+    ("thin_history: 10-24", "10 to 24 matches"),
+    ("thin_history: 25-49", "25 to 49 matches"),
+    ("thin_history: 50-99", "50 to 99 matches"),
+    ("thin_history: >=100", "100 or more matches"),
 )
 
 
@@ -623,104 +1483,251 @@ def history_rows(
             )
         )
     _require(sum(r[1] for r in rows) == n_all, "history bands do not partition the cohort")
-    years = why["meta"].get("years", [2017, 2024])  # legacy why01.json has no meta.years
+    years = why["meta"].get("years", [2017, 2024])
     return rows, n_all, years
 
 
 def render_by_history(root: Path, output_dir: Path, why01_json: str = WHY01_JSON) -> list[Path]:
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib import rcParams
-
     rows, n_all, why_years = history_rows(root, why01_json)
-    rcParams.update(
-        {
-            "font.family": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
-            "font.size": 11,
-            "axes.edgecolor": GRID,
-            "axes.labelcolor": TEXT2,
-            "xtick.color": TEXT2,
-            "ytick.color": TEXT1,
-            "text.color": TEXT1,
-            "svg.fonttype": "none",
-            "svg.hashsalt": "alcaraz-lead-by-history",
-        }
+
+    width = 880
+    pad_l = 32.0
+    pad_r = 32.0
+    row_h = 50.0
+    rows_top = 148.0
+    rows_bottom = rows_top + len(rows) * row_h
+    axis_y = rows_bottom + 6.0
+    footer_rule_y = axis_y + 44.0
+    height = int(footer_rule_y + 38.0)
+
+    x0 = 216.0
+    x1 = 758.0
+    xmin = min(-0.033, min(min(r[3], r[6]) for r in rows) - 0.002)
+    xmax = max(0.005, max(max(r[4], r[7]) for r in rows) + 0.002)
+
+    def x_map(val: float) -> float:
+        return x0 + (val - xmin) / (xmax - xmin) * (x1 - x0)
+
+    x_zero = x_map(0.0)
+
+    parts = _svg_open(
+        width,
+        height,
+        f"Alcaraz lead over BuildOak by player tour history ({why_years[0]}–{why_years[-1]})",
     )
-    fig, ax = plt.subplots(figsize=(8.6, 4.2))
-    fig.patch.set_facecolor(SURFACE)
-    ax.set_facecolor(SURFACE)
-    ys = list(range(len(rows)))[::-1]
-    ax.axvline(0, color=TEXT3, lw=1, zorder=1)
-    for y, (_label, n, d, lo, hi, g, glo, ghi) in zip(ys, rows, strict=True):
-        ax.plot([lo, hi], [y + 0.16, y + 0.16], color=BLUE, lw=2, solid_capstyle="round", zorder=2)
-        ax.scatter([d], [y + 0.16], s=70, color=BLUE, edgecolor=SURFACE, linewidth=1.5, zorder=3)
-        ax.plot(
-            [glo, ghi], [y - 0.16, y - 0.16], color=NEUTRAL, lw=2, solid_capstyle="round", zorder=2
+
+    parts.append(
+        _text(
+            pad_l,
+            30,
+            f"LEAD DECOMPOSITION  ·  {n_all:,} ATP MATCHES  ·  {why_years[0]}–{why_years[-1]}",
+            size=10,
+            weight="700",
+            fill=BLUE,
+            letter_spacing="0.08em",
         )
-        ax.scatter([g], [y - 0.16], s=70, color=NEUTRAL, edgecolor=SURFACE, linewidth=1.5, zorder=3)
-        ax.text(0.0022, y, f"n = {n:,}", fontsize=9, color=TEXT3, va="center", ha="left")
-    ax.set_yticks(ys)
-    ax.set_yticklabels([r[0] for r in rows], fontsize=10.5)
-    ax.set_ylabel(
-        "prior main-tour matches of the less-experienced player", fontsize=9.5, color=TEXT2
     )
-    ax.set_xlim(-0.035, 0.008)
-    ax.set_xticks([-0.03, -0.02, -0.01, 0.0])
-    ax.set_xlabel("paired log loss difference (negative favours Alcaraz, or the added block)")
-    ax.grid(axis="x", color=GRID, lw=1)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.tick_params(axis="y", length=0)
-    ax.set_title(
-        "The lead is largest where a player's tour record is thinnest",
-        loc="left",
-        fontsize=12.5,
-        fontweight="bold",
-        color=TEXT1,
-        pad=46,
+    parts.append(
+        _text(
+            pad_l,
+            55,
+            "The lead is largest where a player's tour record is thinnest",
+            size=19,
+            weight="700",
+            fill=INK1,
+            letter_spacing="-0.015em",
+        )
     )
-    ax.text(
-        0,
-        1.10,
-        "\u25cf  Alcaraz minus BuildOak",
-        transform=ax.transAxes,
-        fontsize=9.5,
-        color=BLUE,
-        va="bottom",
+    parts.append(
+        _text(
+            pad_l,
+            75,
+            "Prior main-tour matches of the less-experienced player · 95% match-level bootstrap "
+            "intervals · exploratory decomposition",
+            size=12.0,
+            fill=INK2,
+        )
     )
-    ax.text(
-        0.36,
-        1.115,
-        "\u25cf  gain from adding qualifying, Challenger and Futures history",
-        transform=ax.transAxes,
-        fontsize=9.5,
-        color=TEXT2,
-        va="bottom",
+
+    # Clean aligned inline legend.
+    leg_y = 104.0
+    parts.append(_circle(pad_l + 5, leg_y, 4.5, fill=BLUE, stroke=SURFACE, stroke_width=1.5))
+    parts.append(
+        _text(
+            pad_l + 15,
+            leg_y,
+            "Alcaraz (V1) minus BuildOak",
+            size=11.2,
+            weight="600",
+            fill=BLUE_DARK,
+            baseline="central",
+        )
     )
-    ax.text(
-        0,
-        1.02,
-        f"Same {n_all:,} ATP matches, {why_years[0]}–{why_years[-1]}; 95% match-level bootstrap intervals; "
-        "exploratory decomposition",
-        transform=ax.transAxes,
-        fontsize=9.5,
-        color=TEXT3,
-        va="bottom",
+    parts.append(_circle(pad_l + 206, leg_y, 4.5, fill=NEUTRAL, stroke=SURFACE, stroke_width=1.5))
+    parts.append(
+        _text(
+            pad_l + 216,
+            leg_y,
+            "Gain from adding qualifying, Challenger & Futures history",
+            size=11.2,
+            weight="500",
+            fill=INK2,
+            baseline="central",
+        )
     )
-    fig.text(
-        0.01,
-        -0.02,
-        f"Source: docs/benchmarks/{why01_json} (WHY01). Post-hoc, descriptive, development data; no new model fitted.",
-        fontsize=8.5,
-        color=TEXT3,
-        va="top",
+
+    # Soft blue zone left of zero, aligned to row height.
+    parts.append(
+        _rect(
+            x0,
+            rows_top + 2,
+            max(0.0, x_zero - x0),
+            rows_bottom - rows_top - 4,
+            fill=BLUE_ZONE,
+        )
     )
+
+    # Row alternating bands drawn before gridlines and zero line.
+    for idx in range(len(rows)):
+        cy = rows_top + idx * row_h + row_h / 2.0
+        if idx % 2 == 0:
+            parts.append(
+                _rect(
+                    pad_l - 10,
+                    cy - row_h / 2.0 + 3,
+                    width - pad_l - pad_r + 20,
+                    row_h - 6,
+                    fill="#f6f5f1",
+                    rx=6,
+                    opacity=0.65,
+                )
+            )
+
+    # Column headers.
+    parts.append(
+        _text(
+            pad_l,
+            rows_top - 10,
+            "PRIOR TOUR MATCHES",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            letter_spacing="0.07em",
+        )
+    )
+    parts.append(
+        _text(
+            x_zero - 8,
+            rows_top - 10,
+            "← ALCARAZ / LOWER-TIER BETTER",
+            size=9.5,
+            weight="700",
+            fill=BLUE_DARK,
+            anchor="end",
+            letter_spacing="0.06em",
+        )
+    )
+    parts.append(
+        _text(
+            width - pad_r,
+            rows_top - 10,
+            "MATCHES",
+            size=9.5,
+            weight="700",
+            fill=INK3,
+            anchor="end",
+            letter_spacing="0.07em",
+        )
+    )
+
+    for tick in (-0.03, -0.02, -0.01, 0.0):
+        if xmin <= tick <= xmax:
+            tx = x_map(tick)
+            is_zero = abs(tick) < 1e-12
+            parts.append(
+                _line(
+                    tx,
+                    rows_top + 2,
+                    tx,
+                    axis_y,
+                    stroke=ZERO if is_zero else GRID,
+                    width=1.4 if is_zero else 1.0,
+                )
+            )
+            parts.append(
+                _text(
+                    tx,
+                    axis_y + 16,
+                    _fmt_unsigned_tick(tick, 2),
+                    size=10.5,
+                    weight="600" if is_zero else "400",
+                    fill=INK2 if is_zero else INK3,
+                    anchor="middle",
+                    cls="num",
+                )
+            )
+
+    for idx, (label, n, d, lo, hi, g, glo, ghi) in enumerate(rows):
+        cy = rows_top + idx * row_h + row_h / 2.0
+        parts.append(
+            _text(pad_l, cy, label, size=11.4, weight="500", fill=INK1, baseline="central")
+        )
+
+        y_top_s = cy - 8.5
+        y_bot_s = cy + 8.5
+        parts.append(
+            _line(x_map(lo), y_top_s, x_map(hi), y_top_s, stroke=BLUE, width=2.6, cap="round")
+        )
+        parts.append(_circle(x_map(d), y_top_s, 4.8, fill=BLUE, stroke=SURFACE, stroke_width=1.8))
+
+        parts.append(
+            _line(x_map(glo), y_bot_s, x_map(ghi), y_bot_s, stroke=NEUTRAL, width=2.4, cap="round")
+        )
+        parts.append(
+            _circle(x_map(g), y_bot_s, 4.5, fill=NEUTRAL, stroke=SURFACE, stroke_width=1.8)
+        )
+
+        parts.append(
+            _text(
+                width - pad_r,
+                cy,
+                f"n = {n:,}",
+                size=10.5,
+                fill=INK2,
+                anchor="end",
+                baseline="central",
+                cls="num",
+            )
+        )
+
+    parts.append(_line(x0, axis_y, x1, axis_y, stroke=CARD_BORDER, width=1.0))
+    parts.append(
+        _text(
+            (x0 + x1) / 2.0,
+            axis_y + 33,
+            "Paired log-loss difference (negative favors Alcaraz, or the added lower-tier block)",
+            size=10.8,
+            fill=INK3,
+            anchor="middle",
+        )
+    )
+
+    parts.append(_line(pad_l, footer_rule_y, width - pad_r, footer_rule_y, stroke=DIVIDER))
+    parts.append(
+        _text(
+            pad_l,
+            footer_rule_y + 21,
+            f"Source: docs/benchmarks/{why01_json} (WHY01)  ·  Post-hoc, descriptive, development "
+            "data; no new model fitted.",
+            size=10.0,
+            fill=INK3,
+        )
+    )
+
+    parts.append("</svg>\n")
     output_dir.mkdir(parents=True, exist_ok=True)
     svg = output_dir / "alcaraz-lead-by-history.svg"
-    fig.savefig(svg, format="svg", bbox_inches="tight", facecolor=SURFACE, metadata={"Date": None})
-    plt.close(fig)
+    svg.write_text("\n".join(parts), encoding="utf-8")
     return [svg]
 
 

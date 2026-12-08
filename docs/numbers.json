@@ -428,72 +428,72 @@
           "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_upper|s4}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "2024: BuildOak edged Alcaraz on identical files and timing",
           "text": "+0.0021",
           "value": "{{cur:fair_buildoak/y2017_2024/current_vs_fair_buildoak/y2024/difference/log_loss|s4}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "2024: BuildOak edged Alcaraz on identical files and timing",
           "text": "[−0.0016, +0.0060]",
           "value": "{{cur:fair_buildoak/y2017_2024/current_vs_fair_buildoak/y2024/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "2025 bug and fix: the initial pre-registered run",
           "text": "−0.0050",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "2025 bug and fix: the initial pre-registered run",
           "text": "[−0.0111, +0.0008]",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "2025 bug and fix: the initial pre-registered run",
           "text": "−0.0062",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "2025 bug and fix: the initial pre-registered run",
           "text": "[−0.0110, −0.0018]",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "2025 bug and fix: the initial pre-registered run",
           "text": "2,559",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/n|int}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "Nine-season total:",
           "text": "−0.0037",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
-          "context": "**2024 and 2025 caveats.**",
+          "context": "Nine-season total:",
           "text": "−0.0038",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
-          "context": "**What did not work.**",
+          "context": "A registered 110-setting tuning pass changed log loss",
           "text": "110",
           "value": "{{tune:systems/tune01/menu/candidates|d}}"
         },
         {
-          "context": "**What did not work.**",
+          "context": "A registered 110-setting tuning pass changed log loss",
           "text": "−0.0000",
           "value": "{{tune:contrast_tune01_minus_arm0/difference/match_weighted/log_loss|s4}}"
         },
         {
-          "context": "**What did not work.**",
+          "context": "A registered 110-setting tuning pass changed log loss",
           "text": "[−0.0004, +0.0003]",
           "value": "{{tune:contrast_tune01_minus_arm0/intervals_95/log_loss/8|ci4}}"
         },
         {
-          "context": "**What did not work.**",
+          "context": "The full 145-entry leaderboard and 133-entry experiment log",
           "text": "145",
           "value": "{{ladder:research_degrees_of_freedom/leaderboard_entries|d}}"
         },
         {
-          "context": "**What did not work.**",
+          "context": "The full 145-entry leaderboard and 133-entry experiment log",
           "text": "133",
           "value": "{{ladder:research_degrees_of_freedom/experiment_ledger_entries|d}}"
         }

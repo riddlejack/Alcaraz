@@ -1,298 +1,70 @@
-<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
-  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="565.488pt" height="289.77pt" viewBox="0 0 565.488 289.77" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata>
-  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-   <cc:Work>
-    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:format>image/svg+xml</dc:format>
-    <dc:creator>
-     <cc:Agent>
-      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
-     </cc:Agent>
-    </dc:creator>
-   </cc:Work>
-  </rdf:RDF>
- </metadata>
- <defs>
-  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
- </defs>
- <g id="figure_1">
-  <g id="patch_1">
-   <path d="M 0 289.77 
-L 565.488 289.77 
-L 565.488 0 
-L 0 0 
-z
-" style="fill: #fcfcfb"/>
-  </g>
-  <g id="axes_1">
-   <g id="patch_2">
-    <path d="M 78.408 238.9715 
-L 558.288 238.9715 
-L 558.288 39.3875 
-L 78.408 39.3875 
-z
-" style="fill: #fcfcfb"/>
-   </g>
-   <g id="line2d_1">
-    <path d="M 78.408 82.645961 
-L 558.288 82.645961 
-" clip-path="url(#p1aebff9d80)" style="fill: none; stroke: #8a8985; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_2">
-    <path d="M 78.408 118.895239 
-L 558.288 118.895239 
-" clip-path="url(#p1aebff9d80)" style="fill: none; stroke-dasharray: 4,3; stroke-dashoffset: 0; stroke: #2a78d6"/>
-   </g>
-   <g id="matplotlib.axis_1">
-    <g id="xtick_1">
-     <g id="line2d_3"/>
-     <g id="text_1">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="115.909696" y="252.9435" transform="rotate(-0 115.909696 252.9435)">2017</text>
-     </g>
-    </g>
-    <g id="xtick_2">
-     <g id="line2d_4"/>
-     <g id="text_2">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="166.519272" y="252.9435" transform="rotate(-0 166.519272 252.9435)">2018</text>
-     </g>
-    </g>
-    <g id="xtick_3">
-     <g id="line2d_5"/>
-     <g id="text_3">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="217.128848" y="252.9435" transform="rotate(-0 217.128848 252.9435)">2019</text>
-     </g>
-    </g>
-    <g id="xtick_4">
-     <g id="line2d_6"/>
-     <g id="text_4">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="267.738424" y="252.9435" transform="rotate(-0 267.738424 252.9435)">2020</text>
-     </g>
-    </g>
-    <g id="xtick_5">
-     <g id="line2d_7"/>
-     <g id="text_5">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="318.348" y="252.9435" transform="rotate(-0 318.348 252.9435)">2021</text>
-     </g>
-    </g>
-    <g id="xtick_6">
-     <g id="line2d_8"/>
-     <g id="text_6">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="368.957576" y="252.9435" transform="rotate(-0 368.957576 252.9435)">2022</text>
-     </g>
-    </g>
-    <g id="xtick_7">
-     <g id="line2d_9"/>
-     <g id="text_7">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="419.567152" y="252.9435" transform="rotate(-0 419.567152 252.9435)">2023</text>
-     </g>
-    </g>
-    <g id="xtick_8">
-     <g id="line2d_10"/>
-     <g id="text_8">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="470.176728" y="252.9435" transform="rotate(-0 470.176728 252.9435)">2024</text>
-     </g>
-    </g>
-    <g id="xtick_9">
-     <g id="line2d_11"/>
-     <g id="text_9">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="520.786304" y="252.9435" transform="rotate(-0 520.786304 252.9435)">2025</text>
-     </g>
-    </g>
-   </g>
-   <g id="matplotlib.axis_2">
-    <g id="ytick_1">
-     <g id="line2d_12">
-      <path d="M 78.408 224.760087 
-L 558.288 224.760087 
-" clip-path="url(#p1aebff9d80)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_13">
-      <defs>
-       <path id="m17fd806d50" d="M 0 0 
-L -3.5 0 
-" style="stroke: #52514e; stroke-width: 0.8"/>
-      </defs>
-      <g>
-       <use xlink:href="#m17fd806d50" x="78.408" y="224.760087" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_10">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="71.408" y="229.996087" transform="rotate(-0 71.408 229.996087)">−0.015</text>
-     </g>
-    </g>
-    <g id="ytick_2">
-     <g id="line2d_14">
-      <path d="M 78.408 177.388712 
-L 558.288 177.388712 
-" clip-path="url(#p1aebff9d80)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_15">
-      <g>
-       <use xlink:href="#m17fd806d50" x="78.408" y="177.388712" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_11">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="71.408" y="182.624712" transform="rotate(-0 71.408 182.624712)">−0.010</text>
-     </g>
-    </g>
-    <g id="ytick_3">
-     <g id="line2d_16">
-      <path d="M 78.408 130.017336 
-L 558.288 130.017336 
-" clip-path="url(#p1aebff9d80)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_17">
-      <g>
-       <use xlink:href="#m17fd806d50" x="78.408" y="130.017336" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_12">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="71.408" y="135.253336" transform="rotate(-0 71.408 135.253336)">−0.005</text>
-     </g>
-    </g>
-    <g id="ytick_4">
-     <g id="line2d_18">
-      <path d="M 78.408 82.645961 
-L 558.288 82.645961 
-" clip-path="url(#p1aebff9d80)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_19">
-      <g>
-       <use xlink:href="#m17fd806d50" x="78.408" y="82.645961" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_13">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="71.408" y="87.881961" transform="rotate(-0 71.408 87.881961)">0.000</text>
-     </g>
-    </g>
-    <g id="text_14">
-     <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="30.946094" y="139.1795" transform="rotate(-90 30.946094 139.1795)">Alcaraz minus BuildOak, paired log loss</text>
-    </g>
-   </g>
-   <g id="patch_3">
-    <path d="M 100.220727 82.645961 
-L 131.598664 82.645961 
-L 131.598664 112.727118 
-L 100.220727 112.727118 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #2a78d6"/>
-   </g>
-   <g id="patch_4">
-    <path d="M 150.830303 82.645961 
-L 182.20824 82.645961 
-L 182.20824 113.451455 
-L 150.830303 113.451455 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #2a78d6"/>
-   </g>
-   <g id="patch_5">
-    <path d="M 201.439879 82.645961 
-L 232.817816 82.645961 
-L 232.817816 125.118965 
-L 201.439879 125.118965 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #2a78d6"/>
-   </g>
-   <g id="patch_6">
-    <path d="M 252.049455 82.645961 
-L 283.427393 82.645961 
-L 283.427393 149.810853 
-L 252.049455 149.810853 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #2a78d6"/>
-   </g>
-   <g id="patch_7">
-    <path d="M 302.659031 82.645961 
-L 334.036969 82.645961 
-L 334.036969 103.443097 
-L 302.659031 103.443097 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #2a78d6"/>
-   </g>
-   <g id="patch_8">
-    <path d="M 353.268607 82.645961 
-L 384.646545 82.645961 
-L 384.646545 107.725236 
-L 353.268607 107.725236 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #2a78d6"/>
-   </g>
-   <g id="patch_9">
-    <path d="M 403.878184 82.645961 
-L 435.256121 82.645961 
-L 435.256121 168.060025 
-L 403.878184 168.060025 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #2a78d6"/>
-   </g>
-   <g id="patch_10">
-    <path d="M 454.48776 82.645961 
-L 485.865697 82.645961 
-L 485.865697 63.073188 
-L 454.48776 63.073188 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #9a9994"/>
-   </g>
-   <g id="patch_11">
-    <path d="M 505.097336 82.645961 
-L 536.475273 82.645961 
-L 536.475273 141.290855 
-L 505.097336 141.290855 
-z
-" clip-path="url(#p1aebff9d80)" style="fill: #2a78d6"/>
-   </g>
-   <g id="patch_12">
-    <path d="M 78.408 238.9715 
-L 78.408 39.3875 
-" style="fill: none; stroke: #e6e5e1; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="text_15">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #2a78d6" x="98.196344" y="59.44349" transform="rotate(-0 98.196344 59.44349)">dashed line: all seasons pooled, -0.0038</text>
-   </g>
-   <g id="text_16">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="115.909696" y="126.979683" transform="rotate(-0 115.909696 126.979683)">-0.0032</text>
-   </g>
-   <g id="text_17">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="166.519272" y="127.70402" transform="rotate(-0 166.519272 127.70402)">-0.0033</text>
-   </g>
-   <g id="text_18">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="217.128848" y="139.37153" transform="rotate(-0 217.128848 139.37153)">-0.0045</text>
-   </g>
-   <g id="text_19">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="267.738424" y="164.063418" transform="rotate(-0 267.738424 164.063418)">-0.0071</text>
-   </g>
-   <g id="text_20">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="318.348" y="117.695662" transform="rotate(-0 318.348 117.695662)">-0.0022</text>
-   </g>
-   <g id="text_21">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="368.957576" y="121.977801" transform="rotate(-0 368.957576 121.977801)">-0.0026</text>
-   </g>
-   <g id="text_22">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="419.567152" y="182.31259" transform="rotate(-0 419.567152 182.31259)">-0.0090</text>
-   </g>
-   <g id="text_23">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="470.176728" y="55.471623" transform="rotate(-0 470.176728 55.471623)">+0.0021</text>
-   </g>
-   <g id="text_24">
-    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="520.786304" y="155.54342" transform="rotate(-0 520.786304 155.54342)">-0.0062</text>
-   </g>
-   <g id="text_25">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #8a8985" x="78.408" y="33.37232" transform="rotate(-0 78.408 33.37232)">Same 21,521 ATP matches, 2017–2025; BuildOak on the same files and timing rule; negative favours Alcaraz</text>
-   </g>
-   <g id="text_26">
-    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="78.408" y="19.3875" transform="rotate(-0 78.408 19.3875)">Ahead of BuildOak in 8 of 9 seasons</text>
-   </g>
-  </g>
-  <g id="text_27">
-   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #8a8985" x="7.2" y="280.7595" transform="rotate(-0 7.2 280.7595)">Source: docs/benchmarks/current_2017_2025.json (fair_buildoak, corrected 2025 pass). Retrospective development comparison.</text>
-  </g>
- </g>
- <defs>
-  <clipPath id="p1aebff9d80">
-   <rect x="78.408" y="39.3875" width="479.88" height="199.584"/>
-  </clipPath>
- </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 428" width="880" height="428" role="img" aria-label="Ahead of BuildOak in 8 of 9 seasons (2017–2025)">
+  <title>Ahead of BuildOak in 8 of 9 seasons (2017–2025)</title>
+  <style>
+    text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .num { font-variant-numeric: tabular-nums; }
+    .halo { paint-order: stroke; stroke: #fcfcfb; stroke-width: 4.5px; stroke-linejoin: round; }
+    .halo-band { paint-order: stroke; stroke: #eef3fc; stroke-width: 5px; stroke-linejoin: round; }
+  </style>
+  <rect x="0.75" y="0.75" width="878.50" height="426.50" rx="12" fill="#fcfcfb" stroke="#e5e3dc" stroke-width="1.25"/>
+  <text x="32.00" y="30.00" font-size="10" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="0.08em">SEASON-BY-SEASON  ·  BUILDOAK HEAD-TO-HEAD  ·  2017–2025</text>
+  <text x="32.00" y="55.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Ahead of BuildOak in 8 of 9 seasons</text>
+  <text x="32.00" y="75.00" font-size="12.1" font-weight="400" fill="#4f4e4a" text-anchor="start">Paired log loss (Alcaraz minus BuildOak) on the same 21,521 ATP matches, 2017–2025  ·  identical lower-tier files and D−2 timing</text>
+  <rect x="84.00" y="112.00" width="590.00" height="63.49" fill="#fdf5f2" fill-opacity="0.85"/>
+  <text x="32.00" y="102.00" font-size="9" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.06em">LOG LOSS DIFF</text>
+  <rect x="84.00" y="205.71" width="590.00" height="54.91" fill="#eef3fc"/>
+  <line x1="84.00" y1="115.02" x2="674.00" y2="115.02" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="115.02" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">+0.004</text>
+  <line x1="84.00" y1="145.26" x2="674.00" y2="145.26" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="145.26" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">+0.002</text>
+  <text x="74.00" y="175.49" font-size="10.5" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.000</text>
+  <line x1="84.00" y1="205.72" x2="674.00" y2="205.72" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="205.72" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.002</text>
+  <line x1="84.00" y1="235.95" x2="674.00" y2="235.95" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="235.95" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.004</text>
+  <line x1="84.00" y1="266.19" x2="674.00" y2="266.19" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="266.19" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.006</text>
+  <line x1="84.00" y1="296.42" x2="674.00" y2="296.42" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="296.42" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.008</text>
+  <line x1="84.00" y1="326.65" x2="674.00" y2="326.65" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="326.65" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.010</text>
+  <line x1="84.00" y1="233.32" x2="674.00" y2="233.32" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,4" stroke-opacity="0.8"/>
+  <path d="M 95.14 175.49 L 138.41 175.49 L 138.41 218.98 Q 138.41 223.48 133.91 223.48 L 99.64 223.48 Q 95.14 223.48 95.14 218.98 Z" fill="#2563eb"/>
+  <text x="116.78" y="237.98" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0032</text>
+  <text x="116.78" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2017</text>
+  <path d="M 160.70 175.49 L 203.97 175.49 L 203.97 220.14 Q 203.97 224.64 199.47 224.64 L 165.20 224.64 Q 160.70 224.64 160.70 220.14 Z" fill="#2563eb"/>
+  <text x="182.33" y="239.14" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0033</text>
+  <text x="182.33" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2018</text>
+  <path d="M 226.26 175.49 L 269.52 175.49 L 269.52 238.75 Q 269.52 243.25 265.02 243.25 L 230.76 243.25 Q 226.26 243.25 226.26 238.75 Z" fill="#2563eb"/>
+  <text x="247.89" y="257.75" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0045</text>
+  <text x="247.89" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2019</text>
+  <path d="M 291.81 175.49 L 335.08 175.49 L 335.08 278.15 Q 335.08 282.65 330.58 282.65 L 296.31 282.65 Q 291.81 282.65 291.81 278.15 Z" fill="#2563eb"/>
+  <text x="313.44" y="297.15" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0071</text>
+  <text x="313.44" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2020</text>
+  <path d="M 357.37 175.49 L 400.63 175.49 L 400.63 204.17 Q 400.63 208.67 396.13 208.67 L 361.87 208.67 Q 357.37 208.67 357.37 204.17 Z" fill="#2563eb"/>
+  <text x="379.00" y="223.17" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0022</text>
+  <text x="379.00" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2021</text>
+  <path d="M 422.92 175.49 L 466.19 175.49 L 466.19 211.00 Q 466.19 215.50 461.69 215.50 L 427.42 215.50 Q 422.92 215.50 422.92 211.00 Z" fill="#2563eb"/>
+  <text x="444.56" y="230.00" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0026</text>
+  <text x="444.56" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2022</text>
+  <path d="M 488.48 175.49 L 531.74 175.49 L 531.74 307.27 Q 531.74 311.77 527.24 311.77 L 492.98 311.77 Q 488.48 311.77 488.48 307.27 Z" fill="#2563eb"/>
+  <text x="510.11" y="326.27" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0090</text>
+  <text x="510.11" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2023</text>
+  <path d="M 554.03 175.49 L 554.03 148.76 Q 554.03 144.26 558.53 144.26 L 592.80 144.26 Q 597.30 144.26 597.30 148.76 L 597.30 175.49 Z" fill="#dc5b32"/>
+  <text x="575.67" y="135.76" font-size="10.6" font-weight="700" fill="#b84420" text-anchor="middle" class="num">+0.0021</text>
+  <text x="575.67" y="362.00" font-size="11.5" font-weight="700" fill="#b84420" text-anchor="middle" class="num">2024</text>
+  <path d="M 619.59 175.49 L 662.86 175.49 L 662.86 264.56 Q 662.86 269.06 658.36 269.06 L 624.09 269.06 Q 619.59 269.06 619.59 264.56 Z" fill="#2563eb"/>
+  <text x="641.22" y="283.56" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0062</text>
+  <text x="641.22" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2025</text>
+  <line x1="84.00" y1="175.49" x2="674.00" y2="175.49" stroke="#8f8d86" stroke-width="1.4"/>
+  <text x="688.00" y="138.74" font-size="11" font-weight="700" fill="#b84420" text-anchor="start">↑ BuildOak ahead</text>
+  <text x="688.00" y="153.74" font-size="9.8" font-weight="400" fill="#7d7b74" text-anchor="start">positive log-loss diff</text>
+  <line x1="674.00" y1="233.32" x2="688.00" y2="233.32" stroke="#2563eb" stroke-width="1.4"/>
+  <rect x="688.00" y="210.32" width="160.00" height="46.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="1"/>
+  <text x="698.00" y="228.32" font-size="11.4" font-weight="700" fill="#1d4ed8" text-anchor="start" class="num">Pooled  −0.0038</text>
+  <text x="698.00" y="244.32" font-size="9.6" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">95% CI [−0.0056, −0.0020]</text>
+  <text x="688.00" y="286.32" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="start">↓ Alcaraz ahead</text>
+  <text x="688.00" y="300.32" font-size="9.8" font-weight="400" fill="#7d7b74" text-anchor="start">lower log loss</text>
+  <line x1="32.00" y1="384.00" x2="848.00" y2="384.00" stroke="#eae8e1" stroke-width="1"/>
+  <text x="32.00" y="405.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start">Source: docs/benchmarks/current_2017_2025.json (fair_buildoak, corrected 2025 pass)  ·  Shaded band shows pooled 95% block-bootstrap CI  ·  Retrospective development comparison.</text>
 </svg>

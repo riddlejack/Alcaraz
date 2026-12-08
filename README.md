@@ -51,27 +51,53 @@ Each row compares Alcaraz against one public system on the exact matches that sy
 
 ## How it works
 
-Alcaraz averages two differently built models of the same public tennis record, refitted every season strictly on past seasons with a two-day lag (`D−2`) on match results so historical tournament-week dates never leak future play.
+Alcaraz averages two differently built models of the same public tennis record.
 
-**V1 (main-tour boosted model)** is a histogram gradient-boosting classifier over 57 inputs built in the five stages above: overall and surface Elo, rankings and workload, opponent-adjusted serve and return ratings replayed across tour serve points, lower-tier history from qualifying/Challenger/Futures matches, and published draw context (entry status such as qualifier, lucky loser, or wild card, plus tournament level). It fits on the prior five seasons and calibrates on the prior three.
-
-**V2 (all-tier Kalman model)** trains directly on tour, qualifying, and Challenger matches from an all-tier table starting in 1991 across 8-, 12-, and 16-season windows. Its main addition is an opponent-adjusted Kalman filter for serve and return strength whose uncertainty widens while a player is idle and shrinks after each match, paired with exact point-to-game-to-set-to-match probability chains fed into the trees. Its filter settings were tuned only on 2000–2010 serve points.
-
-**Fixed 50/50 log-odds blend.** For every match, Alcaraz takes the equal-weight mean of both models' log-odds (`sigmoid(0.5 * logit(V1) + 0.5 * logit(V2))`), with weights fixed before testing and never fitted on outcomes. When the models disagree, the blend places the forecast between their two estimates.
+- **Leak-free refit schedule**
+  - Both models refit before each season using only prior seasons.
+  - Match results enter with a two-day lag (`D−2`) so historical tournament-week dates never leak future play.
+- **V1: main-tour boosted model**
+  - Histogram gradient-boosting classifier over 57 inputs, fit on the prior five seasons and calibrated on the prior three.
+  - Combines five feature layers: overall and surface Elo, rankings and workload, opponent-adjusted serve/return states replayed across tour serve points, lower-tier history (qualifying, Challenger, Futures), and published draw context (qualifier, lucky loser, wild card, tournament level).
+- **V2: all-tier Kalman model**
+  - Trains directly on tour, qualifying, and Challenger matches from an all-tier table starting in 1991, averaging 8-, 12-, and 16-season training windows.
+  - Uses an opponent-adjusted Kalman filter for serve and return strength whose uncertainty widens while a player is idle and shrinks after each match (filter settings tuned only on 2000–2010 serve points).
+  - Feeds exact point-to-game-to-set-to-match win probabilities into the trees.
+- **Fixed 50/50 log-odds blend**
+  - Combines both forecasts as `sigmoid(0.5 * logit(V1) + 0.5 * logit(V2))` with equal weights fixed before testing, never fitted on outcomes.
 
 ## Why it still trails the betting market
 
-Alcaraz picks 66.9% of winners against Pinnacle's 67.9%, trailing by +0.0071 [+0.0053, +0.0089] log loss across all nine seasons. Combining the model with closing prices did not beat calibrated Pinnacle alone, and systematic tests across subgroup betting rules and outside signals (including Wikipedia popularity) turned no reliable profit.
-
-To see what the remaining gap actually contains, we audited the 96 largest model-vs-market disagreements from 2017 to 2025 (probability gap above 20 points), reviewed blind to odds and outcomes. Roughly a third (31 of 96) had public pre-match injury or long-layoff news against the model's favored player. The clearest example was Juan Martín del Potro in Buenos Aires in 2022: after four knee surgeries and a 965-day layoff, he told reporters days before the match that it was likely a farewell rather than a comeback. Pinnacle priced him at 35%; the public box score still gave him 72%, and he lost in straight sets.
+- **The gap to Pinnacle**
+  - Alcaraz picks 66.9% of winners against Pinnacle's 67.9%, trailing by +0.0071 [+0.0053, +0.0089] log loss across all nine seasons.
+  - Combining the model with closing prices did not beat calibrated Pinnacle alone.
+  - Systematic tests across subgroup betting rules and outside signals (including Wikipedia popularity) turned no reliable profit.
+- **Blind audit of large disagreements**
+  - We audited the 96 largest model-vs-market gaps from 2017 to 2025 (probability difference above 20 points), reviewed blind to odds and outcomes.
+  - Roughly a third (31 of 96) had public pre-match injury or long-layoff news against the model's favored player.
+- **Example: Juan Martín del Potro in Buenos Aires (2022)**
+  - Returning after four knee surgeries and a 965-day layoff, he told reporters days beforehand that the match was likely a farewell rather than a comeback.
+  - Pinnacle priced him at 35%; the public box score still gave him 72%, and he lost in straight sets.
 
 ## Methodology, limits, and null results
 
-- **Retrospective benchmark, not a blind live record.** Every season through 2025 was scored for V1 before V2 was built; 2024, 2015–2016, and 2025 checks were registered and hashed before forecasts were generated. Earlier versions logged two live forecasts under a [hash-chained ledger](docs/live.md), and the current pooled version has no scored live record yet.
-- **2024 and 2025 caveats.** On identical files and timing, BuildOak edged Alcaraz in 2024 (+0.0021 [−0.0016, +0.0060]). On 2025, the initial pre-registered run had a bug where 2024 selection labels were blanked as `-1`, reading level against BuildOak (−0.0050 [−0.0111, +0.0008]); restoring the 2024 labels gave −0.0062 [−0.0110, −0.0018] on 2,559 matches. Across 2017–2025 the result against BuildOak is −0.0037 before the fix and −0.0038 after.
-- **Leakage controls tested against planted leaks.** Independent reviews caught five real defects during development (including round-order date leakage and a 24-test suite that missed planted leaks); detectors now enter CI only after failing a planted-leak control. See [METHODS.md](docs/METHODS.md).
-- **What did not work.** A registered 110-setting tuning pass changed log loss by −0.0000 [−0.0004, +0.0003] and picked the smallest 7-leaf trees every season. Larger trees, eight-model stacking, weather features, fatigue blocks, and market-as-teacher distillation all failed to earn promotion; the full 145-entry leaderboard and 133-entry experiment log live in `data/registries/`.
-- **Scope.** The current pooled version covers ATP men's singles only. WTA benchmarks, Green Code Wimbledon 2025 comparisons, IBM Match Insights checks, and earlier model checkpoints are linked from [RESULTS.md](docs/RESULTS.md) and [MODEL_RELEASE.md](docs/MODEL_RELEASE.md).
+- **Retrospective benchmark, not a blind live record**
+  - Every season through 2025 was scored for V1 before V2 was built; 2024, 2015–2016, and 2025 checks were registered and hashed before forecasts were generated.
+  - Earlier versions logged two live forecasts under a [hash-chained ledger](docs/live.md); the current pooled version has no scored live record yet.
+- **2024 and 2025 caveats (BuildOak fair comparison)**
+  - 2024: BuildOak edged Alcaraz on identical files and timing (+0.0021 [−0.0016, +0.0060]).
+  - 2025 bug and fix: the initial pre-registered run blanked 2024 selection labels as `-1`, reading level against BuildOak (−0.0050 [−0.0111, +0.0008]); restoring those labels gave −0.0062 [−0.0110, −0.0018] on 2,559 matches.
+  - Nine-season total: −0.0037 before the fix, −0.0038 after.
+- **Leakage controls tested against planted leaks**
+  - Independent reviews caught five real defects during development, including round-order date leakage and a 24-test suite that missed planted leaks.
+  - Detectors now enter CI only after failing a planted-leak control (see [METHODS.md](docs/METHODS.md)).
+- **What did not work**
+  - A registered 110-setting tuning pass changed log loss by −0.0000 [−0.0004, +0.0003] and picked the smallest 7-leaf trees every season.
+  - Larger trees, eight-model stacking, weather features, fatigue blocks, and market-as-teacher distillation all failed to earn promotion.
+  - The full 145-entry leaderboard and 133-entry experiment log live in `data/registries/`.
+- **Scope**
+  - The current pooled version covers ATP men's singles only.
+  - WTA benchmarks, Green Code Wimbledon 2025 comparisons, IBM Match Insights checks, and earlier checkpoints are linked from [RESULTS.md](docs/RESULTS.md) and [MODEL_RELEASE.md](docs/MODEL_RELEASE.md).
 
 ## Run it
 

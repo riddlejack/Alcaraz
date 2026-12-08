@@ -1,571 +1,152 @@
-<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
-  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="753.299141pt" height="798.9485pt" viewBox="0 0 753.299141 798.9485" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata>
-  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-   <cc:Work>
-    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:format>image/svg+xml</dc:format>
-    <dc:creator>
-     <cc:Agent>
-      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
-     </cc:Agent>
-    </dc:creator>
-   </cc:Work>
-  </rdf:RDF>
- </metadata>
- <defs>
-  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
- </defs>
- <g id="figure_1">
-  <g id="patch_1">
-   <path d="M 0 798.9485 
-L 753.299141 798.9485 
-L 753.299141 0 
-L 0 0 
-z
-" style="fill: #fcfcfb"/>
-  </g>
-  <g id="axes_1">
-   <g id="patch_2">
-    <path d="M 266.219141 290.523864 
-L 746.099141 290.523864 
-L 746.099141 41.3875 
-L 266.219141 41.3875 
-z
-" style="fill: #fcfcfb"/>
-   </g>
-   <g id="line2d_1">
-    <path d="M 266.219141 57.289821 
-L 625.108737 57.289821 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_2">
-    <path d="M 266.219141 92.628312 
-L 539.658664 92.628312 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_3">
-    <path d="M 266.219141 127.966804 
-L 487.75879 127.966804 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_4">
-    <path d="M 266.219141 163.305295 
-L 429.614225 163.305295 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_5">
-    <path d="M 266.219141 198.643786 
-L 420.243261 198.643786 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_6">
-    <path d="M 266.219141 233.982278 
-L 395.052749 233.982278 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_7">
-    <path d="M 266.219141 269.320769 
-L 338.406057 269.320769 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-   </g>
-   <g id="matplotlib.axis_1">
-    <g id="xtick_1">
-     <g id="line2d_8">
-      <path d="M 266.219141 290.523864 
-L 266.219141 41.3875 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_9">
-      <defs>
-       <path id="m85d48b26eb" d="M 0 0 
-L 0 3.5 
-" style="stroke: #52514e; stroke-width: 0.8"/>
-      </defs>
-      <g>
-       <use xlink:href="#m85d48b26eb" x="266.219141" y="290.523864" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_1">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="266.219141" y="307.995864" transform="rotate(-0 266.219141 307.995864)">0.58</text>
-     </g>
-    </g>
-    <g id="xtick_2">
-     <g id="line2d_10">
-      <path d="M 346.199141 290.523864 
-L 346.199141 41.3875 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_11">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="346.199141" y="290.523864" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_2">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="346.199141" y="307.995864" transform="rotate(-0 346.199141 307.995864)">0.59</text>
-     </g>
-    </g>
-    <g id="xtick_3">
-     <g id="line2d_12">
-      <path d="M 426.179141 290.523864 
-L 426.179141 41.3875 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_13">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="426.179141" y="290.523864" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_3">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="426.179141" y="307.995864" transform="rotate(-0 426.179141 307.995864)">0.60</text>
-     </g>
-    </g>
-    <g id="xtick_4">
-     <g id="line2d_14">
-      <path d="M 506.159141 290.523864 
-L 506.159141 41.3875 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_15">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="506.159141" y="290.523864" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_4">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="506.159141" y="307.995864" transform="rotate(-0 506.159141 307.995864)">0.61</text>
-     </g>
-    </g>
-    <g id="xtick_5">
-     <g id="line2d_16">
-      <path d="M 586.139141 290.523864 
-L 586.139141 41.3875 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_17">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="586.139141" y="290.523864" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_5">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="586.139141" y="307.995864" transform="rotate(-0 586.139141 307.995864)">0.62</text>
-     </g>
-    </g>
-    <g id="xtick_6">
-     <g id="line2d_18">
-      <path d="M 666.119141 290.523864 
-L 666.119141 41.3875 
-" clip-path="url(#p8bfa060c16)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_19">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="666.119141" y="290.523864" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_6">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="666.119141" y="307.995864" transform="rotate(-0 666.119141 307.995864)">0.63</text>
-     </g>
-    </g>
-    <g id="text_7">
-     <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="506.159141" y="324.810864" transform="rotate(-0 506.159141 324.810864)">log loss (lower is better)</text>
-    </g>
-   </g>
-   <g id="matplotlib.axis_2">
-    <g id="ytick_1">
-     <g id="line2d_20"/>
-     <g id="text_8">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="262.719141" y="62.287821" transform="rotate(-0 262.719141 62.287821)">Elo only (K=32, overall + surface)</text>
-     </g>
-    </g>
-    <g id="ytick_2">
-     <g id="line2d_21"/>
-     <g id="text_9">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="262.719141" y="97.626312" transform="rotate(-0 262.719141 97.626312)">+ boosted model on results, ranks, workload</text>
-     </g>
-    </g>
-    <g id="ytick_3">
-     <g id="line2d_22"/>
-     <g id="text_10">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="262.719141" y="132.964804" transform="rotate(-0 262.719141 132.964804)">+ traits, dynamic serve/return states</text>
-     </g>
-    </g>
-    <g id="ytick_4">
-     <g id="line2d_23"/>
-     <g id="text_11">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="262.719141" y="168.303295" transform="rotate(-0 262.719141 168.303295)">+ qualifying, Challenger, Futures history</text>
-     </g>
-    </g>
-    <g id="ytick_5">
-     <g id="line2d_24"/>
-     <g id="text_12">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="262.719141" y="203.641786" transform="rotate(-0 262.719141 203.641786)">+ entry status, level: previous version</text>
-     </g>
-    </g>
-    <g id="ytick_6">
-     <g id="line2d_25"/>
-     <g id="text_13">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="262.719141" y="238.980278" transform="rotate(-0 262.719141 238.980278)">averaged with a second model: Alcaraz</text>
-     </g>
-    </g>
-    <g id="ytick_7">
-     <g id="line2d_26"/>
-     <g id="text_14">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #0b0b0b" x="262.719141" y="274.318769" transform="rotate(-0 262.719141 274.318769)">Pinnacle closing price (normalised)</text>
-     </g>
-    </g>
-   </g>
-   <g id="patch_3">
-    <path d="M 266.219141 290.523864 
-L 746.099141 290.523864 
-" style="fill: none; stroke: #e6e5e1; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="PathCollection_1">
-    <defs>
-     <path id="meb707d2c64" d="M 0 4.743416 
-C 1.257969 4.743416 2.464584 4.24362 3.354102 3.354102 
-C 4.24362 2.464584 4.743416 1.257969 4.743416 0 
-C 4.743416 -1.257969 4.24362 -2.464584 3.354102 -3.354102 
-C 2.464584 -4.24362 1.257969 -4.743416 0 -4.743416 
-C -1.257969 -4.743416 -2.464584 -4.24362 -3.354102 -3.354102 
-C -4.24362 -2.464584 -4.743416 -1.257969 -4.743416 0 
-C -4.743416 1.257969 -4.24362 2.464584 -3.354102 3.354102 
-C -2.464584 4.24362 -1.257969 4.743416 0 4.743416 
-z
-" style="stroke: #fcfcfb; stroke-width: 2"/>
-    </defs>
-    <g clip-path="url(#p8bfa060c16)">
-     <use xlink:href="#meb707d2c64" x="625.108737" y="57.289821" style="fill: #9a9994; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_15">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="634.706337" y="60.984821" transform="rotate(-0 634.706337 60.984821)">0.6249   ·   64.4% picks</text>
-   </g>
-   <g id="PathCollection_2">
-    <g clip-path="url(#p8bfa060c16)">
-     <use xlink:href="#meb707d2c64" x="539.658664" y="92.628312" style="fill: #9a9994; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_16">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="549.256264" y="96.323312" transform="rotate(-0 549.256264 96.323312)">0.6142   ·   65.3% picks</text>
-   </g>
-   <g id="PathCollection_3">
-    <g clip-path="url(#p8bfa060c16)">
-     <use xlink:href="#meb707d2c64" x="487.75879" y="127.966804" style="fill: #9a9994; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_17">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="497.35639" y="131.661804" transform="rotate(-0 497.35639 131.661804)">0.6077   ·   66.0% picks</text>
-   </g>
-   <g id="PathCollection_4">
-    <g clip-path="url(#p8bfa060c16)">
-     <use xlink:href="#meb707d2c64" x="429.614225" y="163.305295" style="fill: #9a9994; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_18">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="439.211825" y="167.000295" transform="rotate(-0 439.211825 167.000295)">0.6004   ·   66.4% picks</text>
-   </g>
-   <g id="PathCollection_5">
-    <g clip-path="url(#p8bfa060c16)">
-     <use xlink:href="#meb707d2c64" x="420.243261" y="198.643786" style="fill: #9a9994; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_19">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="429.840861" y="202.338786" transform="rotate(-0 429.840861 202.338786)">0.5993   ·   66.6% picks</text>
-   </g>
-   <g id="PathCollection_6">
-    <defs>
-     <path id="mb6e0487414" d="M 0 4.743416 
-C 1.257969 4.743416 2.464584 4.24362 3.354102 3.354102 
-C 4.24362 2.464584 4.743416 1.257969 4.743416 0 
-C 4.743416 -1.257969 4.24362 -2.464584 3.354102 -3.354102 
-C 2.464584 -4.24362 1.257969 -4.743416 0 -4.743416 
-C -1.257969 -4.743416 -2.464584 -4.24362 -3.354102 -3.354102 
-C -4.24362 -2.464584 -4.743416 -1.257969 -4.743416 0 
-C -4.743416 1.257969 -4.24362 2.464584 -3.354102 3.354102 
-C -2.464584 4.24362 -1.257969 4.743416 0 4.743416 
-z
-" style="stroke: #fcfcfb; stroke-width: 2"/>
-    </defs>
-    <g clip-path="url(#p8bfa060c16)">
-     <use xlink:href="#mb6e0487414" x="395.052749" y="233.982278" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_20">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="404.650349" y="237.677278" transform="rotate(-0 404.650349 237.677278)">0.5961   ·   66.9% picks</text>
-   </g>
-   <g id="PathCollection_7">
-    <defs>
-     <path id="m735136c907" d="M 0 4.743416 
-C 1.257969 4.743416 2.464584 4.24362 3.354102 3.354102 
-C 4.24362 2.464584 4.743416 1.257969 4.743416 0 
-C 4.743416 -1.257969 4.24362 -2.464584 3.354102 -3.354102 
-C 2.464584 -4.24362 1.257969 -4.743416 0 -4.743416 
-C -1.257969 -4.743416 -2.464584 -4.24362 -3.354102 -3.354102 
-C -4.24362 -2.464584 -4.743416 -1.257969 -4.743416 0 
-C -4.743416 1.257969 -4.24362 2.464584 -3.354102 3.354102 
-C -2.464584 4.24362 -1.257969 4.743416 0 4.743416 
-z
-" style="stroke: #fcfcfb; stroke-width: 2"/>
-    </defs>
-    <g clip-path="url(#p8bfa060c16)">
-     <use xlink:href="#m735136c907" x="338.406057" y="269.320769" style="fill: #eb6834; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_21">
-    <text style="font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="348.003657" y="273.015769" transform="rotate(-0 348.003657 273.015769)">0.5890   ·   67.9% picks</text>
-   </g>
-   <g id="text_22">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #8a8985" x="266.219141" y="35.626955" transform="rotate(-0 266.219141 35.626955)">Each rung adds one block of public statistics; the last averages the rung above with a second model</text>
-   </g>
-   <g id="text_23">
-    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="266.219141" y="19.3875" transform="rotate(-0 266.219141 19.3875)">Same 21,361 ATP matches, 2017–2025</text>
-   </g>
-  </g>
-  <g id="axes_2">
-   <g id="patch_4">
-    <path d="M 266.219141 706.6675 
-L 746.099141 706.6675 
-L 746.099141 405.985682 
-L 266.219141 405.985682 
-z
-" style="fill: #fcfcfb"/>
-   </g>
-   <g id="line2d_27">
-    <path d="M 677.544855 706.6675 
-L 677.544855 405.985682 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #8a8985; stroke-linecap: square"/>
-   </g>
-   <g id="matplotlib.axis_3">
-    <g id="xtick_7">
-     <g id="line2d_28">
-      <path d="M 334.773426 706.6675 
-L 334.773426 405.985682 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_29">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="334.773426" y="706.6675" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_24">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="334.773426" y="724.1395" transform="rotate(-0 334.773426 724.1395)">−0.03</text>
-     </g>
-    </g>
-    <g id="xtick_8">
-     <g id="line2d_30">
-      <path d="M 449.030569 706.6675 
-L 449.030569 405.985682 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_31">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="449.030569" y="706.6675" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_25">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="449.030569" y="724.1395" transform="rotate(-0 449.030569 724.1395)">−0.02</text>
-     </g>
-    </g>
-    <g id="xtick_9">
-     <g id="line2d_32">
-      <path d="M 563.287712 706.6675 
-L 563.287712 405.985682 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_33">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="563.287712" y="706.6675" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_26">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="563.287712" y="724.1395" transform="rotate(-0 563.287712 724.1395)">−0.01</text>
-     </g>
-    </g>
-    <g id="xtick_10">
-     <g id="line2d_34">
-      <path d="M 677.544855 706.6675 
-L 677.544855 405.985682 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #e6e5e1; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_35">
-      <g>
-       <use xlink:href="#m85d48b26eb" x="677.544855" y="706.6675" style="fill: #52514e; stroke: #52514e; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_27">
-      <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="677.544855" y="724.1395" transform="rotate(-0 677.544855 724.1395)">0.00</text>
-     </g>
-    </g>
-    <g id="text_28">
-     <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="506.159141" y="740.9545" transform="rotate(-0 506.159141 740.9545)">Alcaraz minus system, paired log loss (negative favours Alcaraz)</text>
-    </g>
-   </g>
-   <g id="matplotlib.axis_4">
-    <g id="ytick_8">
-     <g id="line2d_36"/>
-     <g id="text_29">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(94.279453 423.586545)">BuildOak, same files and timing rule</text>
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(164.795156 436.113045)">21,521 ATP, 2017–25</text>
-     </g>
-    </g>
-    <g id="ytick_9">
-     <g id="line2d_37"/>
-     <g id="text_30">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(163.335 465.347909)">BuildOak as released</text>
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(164.795156 477.874409)">21,521 ATP, 2017–25</text>
-     </g>
-    </g>
-    <g id="ytick_10">
-     <g id="line2d_38"/>
-     <g id="text_31">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(85.781016 507.109273)">tennis-ai CatBoost, our lower-tier files</text>
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(164.795156 519.635773)">18,888 ATP, 2017–24</text>
-     </g>
-    </g>
-    <g id="ytick_11">
-     <g id="line2d_39"/>
-     <g id="text_32">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(74.273672 548.870636)">tennis-ai CatBoost, refitted each season</text>
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(164.795156 561.397136)">18,888 ATP, 2017–24</text>
-     </g>
-    </g>
-    <g id="ytick_12">
-     <g id="line2d_40"/>
-     <g id="text_33">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(84.361875 590.632)">tennis_elo stack, look-ahead removed</text>
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(164.795156 603.1585)">13,883 ATP, 2017–23</text>
-     </g>
-    </g>
-    <g id="ytick_13">
-     <g id="line2d_41"/>
-     <g id="text_34">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(120.747656 632.393364)">tennis-ai CatBoost as shipped</text>
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(187.557188 644.919864)">2,528 ATP, 2025</text>
-     </g>
-    </g>
-    <g id="ytick_14">
-     <g id="line2d_42"/>
-     <g id="text_35">
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(7.2 674.154727)">Closest of five Elo/ranking baselines (pooled Elo, K 32)</text>
-      <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(164.795156 686.681227)">21,521 ATP, 2017–25</text>
-     </g>
-    </g>
-   </g>
-   <g id="line2d_43">
-    <path d="M 613.202113 424.778295 
-L 654.704492 424.778295 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: round"/>
-   </g>
-   <g id="line2d_44">
-    <path d="M 557.540913 466.539659 
-L 608.628719 466.539659 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: round"/>
-   </g>
-   <g id="line2d_45">
-    <path d="M 549.143865 508.301023 
-L 608.416808 508.301023 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: round"/>
-   </g>
-   <g id="line2d_46">
-    <path d="M 499.918811 550.062386 
-L 572.931778 550.062386 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: round"/>
-   </g>
-   <g id="line2d_47">
-    <path d="M 558.54025 591.82375 
-L 610.104838 591.82375 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: round"/>
-   </g>
-   <g id="line2d_48">
-    <path d="M 525.853619 633.585114 
-L 637.420409 633.585114 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: round"/>
-   </g>
-   <g id="line2d_49">
-    <path d="M 325.108711 675.346477 
-L 401.824041 675.346477 
-" clip-path="url(#pf58d42f2d1)" style="fill: none; stroke: #2a78d6; stroke-width: 2; stroke-linecap: round"/>
-   </g>
-   <g id="patch_5">
-    <path d="M 266.219141 706.6675 
-L 746.099141 706.6675 
-" style="fill: none; stroke: #e6e5e1; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="PathCollection_8">
-    <g clip-path="url(#pf58d42f2d1)">
-     <use xlink:href="#mb6e0487414" x="633.829225" y="424.778295" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_36">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="633.829225" y="442.174568" transform="rotate(-0 633.829225 442.174568)">-0.0038  [-0.0056, -0.0020]</text>
-   </g>
-   <g id="PathCollection_9">
-    <g clip-path="url(#pf58d42f2d1)">
-     <use xlink:href="#mb6e0487414" x="583.005473" y="466.539659" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_37">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="583.005473" y="483.935932" transform="rotate(-0 583.005473 483.935932)">-0.0083  [-0.0105, -0.0060]</text>
-   </g>
-   <g id="PathCollection_10">
-    <g clip-path="url(#pf58d42f2d1)">
-     <use xlink:href="#mb6e0487414" x="578.314759" y="508.301023" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_38">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="578.314759" y="525.697295" transform="rotate(-0 578.314759 525.697295)">-0.0087  [-0.0112, -0.0061]</text>
-   </g>
-   <g id="PathCollection_11">
-    <g clip-path="url(#pf58d42f2d1)">
-     <use xlink:href="#mb6e0487414" x="536.092609" y="550.062386" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_39">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="536.092609" y="567.458659" transform="rotate(-0 536.092609 567.458659)">-0.0124  [-0.0155, -0.0092]</text>
-   </g>
-   <g id="PathCollection_12">
-    <g clip-path="url(#pf58d42f2d1)">
-     <use xlink:href="#mb6e0487414" x="584.435506" y="591.82375" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_40">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="584.435506" y="609.220023" transform="rotate(-0 584.435506 609.220023)">-0.0081  [-0.0104, -0.0059]</text>
-   </g>
-   <g id="PathCollection_13">
-    <g clip-path="url(#pf58d42f2d1)">
-     <use xlink:href="#mb6e0487414" x="581.903479" y="633.585114" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_41">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="581.903479" y="650.981386" transform="rotate(-0 581.903479 650.981386)">-0.0084  [-0.0133, -0.0035]</text>
-   </g>
-   <g id="PathCollection_14">
-    <g clip-path="url(#pf58d42f2d1)">
-     <use xlink:href="#mb6e0487414" x="364.68876" y="675.346477" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 2"/>
-    </g>
-   </g>
-   <g id="text_42">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #52514e" x="364.68876" y="692.74275" transform="rotate(-0 364.68876 692.74275)">-0.0274  [-0.0308, -0.0241]</text>
-   </g>
-   <g id="text_43">
-    <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #8a8985" x="266.219141" y="399.451955" transform="rotate(-0 266.219141 399.451955)">95% calendar-week block bootstrap; every interval excludes zero</text>
-   </g>
-   <g id="text_44">
-    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="266.219141" y="383.985682" transform="rotate(-0 266.219141 383.985682)">Paired against public models, each on its own matches</text>
-   </g>
-  </g>
-  <g id="text_45">
-   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #8a8985" transform="translate(195.011141 779.6785)">Sources: docs/benchmarks/current_2017_2025.json, docs/ladder.json (P1 rung). Retrospective, outcome-exposed development</text>
-   <text style="font-size: 8.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #8a8985" transform="translate(195.011141 789.819)">comparisons; intervals condition on saved forecasts.</text>
-  </g>
- </g>
- <defs>
-  <clipPath id="p8bfa060c16">
-   <rect x="266.219141" y="41.3875" width="479.88" height="249.136364"/>
-  </clipPath>
-  <clipPath id="pf58d42f2d1">
-   <rect x="266.219141" y="405.985682" width="479.88" height="300.681818"/>
-  </clipPath>
- </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 964" width="880" height="964" role="img" aria-label="Alcaraz ATP results on 21,361 matches (2017–2025) and paired comparisons against public tennis models">
+  <title>Alcaraz ATP results on 21,361 matches (2017–2025) and paired comparisons against public tennis models</title>
+  <style>
+    text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .num { font-variant-numeric: tabular-nums; }
+    .halo { paint-order: stroke; stroke: #fcfcfb; stroke-width: 4.5px; stroke-linejoin: round; }
+    .halo-band { paint-order: stroke; stroke: #eef3fc; stroke-width: 5px; stroke-linejoin: round; }
+  </style>
+  <rect x="0.75" y="0.75" width="878.50" height="962.50" rx="12" fill="#fcfcfb" stroke="#e5e3dc" stroke-width="1.25"/>
+  <text x="32.00" y="30.00" font-size="10" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="0.08em">ATP FEATURE LADDER  ·  21,361 PRICED MATCHES  ·  2017–2025</text>
+  <text x="32.00" y="55.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Closing 80% of the Elo-to-market gap</text>
+  <text x="32.00" y="75.00" font-size="12.2" font-weight="400" fill="#4f4e4a" text-anchor="start">Each step adds one block of public statistics; the final model averages V1 with an all-tier second model.</text>
+  <text x="32.00" y="104.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.07em">MODEL STAGE</text>
+  <text x="330.00" y="104.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.07em">← BETTER (LOWER LOG LOSS)</text>
+  <text x="774.00" y="104.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">LOG LOSS</text>
+  <text x="848.00" y="104.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">WINNERS</text>
+  <rect x="22.00" y="340.00" width="836.00" height="32.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="0.8"/>
+  <rect x="22.00" y="376.00" width="836.00" height="32.00" fill="#fdf3ef" rx="7"/>
+  <line x1="377.48" y1="152.00" x2="377.48" y2="416.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="377.48" y="432.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.59</text>
+  <line x1="456.61" y1="152.00" x2="456.61" y2="416.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="456.61" y="432.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.60</text>
+  <line x1="535.74" y1="152.00" x2="535.74" y2="416.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="535.74" y="432.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.61</text>
+  <line x1="614.87" y1="152.00" x2="614.87" y2="416.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="614.87" y="432.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.62</text>
+  <line x1="694.00" y1="152.00" x2="694.00" y2="416.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="694.00" y="432.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.63</text>
+  <line x1="369.77" y1="140.00" x2="369.77" y2="416.00" stroke="#dc5b32" stroke-width="1.1" stroke-dasharray="3,3" stroke-opacity="0.45"/>
+  <line x1="653.43" y1="140.00" x2="653.43" y2="416.00" stroke="#8e8c85" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.45"/>
+  <rect x="425.81" y="133.00" width="227.61" height="6.00" fill="#2563eb" rx="3" fill-opacity="0.22"/>
+  <rect x="369.77" y="133.00" width="56.04" height="6.00" fill="#dc5b32" rx="3" fill-opacity="0.26"/>
+  <text x="539.62" y="128.00" font-size="10.2" font-weight="700" fill="#1d4ed8" text-anchor="middle" class="num">~80% closed (−0.0288)</text>
+  <text x="365.77" y="128.00" font-size="10.2" font-weight="600" fill="#b84420" text-anchor="start" class="num">+0.0071 gap</text>
+  <text x="32.00" y="176.00" font-size="11.5" font-weight="400" fill="#141413" text-anchor="start" dominant-baseline="central">Elo only (K=32, overall + surface)</text>
+  <circle cx="653.43" cy="176.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="774.00" y="176.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.6249</text>
+  <text x="848.00" y="176.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">64.4%</text>
+  <text x="32.00" y="212.00" font-size="11.5" font-weight="400" fill="#141413" text-anchor="start" dominant-baseline="central">+ boosted trees (results, ranks, workload)</text>
+  <rect x="568.88" y="210.25" width="84.54" height="3.50" fill="#cbc9c2" rx="1.75" fill-opacity="0.75"/>
+  <circle cx="568.88" cy="212.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="774.00" y="212.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.6142</text>
+  <text x="848.00" y="212.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">65.3%</text>
+  <text x="32.00" y="248.00" font-size="11.5" font-weight="400" fill="#141413" text-anchor="start" dominant-baseline="central">+ player traits &amp; serve/return states</text>
+  <rect x="517.53" y="246.25" width="135.89" height="3.50" fill="#cbc9c2" rx="1.75" fill-opacity="0.75"/>
+  <circle cx="517.53" cy="248.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="774.00" y="248.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.6077</text>
+  <text x="848.00" y="248.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">66.0%</text>
+  <text x="32.00" y="284.00" font-size="11.5" font-weight="400" fill="#141413" text-anchor="start" dominant-baseline="central">+ qualifying, Challenger &amp; Futures history</text>
+  <rect x="460.01" y="282.25" width="193.42" height="3.50" fill="#cbc9c2" rx="1.75" fill-opacity="0.75"/>
+  <circle cx="460.01" cy="284.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="774.00" y="284.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.6004</text>
+  <text x="848.00" y="284.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">66.4%</text>
+  <text x="32.00" y="320.00" font-size="11.5" font-weight="400" fill="#141413" text-anchor="start" dominant-baseline="central">+ draw entry status &amp; level (V1)</text>
+  <rect x="450.74" y="318.25" width="202.69" height="3.50" fill="#cbc9c2" rx="1.75" fill-opacity="0.75"/>
+  <circle cx="450.74" cy="320.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="774.00" y="320.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.5993</text>
+  <text x="848.00" y="320.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">66.6%</text>
+  <text x="32.00" y="356.00" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="start" dominant-baseline="central">Alcaraz (50/50 blend with all-tier V2)</text>
+  <rect x="425.81" y="353.50" width="227.61" height="5.00" fill="#2563eb" rx="2.5" fill-opacity="0.85"/>
+  <circle cx="425.81" cy="356.00" r="6" fill="#2563eb" stroke="#eff5ff" stroke-width="2"/>
+  <text x="774.00" y="356.00" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">0.5961</text>
+  <text x="848.00" y="356.00" font-size="11.2" font-weight="600" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">66.9%</text>
+  <text x="32.00" y="392.00" font-size="11.5" font-weight="700" fill="#b84420" text-anchor="start" dominant-baseline="central">Pinnacle closing price (normalised)</text>
+  <rect x="369.77" y="389.50" width="283.66" height="5.00" fill="#dc5b32" rx="2.5" fill-opacity="0.85"/>
+  <circle cx="369.77" cy="392.00" r="6" fill="#dc5b32" stroke="#fdf3ef" stroke-width="2"/>
+  <text x="774.00" y="392.00" font-size="11.5" font-weight="700" fill="#b84420" text-anchor="end" dominant-baseline="central" class="num">0.5890</text>
+  <text x="848.00" y="392.00" font-size="11.2" font-weight="600" fill="#b84420" text-anchor="end" dominant-baseline="central" class="num">67.9%</text>
+  <line x1="330.00" y1="416.00" x2="694.00" y2="416.00" stroke="#e5e3dc" stroke-width="1"/>
+  <text x="512.00" y="449.00" font-size="10.8" font-weight="400" fill="#7d7b74" text-anchor="middle">Match-weighted log loss (lower is better)</text>
+  <line x1="32.00" y1="460.00" x2="848.00" y2="460.00" stroke="#eae8e1" stroke-width="1.25"/>
+  <text x="32.00" y="488.00" font-size="10" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="0.08em">PUBLIC MODEL BENCHMARKS  ·  PAIRED COHORTS</text>
+  <text x="32.00" y="513.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Ahead of every public model tested</text>
+  <text x="32.00" y="533.00" font-size="12.2" font-weight="400" fill="#4f4e4a" text-anchor="start">Paired log loss (Alcaraz minus rival) · 95% calendar-week block bootstrap; every interval excludes zero</text>
+  <rect x="330.00" y="570.00" width="310.59" height="304.00" fill="#f6f9ff"/>
+  <rect x="22.00" y="571.00" width="836.00" height="38.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="0.8"/>
+  <rect x="22.00" y="659.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
+  <rect x="22.00" y="747.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
+  <rect x="22.00" y="835.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
+  <text x="32.00" y="556.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.07em">PUBLIC SYSTEM &amp; COHORT</text>
+  <text x="632.59" y="556.00" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end" letter-spacing="0.06em">← ALCARAZ AHEAD</text>
+  <text x="734.00" y="556.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">DELTA</text>
+  <text x="848.00" y="556.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">95% CI</text>
+  <line x1="366.54" y1="570.00" x2="366.54" y2="882.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="366.54" y="898.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.03</text>
+  <line x1="457.89" y1="570.00" x2="457.89" y2="882.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="457.89" y="898.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.02</text>
+  <line x1="549.24" y1="570.00" x2="549.24" y2="882.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="549.24" y="898.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.01</text>
+  <line x1="640.59" y1="570.00" x2="640.59" y2="882.00" stroke="#8f8d86" stroke-width="1.4"/>
+  <text x="640.59" y="898.00" font-size="10.5" font-weight="600" fill="#4f4e4a" text-anchor="middle" class="num">0.00</text>
+  <text x="32.00" y="583.50" font-size="11.4" font-weight="700" fill="#1d4ed8" text-anchor="start" dominant-baseline="central">BuildOak (same files &amp; timing)</text>
+  <text x="32.00" y="599.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
+  <line x1="589.15" y1="590.00" x2="622.33" y2="590.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="589.15" y1="586.50" x2="589.15" y2="593.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="622.33" y1="586.50" x2="622.33" y2="593.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="605.64" cy="590.00" r="5.5" fill="#1d4ed8" stroke="#eff5ff" stroke-width="2"/>
+  <text x="734.00" y="590.00" font-size="11.3" font-weight="700" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">−0.0038</text>
+  <text x="848.00" y="590.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0056, −0.0020]</text>
+  <text x="32.00" y="627.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">BuildOak (as released)</text>
+  <text x="32.00" y="643.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
+  <line x1="544.65" y1="634.00" x2="585.49" y2="634.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="544.65" y1="630.50" x2="544.65" y2="637.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="585.49" y1="630.50" x2="585.49" y2="637.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="565.01" cy="634.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="634.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0083</text>
+  <text x="848.00" y="634.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0105, −0.0060]</text>
+  <text x="32.00" y="671.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (our lower-tier files)</text>
+  <text x="32.00" y="687.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">18,888 ATP · 2017–24</text>
+  <line x1="537.93" y1="678.00" x2="585.33" y2="678.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="537.93" y1="674.50" x2="537.93" y2="681.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="585.33" y1="674.50" x2="585.33" y2="681.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="561.26" cy="678.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="678.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0087</text>
+  <text x="848.00" y="678.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0112, −0.0061]</text>
+  <text x="32.00" y="715.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (refitted each season)</text>
+  <text x="32.00" y="731.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">18,888 ATP · 2017–24</text>
+  <line x1="498.58" y1="722.00" x2="556.95" y2="722.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="498.58" y1="718.50" x2="498.58" y2="725.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="556.95" y1="718.50" x2="556.95" y2="725.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="527.50" cy="722.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="722.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0124</text>
+  <text x="848.00" y="722.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0155, −0.0092]</text>
+  <text x="32.00" y="759.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis_elo stack (look-ahead removed)</text>
+  <text x="32.00" y="775.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">13,883 ATP · 2017–23</text>
+  <line x1="545.45" y1="766.00" x2="586.67" y2="766.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="545.45" y1="762.50" x2="545.45" y2="769.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="586.67" y1="762.50" x2="586.67" y2="769.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="566.15" cy="766.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="766.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0081</text>
+  <text x="848.00" y="766.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0104, −0.0059]</text>
+  <text x="32.00" y="803.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (as shipped)</text>
+  <text x="32.00" y="819.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">2,528 ATP · 2025</text>
+  <line x1="519.31" y1="810.00" x2="608.51" y2="810.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="519.31" y1="806.50" x2="519.31" y2="813.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="608.51" y1="806.50" x2="608.51" y2="813.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="564.13" cy="810.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="810.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0084</text>
+  <text x="848.00" y="810.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0133, −0.0035]</text>
+  <text x="32.00" y="847.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">Closest Elo/ranking baseline (pooled Elo, K=32)</text>
+  <text x="32.00" y="863.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
+  <line x1="358.81" y1="854.00" x2="420.15" y2="854.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="358.81" y1="850.50" x2="358.81" y2="857.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="420.15" y1="850.50" x2="420.15" y2="857.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="390.46" cy="854.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="854.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0274</text>
+  <text x="848.00" y="854.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0308, −0.0241]</text>
+  <line x1="330.00" y1="882.00" x2="668.00" y2="882.00" stroke="#e5e3dc" stroke-width="1"/>
+  <text x="499.00" y="915.00" font-size="10.8" font-weight="400" fill="#7d7b74" text-anchor="middle">Alcaraz minus public model, paired log loss (negative favors Alcaraz)</text>
+  <line x1="32.00" y1="926.00" x2="848.00" y2="926.00" stroke="#eae8e1" stroke-width="1"/>
+  <text x="32.00" y="947.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start">Sources: docs/benchmarks/current_2017_2025.json, docs/ladder.json (P1 rung)  ·  Retrospective, outcome-exposed development comparisons; intervals condition on saved forecasts.</text>
 </svg>

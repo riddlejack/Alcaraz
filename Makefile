@@ -25,8 +25,7 @@ reproduce-current:
 
 check: lint test numbers reproduce-small reproduce-tier reproduce-current
 
-# The README results figure needs matplotlib, which is deliberately not in the locked
-# environment. Render it with the system python3 (tested with matplotlib 3.11).
+# Render the README and benchmark SVG figures directly from committed JSONs (stdlib only).
 results-figure:
 	python3 tools/render_results_figure.py
 
