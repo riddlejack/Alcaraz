@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 428" width="880" height="428" role="img" aria-label="Ahead of BuildOak in 8 of 9 seasons (2017–2025)">
-  <title>Ahead of BuildOak in 8 of 9 seasons (2017–2025)</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 428" width="880" height="428" role="img" aria-label="Ahead of BuildOak in 9 of 9 seasons (2017–2025)">
+  <title>Ahead of BuildOak in 9 of 9 seasons (2017–2025)</title>
   <style>
     text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
     .num { font-variant-numeric: tabular-nums; }
@@ -8,63 +8,65 @@
   </style>
   <rect x="0.75" y="0.75" width="878.50" height="426.50" rx="12" fill="#fcfcfb" stroke="#e5e3dc" stroke-width="1.25"/>
   <text x="32.00" y="30.00" font-size="10" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="0.08em">SEASON-BY-SEASON  ·  BUILDOAK HEAD-TO-HEAD  ·  2017–2025</text>
-  <text x="32.00" y="55.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Ahead of BuildOak in 8 of 9 seasons</text>
+  <text x="32.00" y="55.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Ahead of BuildOak in 9 of 9 seasons</text>
   <text x="32.00" y="75.00" font-size="12.1" font-weight="400" fill="#4f4e4a" text-anchor="start">Paired log loss (Alcaraz minus BuildOak) on the same 21,521 ATP matches, 2017–2025  ·  identical lower-tier files and D−2 timing</text>
-  <rect x="84.00" y="112.00" width="590.00" height="63.49" fill="#fdf5f2" fill-opacity="0.85"/>
+  <rect x="84.00" y="112.00" width="590.00" height="56.75" fill="#fdf5f2" fill-opacity="0.85"/>
   <text x="32.00" y="102.00" font-size="9" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.06em">LOG LOSS DIFF</text>
-  <rect x="84.00" y="205.71" width="590.00" height="54.91" fill="#eef3fc"/>
-  <line x1="84.00" y1="115.02" x2="674.00" y2="115.02" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="74.00" y="115.02" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">+0.004</text>
-  <line x1="84.00" y1="145.26" x2="674.00" y2="145.26" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="74.00" y="145.26" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">+0.002</text>
-  <text x="74.00" y="175.49" font-size="10.5" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.000</text>
-  <line x1="84.00" y1="205.72" x2="674.00" y2="205.72" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="74.00" y="205.72" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.002</text>
-  <line x1="84.00" y1="235.95" x2="674.00" y2="235.95" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="74.00" y="235.95" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.004</text>
-  <line x1="84.00" y1="266.19" x2="674.00" y2="266.19" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="74.00" y="266.19" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.006</text>
-  <line x1="84.00" y1="296.42" x2="674.00" y2="296.42" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="74.00" y="296.42" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.008</text>
-  <line x1="84.00" y1="326.65" x2="674.00" y2="326.65" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="74.00" y="326.65" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.010</text>
-  <line x1="84.00" y1="233.32" x2="674.00" y2="233.32" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,4" stroke-opacity="0.8"/>
-  <path d="M 95.14 175.49 L 138.41 175.49 L 138.41 218.98 Q 138.41 223.48 133.91 223.48 L 99.64 223.48 Q 95.14 223.48 95.14 218.98 Z" fill="#2563eb"/>
-  <text x="116.78" y="237.98" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0032</text>
+  <rect x="84.00" y="231.58" width="590.00" height="47.14" fill="#eef3fc"/>
+  <line x1="84.00" y1="114.70" x2="674.00" y2="114.70" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="114.70" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">+0.004</text>
+  <line x1="84.00" y1="141.72" x2="674.00" y2="141.72" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="141.72" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">+0.002</text>
+  <text x="74.00" y="168.75" font-size="10.5" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.000</text>
+  <line x1="84.00" y1="195.77" x2="674.00" y2="195.77" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="195.77" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.002</text>
+  <line x1="84.00" y1="222.79" x2="674.00" y2="222.79" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="222.79" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.004</text>
+  <line x1="84.00" y1="249.82" x2="674.00" y2="249.82" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="249.82" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.006</text>
+  <line x1="84.00" y1="276.84" x2="674.00" y2="276.84" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="276.84" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.008</text>
+  <line x1="84.00" y1="303.86" x2="674.00" y2="303.86" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="303.86" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.010</text>
+  <line x1="84.00" y1="330.88" x2="674.00" y2="330.88" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="74.00" y="330.88" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="end" dominant-baseline="central" class="num">−0.012</text>
+  <line x1="84.00" y1="254.60" x2="674.00" y2="254.60" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,4" stroke-opacity="0.8"/>
+  <path d="M 95.14 168.75 L 138.41 168.75 L 138.41 245.72 Q 138.41 250.22 133.91 250.22 L 99.64 250.22 Q 95.14 250.22 95.14 245.72 Z" fill="#2563eb"/>
+  <text x="116.78" y="264.72" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0060</text>
   <text x="116.78" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2017</text>
-  <path d="M 160.70 175.49 L 203.97 175.49 L 203.97 220.14 Q 203.97 224.64 199.47 224.64 L 165.20 224.64 Q 160.70 224.64 160.70 220.14 Z" fill="#2563eb"/>
-  <text x="182.33" y="239.14" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0033</text>
+  <path d="M 160.70 168.75 L 203.97 168.75 L 203.97 247.56 Q 203.97 252.06 199.47 252.06 L 165.20 252.06 Q 160.70 252.06 160.70 247.56 Z" fill="#2563eb"/>
+  <text x="182.33" y="266.56" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0062</text>
   <text x="182.33" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2018</text>
-  <path d="M 226.26 175.49 L 269.52 175.49 L 269.52 238.75 Q 269.52 243.25 265.02 243.25 L 230.76 243.25 Q 226.26 243.25 226.26 238.75 Z" fill="#2563eb"/>
-  <text x="247.89" y="257.75" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0045</text>
+  <path d="M 226.26 168.75 L 269.52 168.75 L 269.52 234.19 Q 269.52 238.69 265.02 238.69 L 230.76 238.69 Q 226.26 238.69 226.26 234.19 Z" fill="#2563eb"/>
+  <text x="247.89" y="253.19" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0052</text>
   <text x="247.89" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2019</text>
-  <path d="M 291.81 175.49 L 335.08 175.49 L 335.08 278.15 Q 335.08 282.65 330.58 282.65 L 296.31 282.65 Q 291.81 282.65 291.81 278.15 Z" fill="#2563eb"/>
-  <text x="313.44" y="297.15" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0071</text>
+  <path d="M 291.81 168.75 L 335.08 168.75 L 335.08 288.07 Q 335.08 292.57 330.58 292.57 L 296.31 292.57 Q 291.81 292.57 291.81 288.07 Z" fill="#2563eb"/>
+  <text x="313.44" y="307.07" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0092</text>
   <text x="313.44" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2020</text>
-  <path d="M 357.37 175.49 L 400.63 175.49 L 400.63 204.17 Q 400.63 208.67 396.13 208.67 L 361.87 208.67 Q 357.37 208.67 357.37 204.17 Z" fill="#2563eb"/>
-  <text x="379.00" y="223.17" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0022</text>
+  <path d="M 357.37 168.75 L 400.63 168.75 L 400.63 236.51 Q 400.63 241.01 396.13 241.01 L 361.87 241.01 Q 357.37 241.01 357.37 236.51 Z" fill="#2563eb"/>
+  <text x="379.00" y="255.51" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0053</text>
   <text x="379.00" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2021</text>
-  <path d="M 422.92 175.49 L 466.19 175.49 L 466.19 211.00 Q 466.19 215.50 461.69 215.50 L 427.42 215.50 Q 422.92 215.50 422.92 211.00 Z" fill="#2563eb"/>
-  <text x="444.56" y="230.00" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0026</text>
+  <path d="M 422.92 168.75 L 466.19 168.75 L 466.19 229.05 Q 466.19 233.55 461.69 233.55 L 427.42 233.55 Q 422.92 233.55 422.92 229.05 Z" fill="#2563eb"/>
+  <text x="444.56" y="248.05" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo-band">−0.0048</text>
   <text x="444.56" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2022</text>
-  <path d="M 488.48 175.49 L 531.74 175.49 L 531.74 307.27 Q 531.74 311.77 527.24 311.77 L 492.98 311.77 Q 488.48 311.77 488.48 307.27 Z" fill="#2563eb"/>
-  <text x="510.11" y="326.27" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0090</text>
+  <path d="M 488.48 168.75 L 531.74 168.75 L 531.74 293.62 Q 531.74 298.12 527.24 298.12 L 492.98 298.12 Q 488.48 298.12 488.48 293.62 Z" fill="#2563eb"/>
+  <text x="510.11" y="312.62" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0096</text>
   <text x="510.11" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2023</text>
-  <path d="M 554.03 175.49 L 554.03 148.76 Q 554.03 144.26 558.53 144.26 L 592.80 144.26 Q 597.30 144.26 597.30 148.76 L 597.30 175.49 Z" fill="#dc5b32"/>
-  <text x="575.67" y="135.76" font-size="10.6" font-weight="700" fill="#b84420" text-anchor="middle" class="num">+0.0021</text>
-  <text x="575.67" y="362.00" font-size="11.5" font-weight="700" fill="#b84420" text-anchor="middle" class="num">2024</text>
-  <path d="M 619.59 175.49 L 662.86 175.49 L 662.86 264.56 Q 662.86 269.06 658.36 269.06 L 624.09 269.06 Q 619.59 269.06 619.59 264.56 Z" fill="#2563eb"/>
-  <text x="641.22" y="283.56" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0062</text>
+  <path d="M 554.03 168.75 L 597.30 168.75 L 597.30 184.36 Q 597.30 188.86 592.80 188.86 L 558.53 188.86 Q 554.03 188.86 554.03 184.36 Z" fill="#2563eb"/>
+  <text x="575.67" y="203.36" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0015</text>
+  <text x="575.67" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2024</text>
+  <path d="M 619.59 168.75 L 662.86 168.75 L 662.86 310.48 Q 662.86 314.98 658.36 314.98 L 624.09 314.98 Q 619.59 314.98 619.59 310.48 Z" fill="#2563eb"/>
+  <text x="641.22" y="329.48" font-size="10.6" font-weight="600" fill="#141413" text-anchor="middle" class="num halo">−0.0108</text>
   <text x="641.22" y="362.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="middle" class="num">2025</text>
-  <line x1="84.00" y1="175.49" x2="674.00" y2="175.49" stroke="#8f8d86" stroke-width="1.4"/>
-  <text x="688.00" y="138.74" font-size="11" font-weight="700" fill="#b84420" text-anchor="start">↑ BuildOak ahead</text>
-  <text x="688.00" y="153.74" font-size="9.8" font-weight="400" fill="#7d7b74" text-anchor="start">positive log-loss diff</text>
-  <line x1="674.00" y1="233.32" x2="688.00" y2="233.32" stroke="#2563eb" stroke-width="1.4"/>
-  <rect x="688.00" y="210.32" width="160.00" height="46.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="1"/>
-  <text x="698.00" y="228.32" font-size="11.4" font-weight="700" fill="#1d4ed8" text-anchor="start" class="num">Pooled  −0.0038</text>
-  <text x="698.00" y="244.32" font-size="9.6" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">95% CI [−0.0056, −0.0020]</text>
-  <text x="688.00" y="286.32" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="start">↓ Alcaraz ahead</text>
-  <text x="688.00" y="300.32" font-size="9.8" font-weight="400" fill="#7d7b74" text-anchor="start">lower log loss</text>
+  <line x1="84.00" y1="168.75" x2="674.00" y2="168.75" stroke="#8f8d86" stroke-width="1.4"/>
+  <text x="688.00" y="135.37" font-size="11" font-weight="700" fill="#b84420" text-anchor="start">↑ BuildOak ahead</text>
+  <text x="688.00" y="150.37" font-size="9.8" font-weight="400" fill="#7d7b74" text-anchor="start">positive log-loss diff</text>
+  <line x1="674.00" y1="254.60" x2="688.00" y2="254.60" stroke="#2563eb" stroke-width="1.4"/>
+  <rect x="688.00" y="231.60" width="160.00" height="46.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="1"/>
+  <text x="698.00" y="249.60" font-size="11.4" font-weight="700" fill="#1d4ed8" text-anchor="start" class="num">Pooled  −0.0064</text>
+  <text x="698.00" y="265.60" font-size="9.6" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">95% CI [−0.0081, −0.0047]</text>
+  <text x="688.00" y="307.60" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="start">↓ Alcaraz ahead</text>
+  <text x="688.00" y="321.60" font-size="9.8" font-weight="400" fill="#7d7b74" text-anchor="start">lower log loss</text>
   <line x1="32.00" y1="384.00" x2="848.00" y2="384.00" stroke="#eae8e1" stroke-width="1"/>
-  <text x="32.00" y="405.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start">Source: docs/benchmarks/current_2017_2025.json (fair_buildoak, corrected 2025 pass)  ·  Shaded band shows pooled 95% block-bootstrap CI  ·  Retrospective development comparison.</text>
+  <text x="32.00" y="405.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start">Source: docs/benchmarks/v3_2017_2025.json (fair_buildoak, Alcaraz 3.0)  ·  Shaded band shows pooled 95% block-bootstrap CI  ·  Retrospective development comparison.</text>
 </svg>

@@ -73,9 +73,9 @@ LADDER_RUNGS = (
 PRIMARY_BLOCK_WEEKS = 8
 BUILDOAK_JSON = "buildoak_2017_2024.json"
 WHY01_JSON = "why01_2017_2025.json"
-CURRENT_JSON = "current_2017_2025.json"
+CURRENT_JSON = "v3_2017_2025.json"
 
-# Current-version ladder: rung key in current_2017_2025.json (None: from docs/ladder.json).
+# Current-version ladder: rung key in benchmark JSON (None: from docs/ladder.json).
 CURRENT_RUNGS = (
     ("elo", "elo", "Elo only (K=32, overall + surface)", NEUTRAL),
     ("atp_p0", "atp_p0", "+ boosted trees (results, ranks, workload)", NEUTRAL),
@@ -83,6 +83,16 @@ CURRENT_RUNGS = (
     ("atp_full_tier", "atp_full_tier", "+ qualifying, Challenger & Futures history", NEUTRAL),
     ("previous", "atp_full_tier_entry", "+ draw entry status & level (V1)", NEUTRAL),
     ("current", None, "Alcaraz (50/50 blend with all-tier V2)", BLUE),
+    ("pinnacle_normalised", "pinnacle_normalised", "Pinnacle closing price (normalised)", CORAL),
+)
+V3_RUNGS = (
+    ("elo", "elo", "Elo only (K=32, overall + surface)", NEUTRAL),
+    ("atp_p0", "atp_p0", "+ boosted trees (results, ranks, workload)", NEUTRAL),
+    (None, "atp_p1", "+ player traits & serve/return states", NEUTRAL),
+    ("atp_full_tier", "atp_full_tier", "+ qualifying, Challenger & Futures history", NEUTRAL),
+    ("previous", "atp_full_tier_entry", "+ draw entry status & level (V1)", NEUTRAL),
+    ("v2", None, "+ all-tier Kalman blend (V2)", NEUTRAL),
+    ("current", None, "Alcaraz 3.0 (HGB + XGB-offset + Tour-LR)", BLUE),
     ("pinnacle_normalised", "pinnacle_normalised", "Pinnacle closing price (normalised)", CORAL),
 )
 SHARED_TOLERANCE = 1e-12
@@ -305,8 +315,9 @@ def ladder_rows_current(
     n = int(pooled["n"])
     _require(int(published["n"]) == n, "published ladder n differs from the current ladder n")
     _require(published["years"] == pooled["years"], "published ladder years differ")
+    rungs = V3_RUNGS if "log_loss_v2_match_weighted" in pooled else CURRENT_RUNGS
     rows = []
-    for key, old_key, label, colour in CURRENT_RUNGS:
+    for key, old_key, label, colour in rungs:
         if key is not None and old_key is not None:
             for field in ("match_weighted", "equal_year"):
                 a = float(pooled[f"log_loss_{key}_{field}"])
@@ -471,10 +482,17 @@ def render(
     else:
         rows, ladder_n, years = ladder_rows_current(root, current_json)
         comps = comparison_rows_current(root, current_json)
-        ladder_note = (
-            "Each step adds one block of public statistics; the final model averages V1 with "
-            "an all-tier second model."
-        )
+        is_v3 = len(rows) == len(V3_RUNGS)
+        if is_v3:
+            ladder_note = (
+                "Each step adds one block of public statistics; Alcaraz 3.0 blends three "
+                "self-contained model families (no V1)."
+            )
+        else:
+            ladder_note = (
+                "Each step adds one block of public statistics; the final model averages V1 with "
+                "an all-tier second model."
+            )
         sources = f"Sources: docs/benchmarks/{current_json}, docs/ladder.json (P1 rung)"
 
     elo_val = rows[0][1]
@@ -870,7 +888,7 @@ def render(
     else:
         b_min = min(-0.034, min(c[2] for c in comps) - 0.003)
         b_max = max(0.003, max(c[3] for c in comps) + 0.002)
-        b_ticks = [-0.03, -0.02, -0.01, 0.0]
+        b_ticks = [-0.04, -0.03, -0.02, -0.01, 0.0]
 
     def bx_map(val: float) -> float:
         return b_x0 + (val - b_min) / (b_max - b_min) * (b_x1 - b_x0)
@@ -1162,7 +1180,8 @@ def render_by_season(
             f"Paired log loss (Alcaraz minus BuildOak) on the same {n:,} ATP matches, "
             f"{rows[0][0]}–{rows[-1][0]}  ·  identical lower-tier files and D{MINUS}2 timing"
         )
-        source = f"Source: docs/benchmarks/{current_json} (fair_buildoak, corrected 2025 pass)"
+        tag = "Alcaraz 3.0" if "v3" in current_json else "corrected 2025 pass"
+        source = f"Source: docs/benchmarks/{current_json} (fair_buildoak, {tag})"
 
     width = 880
     height = 428
@@ -1254,7 +1273,7 @@ def render_by_season(
     )
 
     # Horizontal gridlines and y-axis ticks.
-    ticks = [0.004, 0.002, 0.0, -0.002, -0.004, -0.006, -0.008, -0.010]
+    ticks = [0.004, 0.002, 0.0, -0.002, -0.004, -0.006, -0.008, -0.010, -0.012, -0.014]
     for tick in ticks:
         if y_min <= tick <= y_max:
             ty = y_map(tick)

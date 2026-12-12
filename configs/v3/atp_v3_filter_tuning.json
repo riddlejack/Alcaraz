@@ -1,0 +1,36 @@
+{
+  "about": "Alcaraz 3.0 Kalman V2 serve/return filter settings locked strictly on 2000-2010 serve points (zero 2011+ match data).",
+  "tuning_window": {
+    "start": "2000-01-01",
+    "end": "2010-12-31",
+    "serve_points": 5790165,
+    "matches": 37513,
+    "kalman_v1_binomial_ll": 0.657949,
+    "kalman_v2_binomial_ll": 0.657754,
+    "kalman_v1_marginal_ll": 0.657513,
+    "kalman_v2_marginal_ll": 0.656838
+  },
+  "serve_return_filter_v2": {
+    "V0": 0.02,
+    "V0_r": 0.009,
+    "q": 1e-05,
+    "V_surf": 0.004,
+    "V_surf_r": 0.0027,
+    "sigma_m2": 0.025,
+    "temper_lower": 1.0,
+    "mu_rate": 0.002,
+    "mu0_serve_share": 0.62,
+    "use_team": true,
+    "alpha_ou": 0.0001,
+    "rust_s": -0.03,
+    "rust_r": -0.015,
+    "cb_rust": -0.025,
+    "V_ven": 0.002,
+    "q_ven": 2e-06,
+    "indoor_split": true
+  },
+  "quadrature": {
+    "match_prob_integration": "5x5 Gauss-Hermite over (var_eta_a + sigma_m2, var_eta_b + sigma_m2)",
+    "serve_point_marginal_ll": "11-point Gauss-Hermite Logistic-Normal"
+  }
+}

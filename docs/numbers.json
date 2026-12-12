@@ -20,7 +20,8 @@
     "why": "docs/benchmarks/why01.json",
     "why25": "docs/benchmarks/why01_2017_2025.json",
     "ladder24": "docs/ladder_2017_2024.json",
-    "cur": "docs/benchmarks/current_2017_2025.json"
+    "cur": "docs/benchmarks/current_2017_2025.json",
+    "v3": "docs/benchmarks/v3_2017_2025.json"
   },
   "pages": [
     {
@@ -28,12 +29,8 @@
       "strict": true,
       "allowed": [
         {
-          "text": "80%",
-          "reason": "approximate share of Elo-to-Pinnacle gap closed: (0.6249 - 0.5961)/(0.6249 - 0.5890) = 80.3% (2017-2025) and 80.8% (2017-2024)"
-        },
-        {
-          "text": "20%",
-          "reason": "complement of ~80% gap closed"
+          "text": "3.0",
+          "reason": "release version label (Alcaraz 3.0)"
         },
         {
           "text": "95%",
@@ -44,24 +41,24 @@
           "reason": "log loss of a coin flip, ln 2 (constant)"
         },
         {
-          "text": "57",
-          "reason": "model input count (docs/benchmarks/tune01.json systems.tune01.role: 'bundle (57 model columns)')"
+          "text": "5",
+          "reason": "5x5 Gauss-Hermite quadrature order (method constant)"
+        },
+        {
+          "text": "180",
+          "reason": "exponential decay half-life in days (method constant)"
         },
         {
           "text": "8",
-          "reason": "second model training window, 8 seasons (method constant)"
+          "reason": "all-tier/tour training window, 8 seasons (method constant)"
         },
         {
           "text": "12",
-          "reason": "second model training window, 12 seasons (method constant)"
+          "reason": "all-tier/tour training window, 12 seasons (method constant)"
         },
         {
           "text": "16",
-          "reason": "second model training window, 16 seasons (method constant)"
-        },
-        {
-          "text": "50",
-          "reason": "equal 50/50 blend weight (method constant)"
+          "reason": "all-tier training window, 16 seasons (method constant)"
         },
         {
           "text": "7",
@@ -72,12 +69,12 @@
           "reason": "size of the legacy leakage test suite found blind during review"
         },
         {
-          "text": "56k",
-          "reason": "NO JSON: tracked src/ Python lines (55,770 on 2026-11-02)"
+          "text": "59k",
+          "reason": "NO JSON: tracked src/ Python lines (58,558)"
         },
         {
-          "text": "824",
-          "reason": "NO JSON: pytest collected tests (824 on 2026-11-02)"
+          "text": "830",
+          "reason": "NO JSON: pytest collected tests (830)"
         },
         {
           "text": "90",
@@ -105,7 +102,7 @@
         },
         {
           "text": "0.594",
-          "reason": "film window (2017-2024 pooled Alcaraz log loss rounded to 3 decimals, 0.5943)"
+          "reason": "film window (2017-2024 pooled Alcaraz V2 log loss rounded to 3 decimals, 0.5943)"
         },
         {
           "text": "0.587",
@@ -133,79 +130,159 @@
         },
         {
           "text": "72%",
-          "reason": "Alcaraz pooled probability for del Potro vs Delbonis, Buenos Aires 2022 (71.6%)"
+          "reason": "Alcaraz V2 pooled probability for del Potro vs Delbonis, Buenos Aires 2022 (71.6%)"
         }
       ],
       "bindings": [
         {
           "context": "Across 21,361 priced ATP matches from 2017 to 2025",
           "text": "21,361",
-          "value": "{{cur:ladder_2017_2025/pooled/n|int}}"
+          "value": "{{v3:ladder_2017_2025/pooled/n|int}}"
         },
         {
           "context": "Across 21,361 priced ATP matches from 2017 to 2025",
-          "text": "−0.0038",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
+          "text": "87%",
+          "value": "{{v3:v3_summary/elo_to_pinnacle_gap_closed_pct|f0}}%"
         },
         {
           "context": "Across 21,361 priced ATP matches from 2017 to 2025",
-          "text": "[−0.0056, −0.0020]",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
+          "text": "−0.0064",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
           "context": "Across 21,361 priced ATP matches from 2017 to 2025",
-          "text": "0.0071",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|f4}}"
+          "text": "[−0.0081, −0.0047]",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "the tables below include 2025 as well",
-          "text": "21,361",
-          "value": "{{cur:ladder_2017_2025/pooled/n|int}}"
+          "context": "Across 21,361 priced ATP matches from 2017 to 2025",
+          "text": "9",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/years_negative|d}}"
         },
         {
-          "context": "the tables below include 2025 as well",
-          "text": "0.6249",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
+          "context": "Across 21,361 priced ATP matches from 2017 to 2025",
+          "text": "0.0045",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|f4}}"
         },
         {
-          "context": "the tables below include 2025 as well",
+          "context": "the update log, charts, and tables below reflect the current V3 release",
           "text": "0.5961",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_v2_match_weighted|f4}}"
         },
         {
-          "context": "the tables below include 2025 as well",
+          "context": "the update log, charts, and tables below reflect the current V3 release",
+          "text": "21,361",
+          "value": "{{v3:ladder_2017_2025/pooled/n|int}}"
+        },
+        {
+          "context": "the update log, charts, and tables below reflect the current V3 release",
+          "text": "0.6249",
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
+        },
+        {
+          "context": "the update log, charts, and tables below reflect the current V3 release",
+          "text": "0.5936",
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
+        },
+        {
+          "context": "the update log, charts, and tables below reflect the current V3 release",
           "text": "0.5890",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
+        },
+        {
+          "context": "**Alcaraz 3.0 (December 2026) —",
+          "text": "0.5936",
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
+        },
+        {
+          "context": "**Alcaraz 3.0 (December 2026) —",
+          "text": "−0.0026",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/match_weighted_delta|neg|s4}}"
+        },
+        {
+          "context": "**Alcaraz 3.0 (December 2026) —",
+          "text": "36%",
+          "value": "{{v3:v3_summary/v2_to_pinnacle_gap_closed_pct|f0}}%"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "9",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/years|d}}"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "−0.0026",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/match_weighted_delta|neg|s4}}"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "−0.0036",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/interval_upper|neg|s4}}"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "−0.0015",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/interval_lower|neg|s4}}"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "−0.0022",
+          "value": "{{v3:lockbox_2015_2016/delta_current_minus_v2|s4}}"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "[−0.0043, −0.0003]",
+          "value": "{{v3:lockbox_2015_2016/interval_95|ci4}}"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "2",
+          "value": "{{v3:lockbox_2015_2016/years_negative|d}}"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "−0.0064",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
+        },
+        {
+          "context": "Replaces the V1/V2 blend with a self-contained three-family model",
+          "text": "[−0.0081, −0.0047]",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
+        },
+        {
+          "context": "**Model-family diversity:**",
+          "text": "1.004",
+          "value": "{{v3:ladder_2017_2025/calibration/current/slope|f3}}"
         },
         {
           "context": "![Top: ATP log loss built block by block on",
           "text": "21,361",
-          "value": "{{cur:ladder_2017_2025/pooled/n|int}}"
+          "value": "{{v3:ladder_2017_2025/pooled/n|int}}"
         },
         {
           "context": "### Step-by-step climb (",
           "text": "21,361",
-          "value": "{{cur:ladder_2017_2025/pooled/n|int}}"
+          "value": "{{v3:ladder_2017_2025/pooled/n|int}}"
         },
         {
           "context": "| Elo ratings only, no fitting |",
           "text": "0.6249",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
         },
         {
           "context": "| Elo ratings only, no fitting |",
           "text": "64.4%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/elo/accuracy|pct1}}"
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/elo/accuracy|pct1}}"
         },
         {
           "context": "| + boosted trees on results, rankings, and workload |",
           "text": "0.6142",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_atp_p0_match_weighted|f4}}"
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_atp_p0_match_weighted|f4}}"
         },
         {
           "context": "| + boosted trees on results, rankings, and workload |",
           "text": "65.3%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/atp_p0/accuracy|pct1}}"
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/atp_p0/accuracy|pct1}}"
         },
         {
           "context": "| + player traits and opponent-adjusted serve/return states |",
@@ -220,152 +297,177 @@
         {
           "context": "| + qualifying, Challenger, and Futures history |",
           "text": "0.6004",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_atp_full_tier_match_weighted|f4}}"
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_atp_full_tier_match_weighted|f4}}"
         },
         {
           "context": "| + qualifying, Challenger, and Futures history |",
           "text": "66.4%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/atp_full_tier/accuracy|pct1}}"
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/atp_full_tier/accuracy|pct1}}"
         },
         {
           "context": "| + draw entry status and tournament level (V1) |",
           "text": "0.5993",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_previous_match_weighted|f4}}"
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_previous_match_weighted|f4}}"
         },
         {
           "context": "| + draw entry status and tournament level (V1) |",
           "text": "66.6%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/previous/accuracy|pct1}}"
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/previous/accuracy|pct1}}"
         },
         {
-          "context": "| **Averaged with an all-tier second model (Alcaraz)** |",
+          "context": "| + averaged with an all-tier Kalman model (V2) |",
           "text": "0.5961",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_v2_match_weighted|f4}}"
         },
         {
-          "context": "| **Averaged with an all-tier second model (Alcaraz)** |",
+          "context": "| + averaged with an all-tier Kalman model (V2) |",
           "text": "66.9%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/v2/accuracy|pct1}}"
+        },
+        {
+          "context": "| **Three-family model on unified all-tier table (Alcaraz 3.0)** |",
+          "text": "0.5936",
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
+        },
+        {
+          "context": "| **Three-family model on unified all-tier table (Alcaraz 3.0)** |",
+          "text": "67.2%",
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
         },
         {
           "context": "| Pinnacle closing price, normalised |",
           "text": "0.5890",
-          "value": "{{cur:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
+          "value": "{{v3:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
         },
         {
           "context": "| Pinnacle closing price, normalised |",
           "text": "67.9%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
         },
         {
-          "context": "Pooling with the second model beats V1 by",
-          "text": "−0.0031",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/match_weighted_delta|neg|s4}}"
+          "context": "Alcaraz 3.0 beats V2 by",
+          "text": "−0.0026",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/match_weighted_delta|neg|s4}}"
         },
         {
-          "context": "Pooling with the second model beats V1 by",
-          "text": "−0.0039",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/interval_upper|neg|s4}}"
+          "context": "Alcaraz 3.0 beats V2 by",
+          "text": "−0.0036",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/interval_upper|neg|s4}}"
         },
         {
-          "context": "Pooling with the second model beats V1 by",
-          "text": "−0.0024",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/interval_lower|neg|s4}}"
+          "context": "Alcaraz 3.0 beats V2 by",
+          "text": "−0.0015",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/interval_lower|neg|s4}}"
         },
         {
-          "context": "Pooling with the second model beats V1 by",
+          "context": "Alcaraz 3.0 beats V2 by",
+          "text": "−0.0057",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/match_weighted_delta|neg|s4}}"
+        },
+        {
+          "context": "Alcaraz 3.0 beats V2 by",
+          "text": "−0.0072",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/interval_upper|neg|s4}}"
+        },
+        {
+          "context": "Alcaraz 3.0 beats V2 by",
+          "text": "−0.0042",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/interval_lower|neg|s4}}"
+        },
+        {
+          "context": "Alcaraz 3.0 beats V2 by",
           "text": "9",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/years|d}}"
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/years|d}}"
         },
         {
           "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule |",
           "text": "21,521",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/n|int}}"
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/n|int}}"
         },
         {
           "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule |",
-          "text": "−0.0038",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
+          "text": "−0.0064",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
           "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files and timing rule |",
-          "text": "[−0.0056, −0.0020]",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
+          "text": "[−0.0081, −0.0047]",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
         },
         {
           "context": "| BuildOak as released, its own data and setup |",
           "text": "21,521",
-          "value": "{{cur:buildoak_released/current/y2017_2025/n|int}}"
+          "value": "{{v3:buildoak_released/current/y2017_2025/n|int}}"
         },
         {
           "context": "| BuildOak as released, its own data and setup |",
-          "text": "−0.0083",
-          "value": "{{cur:buildoak_released/current/y2017_2025/difference/log_loss|s4}}"
+          "text": "−0.0108",
+          "value": "{{v3:buildoak_released/current/y2017_2025/difference/log_loss|s4}}"
         },
         {
           "context": "| BuildOak as released, its own data and setup |",
-          "text": "[−0.0105, −0.0060]",
-          "value": "{{cur:buildoak_released/current/y2017_2025/interval_95_block8/log_loss|ci4}}"
+          "text": "[−0.0131, −0.0085]",
+          "value": "{{v3:buildoak_released/current/y2017_2025/interval_95_block8/log_loss|ci4}}"
         },
         {
           "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season |",
           "text": "18,888",
-          "value": "{{cur:catboost_walk_forward/current/n|int}}"
+          "value": "{{v3:catboost_walk_forward/current/n|int}}"
         },
         {
           "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season |",
-          "text": "−0.0124",
-          "value": "{{cur:catboost_walk_forward/current/difference/log_loss|s4}}"
+          "text": "−0.0145",
+          "value": "{{v3:catboost_walk_forward/current/difference/log_loss|s4}}"
         },
         {
           "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season |",
-          "text": "[−0.0155, −0.0092]",
-          "value": "{{cur:catboost_walk_forward/current/interval_95_block8/log_loss|ci4}}"
+          "text": "[−0.0180, −0.0111]",
+          "value": "{{v3:catboost_walk_forward/current/interval_95_block8/log_loss|ci4}}"
         },
         {
           "context": "| tennis-ai CatBoost given our lower-tier files |",
           "text": "18,888",
-          "value": "{{cur:catboost_lower_tier/current/y2017_2024/n|int}}"
+          "value": "{{v3:catboost_lower_tier/current/y2017_2024/n|int}}"
         },
         {
           "context": "| tennis-ai CatBoost given our lower-tier files |",
-          "text": "−0.0087",
-          "value": "{{cur:catboost_lower_tier/current/y2017_2024/difference/log_loss|s4}}"
+          "text": "−0.0108",
+          "value": "{{v3:catboost_lower_tier/current/y2017_2024/difference/log_loss|s4}}"
         },
         {
           "context": "| tennis-ai CatBoost given our lower-tier files |",
-          "text": "[−0.0112, −0.0061]",
-          "value": "{{cur:catboost_lower_tier/current/y2017_2024/interval_95_block8/log_loss|ci4}}"
+          "text": "[−0.0135, −0.0082]",
+          "value": "{{v3:catboost_lower_tier/current/y2017_2024/interval_95_block8/log_loss|ci4}}"
         },
         {
           "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack (look-ahead removed) |",
           "text": "13,883",
-          "value": "{{cur:stack/current/n|int}}"
+          "value": "{{v3:stack/current/n|int}}"
         },
         {
           "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack (look-ahead removed) |",
-          "text": "−0.0081",
-          "value": "{{cur:stack/current/difference/log_loss|s4}}"
+          "text": "−0.0105",
+          "value": "{{v3:stack/current/difference/log_loss|s4}}"
         },
         {
           "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack (look-ahead removed) |",
-          "text": "[−0.0104, −0.0059]",
-          "value": "{{cur:stack/current/interval_95_block8/log_loss|ci4}}"
+          "text": "[−0.0131, −0.0080]",
+          "value": "{{v3:stack/current/interval_95_block8/log_loss|ci4}}"
         },
         {
           "context": "| Five Elo and ranking baselines (",
           "text": "21,521",
-          "value": "{{cur:baselines/current/k32_pooled/n|int}}"
+          "value": "{{v3:baselines/current/k32_pooled/n|int}}"
         },
         {
           "context": "| Five Elo and ranking baselines (",
-          "text": "−0.0274",
-          "value": "{{cur:baselines/current/k32_pooled/difference/log_loss|s4}}"
+          "text": "−0.0299",
+          "value": "{{v3:baselines/current/k32_pooled/difference/log_loss|s4}}"
         },
         {
           "context": "| Five Elo and ranking baselines (",
-          "text": "−0.0376",
-          "value": "{{cur:baselines/current/rank_logistic/difference/log_loss|s4}}"
+          "text": "−0.0402",
+          "value": "{{v3:baselines/current/rank_logistic/difference/log_loss|s4}}"
         },
         {
           "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula |",
@@ -374,13 +476,13 @@
         },
         {
           "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula |",
-          "text": "−0.0280",
-          "value": "{{cur:uts_ingram_derived/current_minus_uts|s4}}"
+          "text": "−0.0322",
+          "value": "{{v3:uts_ingram_derived/current_minus_uts|s4}}"
         },
         {
           "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula |",
-          "text": "±0.0074",
-          "value": "±{{cur:uts_ingram_derived/current_minus_uts_bound|f4}}"
+          "text": "±0.0089",
+          "value": "±{{v3:uts_ingram_derived/current_minus_uts_bound|f4}}"
         },
         {
           "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based) |",
@@ -389,88 +491,113 @@
         },
         {
           "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based) |",
-          "text": "−0.0475",
-          "value": "{{cur:uts_ingram_derived/current_minus_ingram|s4}}"
+          "text": "−0.0517",
+          "value": "{{v3:uts_ingram_derived/current_minus_ingram|s4}}"
         },
         {
           "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based) |",
-          "text": "±0.0091",
-          "value": "±{{cur:uts_ingram_derived/current_minus_ingram_bound|f4}}"
+          "text": "±0.0105",
+          "value": "±{{v3:uts_ingram_derived/current_minus_ingram_bound|f4}}"
         },
         {
-          "context": "![Alcaraz minus BuildOak on the same files and timing rule by season across",
+          "context": "![Alcaraz 3.0 minus BuildOak on the same files and timing rule by season across",
           "text": "21,521",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/n|int}}"
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/n|int}}"
         },
         {
-          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
-          "text": "66.9%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
+          "context": "Alcaraz 3.0 picks 67.2% of winners against Pinnacle's",
+          "text": "67.2%",
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
         },
         {
-          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
+          "context": "Alcaraz 3.0 picks 67.2% of winners against Pinnacle's",
           "text": "67.9%",
-          "value": "{{cur:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
+          "value": "{{v3:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
         },
         {
-          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
-          "text": "+0.0071",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|s4}}"
+          "context": "Alcaraz 3.0 picks 67.2% of winners against Pinnacle's",
+          "text": "+0.0045",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|s4}}"
         },
         {
-          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
-          "text": "+0.0053",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_lower|s4}}"
+          "context": "Alcaraz 3.0 picks 67.2% of winners against Pinnacle's",
+          "text": "+0.0028",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_lower|s4}}"
         },
         {
-          "context": "Alcaraz picks 66.9% of winners against Pinnacle's",
-          "text": "+0.0089",
-          "value": "{{cur:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_upper|s4}}"
+          "context": "Alcaraz 3.0 picks 67.2% of winners against Pinnacle's",
+          "text": "+0.0062",
+          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_upper|s4}}"
         },
         {
-          "context": "2024: BuildOak edged Alcaraz on identical files and timing",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "+0.0021",
           "value": "{{cur:fair_buildoak/y2017_2024/current_vs_fair_buildoak/y2024/difference/log_loss|s4}}"
         },
         {
-          "context": "2024: BuildOak edged Alcaraz on identical files and timing",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "[−0.0016, +0.0060]",
           "value": "{{cur:fair_buildoak/y2017_2024/current_vs_fair_buildoak/y2024/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "2025 bug and fix: the initial pre-registered run",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "−0.0050",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
         },
         {
-          "context": "2025 bug and fix: the initial pre-registered run",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "[−0.0111, +0.0008]",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "2025 bug and fix: the initial pre-registered run",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "−0.0062",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
         },
         {
-          "context": "2025 bug and fix: the initial pre-registered run",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "[−0.0110, −0.0018]",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "2025 bug and fix: the initial pre-registered run",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "2,559",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/n|int}}"
         },
         {
-          "context": "Nine-season total:",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "−0.0037",
           "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
-          "context": "Nine-season total:",
+          "context": "Earlier V2 trailed Fair BuildOak slightly in 2024",
           "text": "−0.0038",
           "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
+        },
+        {
+          "context": "Alcaraz 3.0 flips 2024 to",
+          "text": "−0.0015",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/annual_log_loss/2024|s4}}"
+        },
+        {
+          "context": "Alcaraz 3.0 flips 2024 to",
+          "text": "−0.0108",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
+        },
+        {
+          "context": "Alcaraz 3.0 flips 2024 to",
+          "text": "[−0.0161, −0.0061]",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
+        },
+        {
+          "context": "Alcaraz 3.0 flips 2024 to",
+          "text": "9",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/years_negative|d}}"
+        },
+        {
+          "context": "Alcaraz 3.0 flips 2024 to",
+          "text": "−0.0064",
+          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
           "context": "A registered 110-setting tuning pass changed log loss",

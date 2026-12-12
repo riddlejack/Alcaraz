@@ -1,0 +1,89 @@
+{
+  "about": "Alcaraz 3.0 self-contained three-family ATP ensemble (no legacy V1 dependency). Every family refits annually on prior seasons under the strict D-2 release barrier and selects its candidate and nonnegative log-odds calibration slope on the prior three seasons.",
+  "pool_weights": {
+    "hgb": 0.45,
+    "xgb_offset": 0.35,
+    "tour_lr": 0.20
+  },
+  "families": {
+    "hgb": {
+      "training_tiers": ["tour", "qualifying", "challenger"],
+      "windows_seasons": [8, 12, 16],
+      "candidates": {
+        "m_l31_i450": {
+          "max_leaf_nodes": 31,
+          "max_iter": 450,
+          "min_samples_leaf": 200,
+          "l2_regularization": 12.0,
+          "learning_rate": 0.04,
+          "max_features": 0.80,
+          "max_bins": 255,
+          "random_state": 71101
+        },
+        "m_l63_i650": {
+          "max_leaf_nodes": 63,
+          "max_iter": 650,
+          "min_samples_leaf": 400,
+          "l2_regularization": 15.0,
+          "learning_rate": 0.04,
+          "max_features": 0.80,
+          "max_bins": 255,
+          "random_state": 71101
+        }
+      }
+    },
+    "xgb_offset": {
+      "training_tiers": ["tour", "qualifying", "challenger"],
+      "windows_seasons": [8, 12, 16],
+      "base_margin_feature": "p2b_k2_match_logit_att",
+      "prune_signed": [
+        "elo_blend_logit",
+        "elo_surface_logit",
+        "p2a_surf_blend_logit",
+        "p2a_surf_spec_logit",
+        "p2b_k2_tot_serve_diff",
+        "p2b_k2_tot_return_diff",
+        "p2b_k2_vs_elo_diff"
+      ],
+      "candidates": {
+        "xgb_d4_i450": {
+          "max_depth": 4,
+          "n_estimators": 450,
+          "learning_rate": 0.03,
+          "min_child_weight": 80.0,
+          "reg_lambda": 25.0,
+          "reg_alpha": 1.0,
+          "colsample_bytree": 0.75,
+          "subsample": 0.80,
+          "tree_method": "hist",
+          "random_state": 71101
+        },
+        "xgb_d6_i550": {
+          "max_depth": 6,
+          "n_estimators": 550,
+          "learning_rate": 0.03,
+          "min_child_weight": 150.0,
+          "reg_lambda": 40.0,
+          "reg_alpha": 2.0,
+          "colsample_bytree": 0.75,
+          "subsample": 0.80,
+          "tree_method": "hist",
+          "random_state": 71101
+        }
+      }
+    },
+    "tour_lr": {
+      "training_tiers": ["tour"],
+      "windows_seasons": [8, 12],
+      "fit_intercept": false,
+      "rms_clip": 8.0,
+      "candidates_C": {
+        "lr_c001": 0.001,
+        "lr_c003": 0.003,
+        "lr_c01": 0.01,
+        "lr_c03": 0.03,
+        "lr_c10": 0.10
+      }
+    }
+  }
+}
