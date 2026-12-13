@@ -73,7 +73,7 @@ LADDER_RUNGS = (
 PRIMARY_BLOCK_WEEKS = 8
 BUILDOAK_JSON = "buildoak_2017_2024.json"
 WHY01_JSON = "why01_2017_2025.json"
-CURRENT_JSON = "v3_2017_2025.json"
+CURRENT_JSON = "v4_2017_2025.json"
 
 # Current-version ladder: rung key in benchmark JSON (None: from docs/ladder.json).
 CURRENT_RUNGS = (
@@ -93,6 +93,17 @@ V3_RUNGS = (
     ("previous", "atp_full_tier_entry", "+ draw entry status & level (V1)", NEUTRAL),
     ("v2", None, "+ all-tier Kalman blend (V2)", NEUTRAL),
     ("current", None, "Alcaraz 3.0 (HGB + XGB-offset + Tour-LR)", BLUE),
+    ("pinnacle_normalised", "pinnacle_normalised", "Pinnacle closing price (normalised)", CORAL),
+)
+V4_RUNGS = (
+    ("elo", "elo", "Elo only (K=32, overall + surface)", NEUTRAL),
+    ("atp_p0", "atp_p0", "+ boosted trees (results, ranks, workload)", NEUTRAL),
+    (None, "atp_p1", "+ player traits & serve/return states", NEUTRAL),
+    ("atp_full_tier", "atp_full_tier", "+ qualifying, Challenger & Futures history", NEUTRAL),
+    ("previous", "atp_full_tier_entry", "+ draw entry status & level (V1)", NEUTRAL),
+    ("v2", None, "+ all-tier Kalman blend (V2)", NEUTRAL),
+    ("v3", None, "+ Kalman V2 + three-family blend (V3)", NEUTRAL),
+    ("current", None, "Alcaraz 4.0 (CatBoost-off + Tour-LR-v2 + HGB)", BLUE),
     ("pinnacle_normalised", "pinnacle_normalised", "Pinnacle closing price (normalised)", CORAL),
 )
 SHARED_TOLERANCE = 1e-12
@@ -315,7 +326,12 @@ def ladder_rows_current(
     n = int(pooled["n"])
     _require(int(published["n"]) == n, "published ladder n differs from the current ladder n")
     _require(published["years"] == pooled["years"], "published ladder years differ")
-    rungs = V3_RUNGS if "log_loss_v2_match_weighted" in pooled else CURRENT_RUNGS
+    if "log_loss_v3_match_weighted" in pooled:
+        rungs = V4_RUNGS
+    elif "log_loss_v2_match_weighted" in pooled:
+        rungs = V3_RUNGS
+    else:
+        rungs = CURRENT_RUNGS
     rows = []
     for key, old_key, label, colour in rungs:
         if key is not None and old_key is not None:
@@ -482,8 +498,12 @@ def render(
     else:
         rows, ladder_n, years = ladder_rows_current(root, current_json)
         comps = comparison_rows_current(root, current_json)
-        is_v3 = len(rows) == len(V3_RUNGS)
-        if is_v3:
+        if len(rows) == len(V4_RUNGS):
+            ladder_note = (
+                "Each step adds one block of public statistics; Alcaraz 4.0 blends "
+                "CatBoost-offset, Tour-LR-v2, and HGB on Kalman V2.5 features."
+            )
+        elif len(rows) == len(V3_RUNGS):
             ladder_note = (
                 "Each step adds one block of public statistics; Alcaraz 3.0 blends three "
                 "self-contained model families (no V1)."
@@ -1180,7 +1200,11 @@ def render_by_season(
             f"Paired log loss (Alcaraz minus BuildOak) on the same {n:,} ATP matches, "
             f"{rows[0][0]}–{rows[-1][0]}  ·  identical lower-tier files and D{MINUS}2 timing"
         )
-        tag = "Alcaraz 3.0" if "v3" in current_json else "corrected 2025 pass"
+        tag = (
+            "Alcaraz 4.0"
+            if "v4" in current_json
+            else ("Alcaraz 3.0" if "v3" in current_json else "corrected 2025 pass")
+        )
         source = f"Source: docs/benchmarks/{current_json} (fair_buildoak, {tag})"
 
     width = 880
