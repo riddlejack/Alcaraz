@@ -9,16 +9,45 @@ code path is identical.
 
 from __future__ import annotations
 
+import base64
+import gzip
 import hashlib
 import json
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from tennislab.live.common import LiveError, iso_utc, safe_slug, utc_now
+
+
+class RateLimitOrBackoffError(LiveError):
+    """Raised when a source hits a rate-limit, slow-response, STOP, or active cooldown barrier."""
+
+
+def decode_response_body(body: bytes, headers: Mapping[str, str]) -> bytes:
+    """Transparently decompress gzip bytes; leave callers free to hash exact raw wire bytes."""
+    if not body:
+        return body
+    encoding = next(
+        (
+            str(value).strip().lower()
+            for key, value in headers.items()
+            if str(key).lower() == "content-encoding"
+        ),
+        "",
+    )
+    has_gzip_header = any(part.strip() == "gzip" for part in encoding.split(","))
+    if has_gzip_header or body[:2] == b"\x1f\x8b":
+        try:
+            return gzip.decompress(body)
+        except (EOFError, OSError, zlib.error) as error:
+            raise LiveError(f"failed to decompress gzip response body: {error}") from error
+    return body
 
 
 @dataclass(frozen=True)
@@ -31,6 +60,7 @@ class Response:
     received_at_utc: str
     error_class: str | None = None
     note: str = ""
+    elapsed_seconds: float | None = None
 
     @property
     def sha256(self) -> str:
@@ -49,12 +79,24 @@ class Transport:
 class UrllibTransport(Transport):
     name = "urllib"
 
-    def __init__(self, *, user_agent: str, min_interval_seconds: float, allowed_hosts: set[str]):
+    def __init__(
+        self,
+        *,
+        user_agent: str,
+        min_interval_seconds: float,
+        allowed_hosts: set[str],
+        accept: str = "application/json",
+        extra_headers: Mapping[str, str] | None = None,
+        timeout: float = 60.0,
+    ):
         if not user_agent.strip():
             raise LiveError("a descriptive user agent is required")
         self.user_agent = user_agent
         self.min_interval = float(min_interval_seconds)
         self.allowed_hosts = set(allowed_hosts)
+        self.accept = accept
+        self.extra_headers = dict(extra_headers or {})
+        self.timeout = float(timeout)
         self._last: dict[str, float] = {}
 
     def get(self, url: str) -> Response:
@@ -69,13 +111,14 @@ class UrllibTransport(Transport):
             if wait > 0:
                 time.sleep(wait)
         self._last[host] = time.monotonic()
-        request = urllib.request.Request(
-            url, headers={"User-Agent": self.user_agent, "Accept": "application/json"}
-        )
+        headers = {**self.extra_headers, "User-Agent": self.user_agent, "Accept": self.accept}
+        request = urllib.request.Request(url, headers=headers)
         requested = iso_utc(utc_now())
+        started = time.monotonic()
         try:
-            with urllib.request.urlopen(request, timeout=60) as handle:  # noqa: S310
+            with urllib.request.urlopen(request, timeout=self.timeout) as handle:  # noqa: S310
                 body = handle.read()
+                elapsed = time.monotonic() - started
                 return Response(
                     url,
                     handle.status,
@@ -83,20 +126,32 @@ class UrllibTransport(Transport):
                     body,
                     requested,
                     iso_utc(utc_now()),
+                    elapsed_seconds=elapsed,
                 )
         except urllib.error.HTTPError as error:
+            body = error.read() or b""
+            elapsed = time.monotonic() - started
             return Response(
                 url,
                 error.code,
                 {k.lower(): v for k, v in error.headers.items()},
-                error.read() or b"",
+                body,
                 requested,
                 iso_utc(utc_now()),
                 error_class="HTTPError",
+                elapsed_seconds=elapsed,
             )
         except (urllib.error.URLError, TimeoutError, OSError) as error:
+            elapsed = time.monotonic() - started
             return Response(
-                url, None, {}, b"", requested, iso_utc(utc_now()), error_class=type(error).__name__
+                url,
+                None,
+                {},
+                b"",
+                requested,
+                iso_utc(utc_now()),
+                error_class=type(error).__name__,
+                elapsed_seconds=elapsed,
             )
 
 
@@ -129,25 +184,44 @@ class ReplayTransport(Transport):
             return Response(url, None, {}, b"", requested, requested, error_class="ReplayMiss")
         document = json.loads(path.read_text(encoding="utf-8"))
         if "body_base64" in document:
-            import base64
-
             body = base64.b64decode(document["body_base64"])
         else:
             body = str(document.get("body", "")).encode("utf-8")
         headers = {str(k).lower(): str(v) for k, v in dict(document.get("headers", {})).items()}
+        raw_elapsed = document.get("elapsed_seconds")
+        elapsed_seconds = None if raw_elapsed is None else float(raw_elapsed)
         return Response(
-            url, int(document.get("status", 200)), headers, body, requested, iso_utc(utc_now())
+            url,
+            int(document.get("status", 200)),
+            headers,
+            body,
+            requested,
+            iso_utc(utc_now()),
+            elapsed_seconds=elapsed_seconds,
         )
 
 
 def write_replay_response(
-    directory: Path, url: str, *, status: int, body: str, headers: dict[str, str] | None = None
+    directory: Path,
+    url: str,
+    *,
+    status: int,
+    body: str = "",
+    headers: dict[str, str] | None = None,
+    elapsed_seconds: float | None = None,
+    body_bytes: bytes | None = None,
 ) -> Path:
     """Helper for tests and for retaining a live response as a future replay fixture."""
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{replay_key(url)}.json"
-    path.write_text(
-        json.dumps({"status": status, "headers": headers or {}, "body": body}, sort_keys=True),
-        encoding="utf-8",
-    )
+    payload: dict[str, object] = {"status": status, "headers": headers or {}}
+    if body_bytes is not None:
+        if body:
+            raise LiveError("write_replay_response: pass either body or body_bytes, not both")
+        payload["body_base64"] = base64.b64encode(body_bytes).decode("ascii")
+    else:
+        payload["body"] = body
+    if elapsed_seconds is not None:
+        payload["elapsed_seconds"] = float(elapsed_seconds)
+    path.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
     return path

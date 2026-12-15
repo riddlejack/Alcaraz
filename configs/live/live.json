@@ -25,7 +25,15 @@
       "date_basis": "event_anchor",
       "qualified_fields": ["p_ace", "p_df", "p_svpt", "p_1stIn", "p_1stWon", "p_2ndWon", "p_SvGms", "p_bpSaved", "p_bpFaced", "o_ace", "o_df", "o_svpt", "o_1stIn", "o_1stWon", "o_2ndWon", "o_SvGms", "o_bpSaved", "o_bpFaced"],
       "not_supplied": ["match_date"],
-      "attribution": "Data by Jeff Sackmann / Tennis Abstract; derived tables CC BY-NC-SA 4.0"
+      "attribution": "Data by Jeff Sackmann / Tennis Abstract; derived tables CC BY-NC-SA 4.0",
+      "http_endpoint": "https://www.tennisabstract.com/cgi-bin/player-classic.cgi?p={slug}",
+      "legacy_endpoint_deprecated": "https://www.tennisabstract.com/jsmatches/{slug}.js",
+      "legacy_endpoint_stale_since": "2024-10-06",
+      "min_interval_seconds": 3.5,
+      "slow_response_stop_seconds": 10.0,
+      "cooldown_seconds": 900,
+      "user_agent": "alcaraz-research/5.0 (academic-research; see DATA_LICENSES.md)",
+      "note": "Primary live endpoint is /cgi-bin/player-classic.cgi?p=<Slug>; legacy /jsmatches/<Slug>.js stopped updating in Oct 2024. Subject to site terms and CC BY-NC-SA 4.0 (see DATA_LICENSES.md)."
     },
     "rankings_feed": {
       "kind": "sackmann_rankings_csv",
@@ -36,7 +44,7 @@
     "tennismylife": {
       "kind": "parsed_csv_feed",
       "status": "candidate_not_qualified",
-      "refuse_reason": "R22: licence statements conflict (site MIT versus README non-commercial); identity mapping unresolved; Lane A3 qualification pending"
+      "refuse_reason": "R22: Dec 2026 terms restrict use to non-commercial/personal/educational purposes only (not MIT) with no commercial model training or CSV redistribution without written consent; date-offset defects; identity mapping unresolved"
     },
     "wta_official": {"kind": "api", "status": "blocked_terms", "refuse_reason": "R14: terms prohibit automated access; written permission required"},
     "atp_official": {"kind": "api", "status": "blocked_terms", "refuse_reason": "R14: terms prohibit systematic retrieval"},

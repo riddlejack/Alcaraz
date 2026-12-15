@@ -65,10 +65,37 @@ def _transport(config: LiveConfig, args: argparse.Namespace) -> Transport:
     )
 
 
+def _ta_transport(config: LiveConfig, args: argparse.Namespace) -> Transport:
+    if args.network and args.replay:
+        raise LiveError("choose --replay <dir> or --network, not both")
+    if args.network:
+        source = config.source("tennisabstract_serve")
+        min_interval = max(
+            sources.TA_MIN_INTERVAL_SECONDS,
+            float(source.get("min_interval_seconds", sources.TA_MIN_INTERVAL_SECONDS)),
+        )
+        return UrllibTransport(
+            user_agent=str(source.get("user_agent") or ""),
+            min_interval_seconds=min_interval,
+            allowed_hosts={"www.tennisabstract.com"},
+            accept="text/html,application/javascript,*/*",
+            extra_headers={"Accept-Encoding": "gzip"},
+        )
+    if not args.replay:
+        raise LiveError(
+            "acquisition needs --replay <dir> (rehearsal) or --network (explicit live use)"
+        )
+    return ReplayTransport(
+        resolve_under_root(args.replay, label="replay dir"), fail_after=args.fail_after
+    )
+
+
 # --- update ---------------------------------------------------------------------------------
 
 
 def cmd_update(args: argparse.Namespace) -> int:
+    if args.serve_feed and args.ta_players:
+        raise LiveError("choose --serve-feed or --ta-players, not both")
     config = LiveConfig(args.config)
     attempts: dict[str, str] = {}
     results: list[dict[str, Any]] = []
@@ -169,6 +196,60 @@ def cmd_update(args: argparse.Namespace) -> int:
         feed_rows = sources.ingest_serve_feed(
             config, attempt, resolve_under_root(args.serve_feed, label="serve feed")
         )
+        attempt.finish("complete")
+        write_receipt(attempt)
+        advance_latest(config, "tennisabstract_serve", attempt)
+        attempts["tennisabstract_serve"] = attempt.attempt_id
+        serve_rows = versions.attach_serve_windows(
+            feed_rows, events, receipt_id=f"tennisabstract_serve/{attempt.attempt_id}"
+        )
+    elif args.ta_players:
+        document = read_json(resolve_under_root(args.ta_players, label="ta players"))
+        players = document.get("players") if isinstance(document, dict) else document
+        if not isinstance(players, list):
+            raise LiveError(f"ta players file {args.ta_players} must contain a JSON list")
+        transport = _ta_transport(config, args)
+        source = config.source("tennisabstract_serve")
+        min_interval = max(
+            sources.TA_MIN_INTERVAL_SECONDS,
+            float(source.get("min_interval_seconds", sources.TA_MIN_INTERVAL_SECONDS)),
+        )
+        slow_seconds = float(
+            source.get("slow_response_stop_seconds", sources.TA_SLOW_RESPONSE_SECONDS)
+        )
+        cooldown_seconds = float(source.get("cooldown_seconds", sources.TA_COOLDOWN_SECONDS))
+        attempt = begin_attempt(
+            config,
+            "tennisabstract_serve",
+            purpose="serve-state acquisition",
+            transport_name=transport.name,
+        )
+        try:
+            feed_rows = sources.acquire_tennisabstract_player(
+                config,
+                attempt,
+                transport,
+                players,
+                min_interval_seconds=min_interval,
+                stop_file=config.sub("sources", "tennisabstract_serve", "STOP"),
+                backoff_file=config.sub("sources", "tennisabstract_serve", "BACKOFF_UNTIL.json"),
+                slow_response_seconds=slow_seconds,
+                cooldown_seconds=cooldown_seconds,
+            )
+        except Exception as error:  # an interruption is a recorded outcome, never a silent one
+            attempt.finish("interrupted", note=f"{type(error).__name__}: {error}")
+            write_receipt(attempt)
+            print(
+                json.dumps(
+                    {
+                        "status": "interrupted",
+                        "attempt_id": attempt.attempt_id,
+                        "error": str(error),
+                    },
+                    sort_keys=True,
+                )
+            )
+            return 1
         attempt.finish("complete")
         write_receipt(attempt)
         advance_latest(config, "tennisabstract_serve", attempt)
@@ -692,6 +773,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="structural probe: headers, templates, counts; no parse",
     )
     update.add_argument("--serve-feed", help="directory of parsed TAPLAYER01-layout CSV files")
+    update.add_argument(
+        "--ta-players",
+        help="JSON file listing Tennis Abstract players ([{tour, player_id, slug}])",
+    )
     update.add_argument(
         "--rankings", nargs="*", metavar="TOUR=PATH", help="Sackmann-layout ranking files"
     )

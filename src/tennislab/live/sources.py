@@ -13,16 +13,27 @@ import csv
 import datetime as dt
 import json
 import re
+import time
 import urllib.parse
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from tennislab.chain.common import sha256
+from tennislab.chain.common import atomic_json, sha256
 from tennislab.live import wikitext
-from tennislab.live.common import LiveConfig, LiveError, parse_date, read_json, relative_in
+from tennislab.live.common import (
+    LiveConfig,
+    LiveError,
+    iso_utc,
+    parse_date,
+    parse_utc,
+    read_json,
+    relative_in,
+    safe_slug,
+    utc_now,
+)
 from tennislab.live.receipts import Attempt
-from tennislab.live.transport import Transport
+from tennislab.live.transport import RateLimitOrBackoffError, Transport, decode_response_body
 
 EVENT_FIELDS = (
     "event_id",
@@ -57,6 +68,89 @@ TA_SERVE_FIELDS = (
     "o_SvGms",
     "o_bpSaved",
     "o_bpFaced",
+)
+TA_PRIMARY_ENDPOINT = "https://www.tennisabstract.com/cgi-bin/player-classic.cgi?p={slug}"
+TA_LEGACY_ENDPOINT = "https://www.tennisabstract.com/jsmatches/{slug}.js"
+TA_PERMITTED_HOSTS = frozenset({"www.tennisabstract.com", "tennisabstract.com"})
+TA_MIN_INTERVAL_SECONDS = 3.5
+TA_SLOW_RESPONSE_SECONDS = 10.0
+TA_COOLDOWN_SECONDS = 900.0
+TA_MATCH_HEAD = (
+    "date",
+    "tourn",
+    "surf",
+    "level",
+    "wl",
+    "rank",
+    "seed",
+    "entry",
+    "round",
+    "score",
+    "max",
+    "opp",
+    "orank",
+    "oseed",
+    "oentry",
+    "ohand",
+    "obday",
+    "oht",
+    "ocountry",
+    "oactive",
+    "time",
+    "aces",
+    "dfs",
+    "pts",
+    "firsts",
+    "fwon",
+    "swon",
+    "games",
+    "saved",
+    "chances",
+    "oaces",
+    "odfs",
+    "opts",
+    "ofirsts",
+    "ofwon",
+    "oswon",
+    "ogames",
+    "osaved",
+    "ochances",
+    "obackhand",
+    "chartlink",
+    "pslink",
+    "whserver",
+    "matchid",
+    "wh",
+    "roundnum",
+    "matchnum",
+    "oppid",
+)
+TA_LEGACY_PARTIAL_FIELDS = 27
+TA_CORE_PARTIAL_FIELDS = 39
+TA_FULL_MATCH_FIELDS = 44
+
+_TA_SLUG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_TA_INT_RE = re.compile(r"^-?\d+$")
+_TA_SERVE_KEYS = ("aces", "dfs", "pts", "firsts", "fwon", "swon", "games", "saved", "chances")
+_TA_SERVE_FIELD_MAP = (
+    ("p_ace", "aces"),
+    ("p_df", "dfs"),
+    ("p_svpt", "pts"),
+    ("p_1stIn", "firsts"),
+    ("p_1stWon", "fwon"),
+    ("p_2ndWon", "swon"),
+    ("p_SvGms", "games"),
+    ("p_bpSaved", "saved"),
+    ("p_bpFaced", "chances"),
+    ("o_ace", "oaces"),
+    ("o_df", "odfs"),
+    ("o_svpt", "opts"),
+    ("o_1stIn", "ofirsts"),
+    ("o_1stWon", "ofwon"),
+    ("o_2ndWon", "oswon"),
+    ("o_SvGms", "ogames"),
+    ("o_bpSaved", "osaved"),
+    ("o_bpFaced", "ochances"),
 )
 
 
@@ -298,6 +392,287 @@ def _yyyymmdd(value: str) -> str:
     if len(text) == 8 and text.isdigit():
         return f"{text[:4]}-{text[4:6]}-{text[6:]}"
     return dt.date.fromisoformat(text).isoformat()
+
+
+def tennisabstract_player_url(
+    slug: str, *, endpoint: str | None = None, allow_legacy_stale: bool = False
+) -> str:
+    """Build a validated Tennis Abstract player URL, defaulting to ``player-classic.cgi``."""
+    if not isinstance(slug, str) or slug in {".", ".."} or _TA_SLUG_RE.fullmatch(slug) is None:
+        raise LiveError(f"invalid Tennis Abstract player slug: {slug!r}")
+    template = TA_PRIMARY_ENDPOINT if endpoint is None else str(endpoint)
+    try:
+        url = template.format(slug=slug)
+    except (KeyError, ValueError, IndexError) as error:
+        raise LiveError(f"invalid Tennis Abstract endpoint template {template!r}: {error}") from (
+            error
+        )
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https":
+        raise LiveError(f"Tennis Abstract URL must use https: {url!r}")
+    if parsed.netloc not in TA_PERMITTED_HOSTS:
+        raise LiveError(
+            f"Tennis Abstract host {parsed.netloc!r} is not in {sorted(TA_PERMITTED_HOSTS)}"
+        )
+    if ("/jsmatches/" in parsed.path.lower() or "/jsmatches/" in url.lower()) and (
+        not allow_legacy_stale
+    ):
+        raise LiveError(
+            f"refusing stale legacy /jsmatches/ endpoint without allow_legacy_stale=True: {url!r}"
+        )
+    return url
+
+
+def parse_matchmx(content: str) -> list[dict[str, str]]:
+    """Extract and normalize ``var matchmx = [...]`` rows from Tennis Abstract HTML or JS."""
+    marker = "var matchmx ="
+    if marker not in content:
+        return []
+    start = content.index(marker) + len(marker)
+    try:
+        values, _ = json.JSONDecoder().raw_decode(content[start:].lstrip())
+    except (json.JSONDecodeError, ValueError) as error:
+        raise LiveError(f"malformed matchmx JSON payload: {error}") from error
+    if not isinstance(values, list):
+        raise LiveError("matchmx payload is not a JSON array")
+    rows: list[dict[str, str]] = []
+    for index, row in enumerate(values):
+        if not isinstance(row, list):
+            raise LiveError(f"matchmx row {index} is not a JSON array")
+        cells = ["" if cell is None else str(cell) for cell in row]
+        if len(cells) >= TA_FULL_MATCH_FIELDS:
+            normalized = cells
+        elif len(cells) == TA_CORE_PARTIAL_FIELDS:
+            normalized = cells + [""] * (TA_FULL_MATCH_FIELDS - TA_CORE_PARTIAL_FIELDS)
+        elif len(cells) == TA_LEGACY_PARTIAL_FIELDS:
+            normalized = cells[:23] + [""] * 17 + cells[23:]
+        else:
+            raise LiveError(
+                f"matchmx row {index} has {len(cells)} fields; expected >= {TA_FULL_MATCH_FIELDS}, "
+                f"{TA_CORE_PARTIAL_FIELDS}, or {TA_LEGACY_PARTIAL_FIELDS}"
+            )
+        rows.append(dict(zip(TA_MATCH_HEAD, normalized, strict=False)))
+    return rows
+
+
+def validate_serve_block_18(row: Mapping[str, str]) -> bool:
+    """Validate all 18 player and opponent serve/return integer counts and identities."""
+    for prefix in ("", "o"):
+        values: list[int] = []
+        for key in _TA_SERVE_KEYS:
+            raw = row.get(prefix + key)
+            if raw is None or isinstance(raw, bool):
+                return False
+            text = str(raw).strip()
+            if _TA_INT_RE.fullmatch(text) is None:
+                return False
+            values.append(int(text))
+        aces, dfs, pts, firsts, fwon, swon, games, saved, chances = values
+        if not (
+            pts > 0
+            and 0 <= aces <= pts
+            and 0 <= firsts <= pts
+            and 0 <= dfs <= pts - firsts
+            and 0 <= fwon <= firsts
+            and 0 <= swon <= pts - firsts
+            and games >= 0
+            and 0 <= saved <= chances
+        ):
+            return False
+    return True
+
+
+def check_ta_safety_barriers(stop_file: Path | None, backoff_file: Path | None) -> None:
+    """Fail closed when a Tennis Abstract STOP file or active cooldown lockfile is present."""
+    if stop_file is not None and stop_file.exists():
+        raise RateLimitOrBackoffError(f"Tennis Abstract STOP barrier exists: {stop_file}")
+    if backoff_file is not None and backoff_file.exists():
+        info = read_json(backoff_file)
+        if not isinstance(info, dict) or not info.get("backoff_until_utc"):
+            raise RateLimitOrBackoffError(
+                f"Tennis Abstract backoff file is malformed (missing backoff_until_utc): "
+                f"{backoff_file}"
+            )
+        until = parse_utc(str(info["backoff_until_utc"]), label="backoff_until_utc")
+        if utc_now() < until:
+            raise RateLimitOrBackoffError(
+                f"Tennis Abstract backoff active until {info['backoff_until_utc']} "
+                f"(reason={info.get('reason', 'unknown')})"
+            )
+
+
+def record_ta_backoff(
+    backoff_file: Path | None,
+    *,
+    reason: str,
+    status: int | None,
+    elapsed_seconds: float | None,
+    cooldown_seconds: float,
+) -> None:
+    """Atomically write a Tennis Abstract cooldown lockfile when ``backoff_file`` is given."""
+    if backoff_file is None:
+        return
+    now = utc_now()
+    until = now + dt.timedelta(seconds=float(cooldown_seconds))
+    atomic_json(
+        backoff_file,
+        {
+            "triggered_at_utc": iso_utc(now),
+            "backoff_until_utc": iso_utc(until),
+            "reason": reason,
+            "http_status": status,
+            "elapsed_seconds": None
+            if elapsed_seconds is None
+            else round(float(elapsed_seconds), 6),
+        },
+    )
+
+
+def acquire_tennisabstract_player(
+    config: LiveConfig,
+    attempt: Attempt,
+    transport: Transport,
+    players: Iterable[Mapping[str, Any]],
+    *,
+    min_interval_seconds: float = TA_MIN_INTERVAL_SECONDS,
+    stop_file: Path | None = None,
+    backoff_file: Path | None = None,
+    slow_response_seconds: float = TA_SLOW_RESPONSE_SECONDS,
+    cooldown_seconds: float = TA_COOLDOWN_SECONDS,
+    allow_legacy_stale: bool = False,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    clock_fn: Callable[[], float] = time.monotonic,
+) -> list[dict[str, Any]]:
+    """Fetch Tennis Abstract player pages politely, retain exact wire bytes, and parse rows."""
+    source = config.require_source_fields(
+        "tennisabstract_serve",
+        statuses=("qualified_serve_state",),
+        fields=set(TA_SERVE_FIELDS),
+    )
+    if not source.get("permission_id"):
+        raise LiveError("tennisabstract_serve has no permission_id; refusing")
+    interval = float(min_interval_seconds)
+    if interval < TA_MIN_INTERVAL_SECONDS:
+        raise LiveError(
+            f"min_interval_seconds must be >= {TA_MIN_INTERVAL_SECONDS}, got {min_interval_seconds}"
+        )
+    qualification = {
+        "source_id": "tennisabstract_serve",
+        "status": source["status"],
+        "permission_id": source["permission_id"],
+        "attribution": source.get("attribution", ""),
+        "date_basis": source.get("date_basis", "event_anchor"),
+    }
+    default_endpoint = str(source.get("http_endpoint", TA_PRIMARY_ENDPOINT))
+    rows_out: list[dict[str, Any]] = []
+    last_request_at: float | None = None
+    for index, player in enumerate(players):
+        if not isinstance(player, Mapping):
+            raise LiveError(f"player entry {index} must be an object")
+        tour = str(player.get("tour") or "").strip().upper()
+        if tour not in {"ATP", "WTA"}:
+            raise LiveError(f"player entry {index}: tour must be ATP or WTA, got {tour!r}")
+        player_id = str(player.get("player_id") or "").strip()
+        if not player_id:
+            raise LiveError(f"player entry {index}: missing player_id")
+        slug = player.get("slug")
+        if not isinstance(slug, str) or not slug.strip():
+            raise LiveError(f"player entry {index}: missing slug")
+        endpoint = str(player["endpoint"]) if player.get("endpoint") else default_endpoint
+        url = tennisabstract_player_url(
+            slug, endpoint=endpoint, allow_legacy_stale=allow_legacy_stale
+        )
+        check_ta_safety_barriers(stop_file, backoff_file)
+        if last_request_at is not None:
+            wait = interval - (clock_fn() - last_request_at)
+            if wait > 0:
+                sleep_fn(wait)
+            check_ta_safety_barriers(stop_file, backoff_file)
+        t0 = clock_fn()
+        last_request_at = t0
+        response = transport.get(url)
+        elapsed = (
+            response.elapsed_seconds if response.elapsed_seconds is not None else (clock_fn() - t0)
+        )
+        filename = f"{tour}_{safe_slug(slug)}.html"
+        record = attempt.retain(response, name=filename, qualification=qualification)
+        status = response.status
+        if status in (403, 429) or (status is not None and 500 <= status <= 599):
+            record_ta_backoff(
+                backoff_file,
+                reason=f"HTTP_{status}",
+                status=status,
+                elapsed_seconds=elapsed,
+                cooldown_seconds=cooldown_seconds,
+            )
+            raise RateLimitOrBackoffError(
+                f"Tennis Abstract returned HTTP {status} for {url}; cooldown recorded"
+            )
+        if elapsed > slow_response_seconds:
+            record_ta_backoff(
+                backoff_file,
+                reason=f"SLOW_RESPONSE_{elapsed:.1f}s",
+                status=status,
+                elapsed_seconds=elapsed,
+                cooldown_seconds=cooldown_seconds,
+            )
+            raise RateLimitOrBackoffError(
+                f"Tennis Abstract response for {url} took {elapsed:.2f}s "
+                f"(> {slow_response_seconds}s); cooldown recorded"
+            )
+        if status is None or not (200 <= status < 300) or record["retained_path"] is None:
+            raise LiveError(
+                f"Tennis Abstract request failed for {url}: "
+                f"status={status!r}, error_class={response.error_class!r}"
+            )
+        decoded = decode_response_body(response.body, response.headers)
+        text = decoded.decode("utf-8", errors="replace")
+        parsed_rows = parse_matchmx(text)
+        endpoint_mode = "legacy_jsmatches" if "/jsmatches/" in url.lower() else "player_classic"
+        digest = response.sha256
+        for row in parsed_rows:
+            raw_date = (row.get("date") or "").strip()
+            if not raw_date:
+                continue
+            try:
+                event_anchor = dt.date.fromisoformat(_yyyymmdd(raw_date)).isoformat()
+            except ValueError:
+                continue
+            counts: dict[str, int | str] = {}
+            present: list[str] = []
+            for out_field, src_field in _TA_SERVE_FIELD_MAP:
+                cell = (row.get(src_field) or "").strip()
+                if cell != "":
+                    present.append(out_field)
+                    counts[out_field] = int(cell) if _TA_INT_RE.fullmatch(cell) else cell
+                else:
+                    counts[out_field] = ""
+            rows_out.append(
+                {
+                    "tour": tour,
+                    "player_id": player_id,
+                    "player_slug": slug,
+                    "opponent_id": (row.get("oppid") or "").strip(),
+                    "opponent_name": (row.get("opp") or "").strip(),
+                    "event_anchor": event_anchor,
+                    "date_basis": "event_anchor",
+                    "tournament_name": (row.get("tourn") or "").strip(),
+                    "tournament_level": (row.get("level") or "").strip(),
+                    "surface": (row.get("surf") or "").strip(),
+                    "round": (row.get("round") or "").strip(),
+                    "score": (row.get("score") or "").strip(),
+                    "wl": (row.get("wl") or "").strip(),
+                    "match_id": (row.get("matchid") or "").strip(),
+                    "fields_present": present,
+                    "fields_missing": [f for f in TA_SERVE_FIELDS if f not in present],
+                    "serve_block_valid": validate_serve_block_18(row),
+                    "counts": counts,
+                    "retained_file": filename,
+                    "retained_sha256": digest,
+                    "endpoint_mode": endpoint_mode,
+                }
+            )
+    return rows_out
 
 
 # --- Rankings feed ------------------------------------------------------------------------
