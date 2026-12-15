@@ -481,9 +481,15 @@ def test_option_c_planted_leak_controls_and_rollback() -> None:
     # Planted-leak detector control: passing a leaky row directly into apply_precedence_and_extract MUST fail!
     streams = state_v5.V5StreamBundle()
     streams.release(prior_global)
+    streams.release(
+        _make_record(
+            row_id="t:prev2", tourney_id="2024-100", query_day=d_prev, winner_id=2, loser_id=4
+        )
+    )
     q_r16 = state_v5.query_from_record(r16_target)
     cut_loc = d_r16 - 2
     fp_before = streams.state_fingerprint()
+    full_state_before = json.dumps(streams.to_dict(), sort_keys=True)
 
     for leaky_row in (r16_same_round, qf_future, other_event_r32, rr_earlier, prior_global):
         with pytest.raises(state_v5.V5PrecedenceError):
@@ -507,6 +513,7 @@ def test_option_c_planted_leak_controls_and_rollback() -> None:
         streams, [qual_earlier, r32_earlier], q_r16, cut_loc=cut_loc
     )
     assert streams.state_fingerprint() == fp_before
+    assert json.dumps(streams.to_dict(), sort_keys=True) == full_state_before
     # Reversing input precedence order produces identical features.
     sv_rev, cv_rev, _ = state_v5.apply_precedence_and_extract(
         streams, [r32_earlier, qual_earlier], q_r16, cut_loc=cut_loc
@@ -547,6 +554,8 @@ def test_state_v5_exact_orientation_symmetry() -> None:
     sb, cb, _ = state_v5.apply_precedence_and_extract(
         streams, [prec], state_v5.query_from_record(r_ba), cut_loc=d2 - 2
     )
+    np.testing.assert_array_equal(np.isnan(sa), np.isnan(sb))
+    np.testing.assert_array_equal(np.isnan(ca), np.isnan(cb))
     fin = np.isfinite(sa) & np.isfinite(sb)
     assert np.max(np.abs(sa[fin] + sb[fin])) < 1e-12
     fin_c = np.isfinite(ca) & np.isfinite(cb)
@@ -554,10 +563,22 @@ def test_state_v5_exact_orientation_symmetry() -> None:
 
 
 def test_custody_guard_blocks_2026_by_default(tmp_path: Path) -> None:
+    import io
+    import tarfile
+
     arch = tmp_path / "arch" / "atp"
     arch.mkdir(parents=True)
     sealed = arch / "atp_matches_2026.csv"
     sealed.write_text("tourney_id\n2026-580\n", encoding="utf-8")
+    (arch / "atp_rankings_current.csv").write_text(
+        "ranking_date,rank,player,points\n20260105,1,1,9000\n", encoding="utf-8"
+    )
+    (arch / "atp_matches_2025.csv").write_text(
+        "tourney_id,tourney_name,surface,draw_size,tourney_level,tourney_date,match_num,"
+        "winner_id,loser_id,score,best_of,round\n"
+        "2025-100,Sample,Hard,32,A,20250110,1,1,2,6-4 6-4,3,R32\n",
+        encoding="utf-8",
+    )
     with pytest.raises(state_v5.V5CustodyError):
         state_v5.load_archive_records_v5(tmp_path / "arch", min_year=2025, max_year=2026)
     with pytest.raises(state_v5.V5CustodyError):
@@ -566,6 +587,30 @@ def test_custody_guard_blocks_2026_by_default(tmp_path: Path) -> None:
         )
     with pytest.raises(state_v5.V5CustodyError):
         ensemble_v5.train_v5_bundle(tmp_path / "arch", tmp_path / "out", max_year=2026)
+
+    # Under max_year=2025, directory loader skips 2026 & atp_rankings_current.csv completely.
+    recs, _, meta = state_v5.load_archive_records_v5(
+        tmp_path / "arch", min_year=2025, max_year=2025, include_rankings=True
+    )
+    assert len(recs) == 1 and recs[0].year == 2025
+    assert meta["rankings_rows_applied"] == 0
+
+    # Tar-mode custody check: 2026 member & _current rankings are never extracted under max_year=2025,
+    # and max_year=2026 raises V5CustodyError.
+    tar_path = tmp_path / "archive.tar.gz"
+    with tarfile.open(tar_path, "w:gz") as tf:
+        for name in ("atp_matches_2025.csv", "atp_matches_2026.csv", "atp_rankings_current.csv"):
+            raw = (arch / name).read_bytes()
+            info = tarfile.TarInfo(name=f"snap/atp/{name}")
+            info.size = len(raw)
+            tf.addfile(info, io.BytesIO(raw))
+    recs_t, _, meta_t = state_v5.load_archive_records_v5(
+        tar_path, min_year=2025, max_year=2025, include_rankings=True
+    )
+    assert len(recs_t) == 1 and recs_t[0].year == 2025
+    assert meta_t["rankings_rows_applied"] == 0
+    with pytest.raises(state_v5.V5CustodyError):
+        state_v5.load_archive_records_v5(tar_path, min_year=2025, max_year=2026)
 
 
 # ------------------------------------------------------------------ 3. Separate heads sanity & aggregate-only guardrail
@@ -804,6 +849,98 @@ def test_v5_stream_roundtrip_and_k25_d2_parity() -> None:
         assert math.isclose(float(k1[6 + offset]), ref_val, abs_tol=1e-12), (
             f"K2.5 streaming mismatch on {cname}: {k1[6 + offset]} vs {ref_val}"
         )
+
+
+def test_v5_review_regressions_date_drivers_iso_week_and_cli(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # 1. Past/equal match_date is refused to prevent look-ahead against bundle cutoff.
+    with pytest.raises(ValueError, match="cutoff"):
+        tennislab.predict_match("Player A", "Player B", date="2021-03-01", demo=True)
+    with pytest.raises(ValueError, match="cutoff"):
+        tennislab.predict_match("Player A", "Player B", date="2024-12-30", demo=True)
+    ok_pred = tennislab.predict_match("Player A", "Player B", date="2024-12-31", demo=True)
+    assert ok_pred.match_date == "2024-12-31"
+
+    # 2. Driver details are oriented toward `favors` and stay identical under player swap.
+    p_ab = tennislab.predict_match("Player A", "Player B", surface="hard", demo=True)
+    p_ba = tennislab.predict_match("Player B", "Player A", surface="hard", demo=True)
+    assert [(d["label"], d["favors"], d["detail"]) for d in p_ab.top_drivers] == [
+        (d["label"], d["favors"], d["detail"]) for d in p_ba.top_drivers
+    ]
+
+    # 3. Explicit --outdoor on Carpet is respected (not overridden to indoor).
+    p_carpet = tennislab.predict_match(
+        "Player A", "Player B", surface="carpet", indoor=False, demo=True
+    )
+    assert p_carpet.indoor is False
+
+    # 4. hazard_v5 iso_week uses Unix epoch offset (real calendar year, not year 0055).
+    rec = _make_record(
+        row_id="h:1",
+        tourney_id="2024-100",
+        query_day=to_day(dt.date(2024, 6, 10)),
+        winner_id=1,
+        loser_id=2,
+    )
+    _, _, _, h_meta, _ = hazard_v5.build_hazard_dataset([rec], min_year=2024, max_year=2024)
+    assert str(h_meta["iso_week"][0]) == "2024-W24"
+
+    # 5. --demo resolves even from an outside working directory; --tournament Wimbledon infers BO5.
+    monkeypatch.chdir(tmp_path)
+    rc_wim = cli.main(
+        [
+            "predict",
+            "Player A",
+            "Player B",
+            "--surface",
+            "grass",
+            "--tournament",
+            "Wimbledon",
+            "--demo",
+            "--json",
+        ]
+    )
+    assert rc_wim == 0
+    wim = json.loads(capsys.readouterr().out)
+    assert wim["best_of"] == 5 and wim["props_bo3"] is None
+
+    # 6. BOM-prefixed CSV works; bad row reports row number; --file + positional errors.
+    bom_csv = tmp_path / "bom.csv"
+    bom_csv.write_bytes(b"\xef\xbb\xbfplayer_a,player_b,surface\nPlayer A,Player B,hard\n")
+    assert cli.main(["predict", "--file", str(bom_csv), "--demo", "--json"]) == 0
+    assert len(json.loads(capsys.readouterr().out)) == 1
+
+    bad_csv = tmp_path / "bad.csv"
+    bad_csv.write_text(
+        "player_a,player_b\nPlayer A,Player B\nPlayer A,Nobody Real\n", encoding="utf-8"
+    )
+    assert cli.main(["predict", "--file", str(bad_csv), "--demo"]) == 2
+    assert "row 3" in capsys.readouterr().err
+
+    with pytest.raises(SystemExit):
+        cli.main(["predict", "Player A", "Player B", "--file", str(bom_csv), "--demo"])
+
+    # 7. Deduplicated precedence_applied count.
+    bundle = ensemble_v5.V5Bundle.load(ensemble_v5.resolve_bundle_dir(demo=True))
+    ea = bundle.directory.resolve("Player A")
+    prec = _make_record(
+        row_id="p:dup",
+        tourney_id="2025-500",
+        round_name="R32",
+        query_day=to_day(dt.date(2025, 1, 2)),
+        winner_id=ea.player_id,
+        loser_id=bundle.directory.resolve("Player C").player_id,
+    )
+    pred_dup = bundle.predict(
+        "Player A",
+        "Player B",
+        match_date="2025-01-03",
+        round_name="R16",
+        tourney_id="2025-500",
+        precedence_matches=[prec, prec],
+    )
+    assert pred_dup.precedence_applied == 1
 
 
 def test_data_models_is_gitignored() -> None:

@@ -70,6 +70,7 @@ TA_SERVE_FIELDS = (
     "o_bpFaced",
 )
 TA_PRIMARY_ENDPOINT = "https://www.tennisabstract.com/cgi-bin/player-classic.cgi?p={slug}"
+TA_PRIMARY_ENDPOINT_WTA = "https://www.tennisabstract.com/cgi-bin/wplayer-classic.cgi?p={slug}"
 TA_LEGACY_ENDPOINT = "https://www.tennisabstract.com/jsmatches/{slug}.js"
 TA_PERMITTED_HOSTS = frozenset({"www.tennisabstract.com", "tennisabstract.com"})
 TA_MIN_INTERVAL_SECONDS = 3.5
@@ -395,12 +396,21 @@ def _yyyymmdd(value: str) -> str:
 
 
 def tennisabstract_player_url(
-    slug: str, *, endpoint: str | None = None, allow_legacy_stale: bool = False
+    slug: str,
+    *,
+    endpoint: str | None = None,
+    tour: str = "ATP",
+    allow_legacy_stale: bool = False,
 ) -> str:
     """Build a validated Tennis Abstract player URL, defaulting to ``player-classic.cgi``."""
     if not isinstance(slug, str) or slug in {".", ".."} or _TA_SLUG_RE.fullmatch(slug) is None:
         raise LiveError(f"invalid Tennis Abstract player slug: {slug!r}")
-    template = TA_PRIMARY_ENDPOINT if endpoint is None else str(endpoint)
+    if endpoint is not None:
+        template = str(endpoint)
+    else:
+        template = (
+            TA_PRIMARY_ENDPOINT_WTA if str(tour).strip().upper() == "WTA" else TA_PRIMARY_ENDPOINT
+        )
     try:
         url = template.format(slug=slug)
     except (KeyError, ValueError, IndexError) as error:
@@ -564,6 +574,7 @@ def acquire_tennisabstract_player(
         "date_basis": source.get("date_basis", "event_anchor"),
     }
     default_endpoint = str(source.get("http_endpoint", TA_PRIMARY_ENDPOINT))
+    default_endpoint_wta = str(source.get("http_endpoint_wta", TA_PRIMARY_ENDPOINT_WTA))
     rows_out: list[dict[str, Any]] = []
     last_request_at: float | None = None
     for index, player in enumerate(players):
@@ -578,9 +589,12 @@ def acquire_tennisabstract_player(
         slug = player.get("slug")
         if not isinstance(slug, str) or not slug.strip():
             raise LiveError(f"player entry {index}: missing slug")
-        endpoint = str(player["endpoint"]) if player.get("endpoint") else default_endpoint
+        if player.get("endpoint"):
+            endpoint = str(player["endpoint"])
+        else:
+            endpoint = default_endpoint_wta if tour == "WTA" else default_endpoint
         url = tennisabstract_player_url(
-            slug, endpoint=endpoint, allow_legacy_stale=allow_legacy_stale
+            slug, endpoint=endpoint, tour=tour, allow_legacy_stale=allow_legacy_stale
         )
         check_ta_safety_barriers(stop_file, backoff_file)
         if last_request_at is not None:

@@ -416,8 +416,10 @@ def test_acquire_happy_path_pacing_gzip_and_hashing(
 ) -> None:
     with _workspace_config(tmp_path, monkeypatch) as (workspace, config):
         replay = workspace / "ta_replay"
-        url_one = tennisabstract_player_url("SyntheticPlayerOne")
-        url_two = tennisabstract_player_url("SyntheticPlayerTwo")
+        url_one = tennisabstract_player_url("SyntheticPlayerOne", tour="ATP")
+        url_two = tennisabstract_player_url("SyntheticPlayerTwo", tour="WTA")
+        assert "/player-classic.cgi?" in url_one
+        assert "/wplayer-classic.cgi?" in url_two
 
         valid_row = _full_matchmx_row(
             date="20260803", tourn="Sample Open", matchid="M-1", oppid="300008"
@@ -648,7 +650,8 @@ def test_cli_ta_transport_network_config_no_network(
         args = argparse.Namespace(network=True, replay=None, fail_after=None)
         transport = cli._ta_transport(config, args)
         assert isinstance(transport, UrllibTransport)
-        assert transport.allowed_hosts == {"www.tennisabstract.com"}
+        assert transport.allowed_hosts == {"www.tennisabstract.com", "tennisabstract.com"}
+        assert transport.timeout == 10.0
         assert transport.min_interval >= TA_MIN_INTERVAL_SECONDS
         assert transport.accept == "text/html,application/javascript,*/*"
         assert transport.extra_headers == {"Accept-Encoding": "gzip"}

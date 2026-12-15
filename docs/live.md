@@ -22,7 +22,7 @@ ATP `/jsmatches/<Slug>.js` files stopped updating upstream after **2024-10-06** 
 retained in `configs/live/live.json` strictly as a deprecated reference. In Alcaraz 5.0,
 `src/tennislab/live/sources.py` targets the live classic player page as primary:
 
-- **Primary endpoint:** `https://www.tennisabstract.com/cgi-bin/player-classic.cgi?p=<Slug>`
+- **Primary endpoint:** `https://www.tennisabstract.com/cgi-bin/player-classic.cgi?p=<Slug>` (ATP) and `https://www.tennisabstract.com/cgi-bin/wplayer-classic.cgi?p=<Slug>` (WTA, selected automatically when `"tour": "WTA"`)
 - **Deprecated endpoint:** `/jsmatches/<Slug>.js` (stale since `2024-10-06`)
 - **CLI flag:** `--ta-players <players.json>` on `tennislab update` (mutually exclusive with `--serve-feed`), where `players.json` is a JSON list of `{"tour", "player_id", "slug"}` entries.
 - **Parser & math validation:** Extracts `matchmx` (48-column schema) with gzip decoding and validates every two-sided 18-field serve/return block arithmetically (`1stIn <= svpt`, `1stWon <= 1stIn`, `2ndWon <= svpt - 1stIn`, `ace <= 1stWon`, `df <= svpt - 1stIn - 2ndWon`, `bpSaved <= bpFaced`, matching opponent return counts). Malformed blocks are quarantined rather than silently imputed.

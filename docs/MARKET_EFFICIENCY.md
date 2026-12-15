@@ -20,11 +20,7 @@ gate. The three useful modeling upgrades (`3fam_OptionC_K25`, the calibrated BO3
 props head, and the aggregate-only `I20` completion-risk head) were kept for
 Alcaraz 5.0 strictly as **open-science forecasting outputs**, not trading signals.
 
-*(Source boundary: this public note summarizes strictly clean-source findings —
-historical ATP/Challenger/qualifying results and serve counts from `ARCHIVE01`,
-Pinnacle closing-odds references, official published sportsbook house rules,
-published academic literature, and statutory tax arithmetic. Raw exchange-level
-empirical pulls from Kalshi, Novig, or Polymarket are intentionally omitted here.)*
+*(Source boundary & verification status: this page is **not** checked by `make numbers`. Figures linked to `docs/benchmarks/*.json` are committed, receipted repo outputs from `ARCHIVE01` and `tennis-data` Pinnacle references; house rules, statutory tax arithmetic, and academic citations reflect primary public sources; and items marked **internal lab note** summarize findings from separate offline Sprint 4–5 research reports whose raw inputs or per-match logs are not committed here. Raw exchange-level empirical rows and figures from Kalshi, Novig, or Polymarket are intentionally omitted pending data-terms review.)*
 
 ---
 
@@ -68,12 +64,13 @@ Two pricing numbers are frequently conflated in sports-betting write-ups:
 ## 2. Challengers & qualifying (`Option C` same-event precedence)
 
 - **Why it looked tempting:** Lower-tier events have less media coverage, thinner
-  liquidity, and sharper gains from reading qualifying and earlier-round matches
+  liquidity, and measurable gains from reading qualifying and earlier-round matches
   played earlier in the same tournament (`Option C` same-event precedence improved
-  quote-clock log loss substantially over its exact frozen-clock twin across both
-  historical ATP Tour and `2021–2024` Challengers).
-- **Why it stopped as a betting strategy:** Even though `Option C` replicated as a
-  genuine sports-forecasting upgrade, a pre-registered market test triggered its
+  quote-clock log loss consistently over its exact frozen-clock twin across both
+  historical ATP Tour and `2021–2024` Challengers; *internal Sprint 3 lab note*).
+- **Why it stopped as a betting strategy (*internal Sprint 4 lab note; no exchange-level figures or raw pulls committed*):** Even though `Option C` replicated as a
+  genuine sports-forecasting upgrade, an internal pre-registered market test against
+  same-day and closing Challenger/qualifying prices triggered its
   `KILL` gate: raw box-score probabilities still trailed same-day and closing
   prices, a fixed market-anchored blend missed statistical significance against
   same-day prices and worsened mean-squared error versus closing prices (due to
@@ -81,8 +78,9 @@ Two pricing numbers are frequently conflated in sports-betting write-ups:
   matches), and noisy paper ROI intervals crossed zero *before* accounting for wide
   Challenger bid-ask spreads, thin order-book depth, and fees.
 - **Operational data barrier:** Live two-sided serve-point feeds (`svpt`, `1stWon`,
-  `2ndWon`, `minutes`) have no free, commercially-permissive API. Paid commercial
-  feeds typically run `$100–$150/month` (`$1,200–$1,800/year`), which swamps a
+  `2ndWon`, `minutes`) have no free, commercially-permissive API. Published retail
+  tiers for commercial live-stats APIs typically run roughly `$100–$150/month`
+  (`$1,200–$1,800/year`, *internal Dec 2026 vendor-survey lab note*), which swamps a
   small retail bankroll on fixed cost alone before a single wager is placed.
 
 ---
@@ -103,8 +101,9 @@ applies Platt calibration (plus linear calibration for expected total games).
   `-0.405 mnats` over `D−2` Platt `0.64497`, `t = +2.40`), `0.67185` on `O21.5`,
   `0.67975` on `O22.5`, `0.66884` on `O23.5`, and `4.979` MAE on expected total
   games (mean `23.67` vs actual `23.57`). In Sprint 5's Pinnacle-matched BO3
-  ablation (`8,394` non-Fast4 matches / `8,120` Pinnacle-matched), `PLATT(GH_FULL)`
-  (`0.64501`) crushed a serve-blind win-probability + surface baseline (`0.65999`)
+  ablation (*internal Sprint 5 lab note, unreceipted in this repo*; `8,394`
+  non-Fast4 matches / `8,120` Pinnacle-matched), `PLATT(GH_FULL)` (`0.64501`)
+  markedly outperformed a serve-blind win-probability + surface baseline (`0.65999`)
   by `+14.99 mnats`, **yet** once compared against a stripped-down
   venue-and-indoor-aware serve/return Kalman (no indoor player offset, no
   Clay-to-Grass prior, no layoff rust), `K25 + Pinnacle` scored `-0.22 mnats`
@@ -133,8 +132,8 @@ matches with Futures and `PLAYED_UNSPLIT` excluded). On `2022–2025` OOS
 player-sides / `54,017` matches), internal side-level AUC is `0.6427` overall
 (`-2.53 mnats` vs base rate, `t = +6.87`, calibration slope `0.954`) and `0.6402`
 on ATP Tour (slope `1.007`); aggregate match-level AUC (the quantity exposed in
-public output) is `0.6065` overall (`-2.87 mnats`) and `0.5796` on ATP Tour
-(`-1.15 mnats`).
+public output) is `0.6065` overall (`-2.87 mnats`, calibration slope `0.881`)
+and `0.5796` on ATP Tour (`-1.15 mnats`, calibration slope `0.748`).
 
 ### Published settlement rules differ materially (Illinois check, Dec 2026)
 
@@ -156,7 +155,7 @@ misstate these):
    are `2.69%` (Tour BO3; **`18.4%`** before Set 1 ends), `3.57%` (Tour BO5;
    `6.6%` before Set 1 ends), `3.61%` (Challenger; `16.7%` before Set 1), and
    `3.25%` (qualifying; `19.5%` before Set 1). Under the walk-forward logistic
-   model on ATP Tour (`2022–2025` OOS, Sprint 5 Stone B), **zero** player-sides
+   model on ATP Tour (`2022–2025` OOS, *internal Sprint 5 lab note*), **zero** player-sides
    reached `10%` predicted retirement probability (maximum `7.18%`, only
    `13.8/yr` at `>= 5%`).
 2. **Closed-form break-even retirement probability ($r_A^*$) is much higher:**
@@ -174,12 +173,12 @@ misstate these):
      because only `18.4%` happen before Set 1 finishes, pushing break-even above
      `13%–26%` even at minimal friction (plus reverse-middle risk if the other
      player retires in Set 1).
-3. **Favorite/underdog inversion:** On ATP Tour (`2015–2025`, Pinnacle odds), heavy
+3. **Favorite/underdog inversion (*internal Sprint 5 lab note*):** On ATP Tour (`2015–2025`, Pinnacle odds), heavy
    favorites ($q \ge 0.75$) retire at roughly **half** the rate of heavy underdogs
    ($q < 0.25$): **`0.89%`** vs **`1.77%`**. Where holds are lowest (favorites),
    retirements are rarest; where retirements are more common (underdogs), holds are
    widest.
-4. **Even recent retirements stay low:** Across all tiers (`2022–2025` OOS),
+4. **Even recent retirements stay low (*internal Sprint 5 lab note*):** Across all tiers (`2022–2025` OOS),
    players returning within `<= 7` days of a prior retirement retired again in only
    `3.16%` of matches (`16 / 507`; Tour only `3.46%`). Heavy recent court time
    (`>= 600` minutes in 7 days) retired in `2.50%`.
@@ -195,7 +194,7 @@ misstate these):
 
 A common retail claim is that live markets "overreact" when a pre-match favorite
 drops Set 1. Testing `20,189` completed ATP Tour BO3 matches (`2015–2025`,
-Pinnacle pre-match odds) shows the opposite relative to a naive i.i.d. Markov
+Pinnacle pre-match odds; *internal Sprint 5 lab note*) shows the opposite relative to a naive i.i.d. Markov
 model:
 
 - **Losing Set 1 carries genuine diagnostic information** beyond pre-match odds
@@ -214,13 +213,17 @@ model:
   - **Brown (2014, *Economic Journal*)** found `~5.3%` cross-market discrepancies
     between Betfair win and set-score markets during 2011–2012 Wimbledon, not a
     persistent generic Set-1 overreaction edge.
-  - **Bizzozero, Flepp & Franck (2018, *JEBO*)** showed that fast/courtside
-    traders accelerate live price discovery — creating severe adverse selection
+  - **Bizzozero, Flepp & Franck (2018, *JEBO*, *"The effect of fast trading on price discovery and efficiency: Evidence from a betting exchange"*)** showed that fast/courtside
+    traders accelerate live price discovery on Betfair — creating severe adverse selection
     during the 90–120s set break (e.g., medical timeouts visible courtside before
     public feeds).
-  - **Power reality:** At `80%` power (one-sided $\alpha = 0.05$), verifying a
-    `+1%` to `+3%` net ROI requires roughly `6,900` to `115,000` bets — multiple
-    years to decades of ATP Tour Set-1 upsets.
+  - **Power reality:** At `80%` power (one-sided $\alpha = 0.05$, normal approximation
+    $N \approx (z_{0.95} + z_{0.80})^2 \sigma^2 / \mu^2 = 6.183\,\sigma^2 / \mu^2$),
+    assuming per-unit-bet standard deviation $\sigma \approx 1.00\text{–}1.36$ across
+    typical favorite-down-Set-1 decimal odds (`~2.0–3.0`), verifying a `+3%` net ROI
+    requires `~6,870–12,760` bets and verifying `+1%` requires `~61,850–114,870` bets
+    (for $\sigma = 1.0$, `~6,870` to `~61,850` bets) — multiple years to decades of ATP
+    Tour Set-1 upsets.
 
 ---
 

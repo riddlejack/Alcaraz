@@ -19,6 +19,7 @@ from scipy import optimize
 from scipy.special import expit, logit
 
 from tennislab.alltier import table
+from tennislab.alltier.source import EPOCH_ORDINAL
 
 PLAYED_UNSPLIT: int = 6
 HAZARD_TIERS: frozenset[str] = frozenset({"tour", "challenger", "qualifying"})
@@ -879,7 +880,7 @@ def build_hazard_dataset(
         ):
             j += 1
 
-        iso = dt.date.fromordinal(d_cur).isocalendar()
+        iso = dt.date.fromordinal(d_cur + EPOCH_ORDINAL).isocalendar()
         iso_week = f"{iso.year}-W{iso.week:02d}"
 
         for k in range(i, j):

@@ -74,12 +74,14 @@ def _ta_transport(config: LiveConfig, args: argparse.Namespace) -> Transport:
             sources.TA_MIN_INTERVAL_SECONDS,
             float(source.get("min_interval_seconds", sources.TA_MIN_INTERVAL_SECONDS)),
         )
+        timeout = float(source.get("slow_response_stop_seconds", sources.TA_SLOW_RESPONSE_SECONDS))
         return UrllibTransport(
             user_agent=str(source.get("user_agent") or ""),
             min_interval_seconds=min_interval,
-            allowed_hosts={"www.tennisabstract.com"},
+            allowed_hosts=set(sources.TA_PERMITTED_HOSTS),
             accept="text/html,application/javascript,*/*",
             extra_headers={"Accept-Encoding": "gzip"},
+            timeout=timeout,
         )
     if not args.replay:
         raise LiveError(

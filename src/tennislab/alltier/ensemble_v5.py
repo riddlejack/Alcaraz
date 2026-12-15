@@ -527,14 +527,21 @@ def _summarize_drivers(
         val = sign * raw_val
         if abs(val) < 1e-4:
             continue
+        fav_sign = 1.0 if val >= 0.0 else -1.0
         favors = name_a if val >= 0.0 else name_b
+        if label == "Serve / return (Kalman V2.5)":
+            detail = f"pt logit {fav_sign * pt_diff:+.3f}"
+        elif label == "Surface & indoor fit":
+            detail = f"5-surf Elo {fav_sign * elo_diff:+.0f}"
+        else:
+            detail = details.get(label, "")
         out.append(
             {
                 "label": label,
                 "favors": favors,
                 "delta_logit": round(abs(val), 4),
                 "signed_delta_logit_a": round(val, 4),
-                "detail": details.get(label, ""),
+                "detail": detail,
             }
         )
         if len(out) >= 4:
@@ -830,6 +837,11 @@ class V5Bundle:
         else:
             q_day = iso_day(match_date)
             match_date_s = day_iso(q_day)
+            if self.streams.cutoff_day > 0 and q_day <= self.streams.cutoff_day:
+                raise ValueError(
+                    f"match_date {match_date_s} is on or before bundle cutoff "
+                    f"{day_iso(self.streams.cutoff_day)}; state would include later results"
+                )
 
         yr, mo, doy = state_v5._date_parts(q_day)
         vc, host_ioc, lvl, draw_size, static_ind = state_v5.infer_tournament_defaults(
@@ -845,8 +857,6 @@ class V5Bundle:
         elif tier_norm == "qualifying":
             draw_size = 32.0
         ind_flag = static_ind if indoor is None else (1 if indoor else 0)
-        if indoor is False and surf_norm == "Carpet" and tournament is None:
-            ind_flag = 1
 
         # Canonicalize player ordering for guaranteed exact P(A, B) + P(B, A) == 1.0 symmetry.
         if entry_a.player_id < entry_b.player_id:
@@ -1042,7 +1052,18 @@ class V5Bundle:
             props_note=props_note,
             completion_risk=completion_risk,
             top_drivers=tuple(drivers),
-            precedence_applied=len(precedence_matches),
+            precedence_applied=len(
+                {
+                    (
+                        pm.round_sort,
+                        state_v5.TIER_CODE[pm.tier],
+                        pm.match_num,
+                        pm.winner_id,
+                        pm.loser_id,
+                    )
+                    for pm in precedence_matches
+                }
+            ),
             components=components_a,
         )
 
@@ -1055,9 +1076,10 @@ class V5Bundle:
 def resolve_bundle_dir(model_dir: str | Path | None = None, *, demo: bool = False) -> Path:
     """Resolve the model directory (``--model-dir``, ``--demo``, env var, or default)."""
     if demo:
-        cand = Path.cwd() / DEFAULT_DEMO_DIR
-        if cand.is_dir():
-            return cand
+        for base in (Path.cwd(), *Path(__file__).resolve().parents):
+            cand = base / DEFAULT_DEMO_DIR
+            if (cand / "manifest.json").is_file():
+                return cand
         return DEFAULT_DEMO_DIR
     if model_dir is not None:
         return Path(model_dir)

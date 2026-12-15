@@ -178,8 +178,8 @@
           "reason": "NO JSON: tracked src/ Python lines (67,670)"
         },
         {
-          "text": "895",
-          "reason": "NO JSON: pytest collected tests (895)"
+          "text": "896",
+          "reason": "NO JSON: pytest collected tests (896)"
         },
         {
           "text": "3",
@@ -945,42 +945,42 @@
           "value": "{{v5:v5_summary/v5_optc_minus_v3|s4}}"
         },
         {
-          "context": "**Where `Option C` is statistically decisive",
+          "context": "**Where `Option C` helps (tournament-end clock;",
           "text": "68.3%",
           "value": "{{v5:sprint3_parity/splits/dev_2012_2019/pct_rows_with_precedence|f1}}%"
         },
         {
-          "context": "**Where `Option C` is statistically decisive",
+          "context": "**Where `Option C` helps (tournament-end clock;",
           "text": "69.3%",
           "value": "{{v5:sprint3_parity/splits/audit_2021_2024/pct_rows_with_precedence|f1}}%"
         },
         {
-          "context": "**Where `Option C` is statistically decisive",
+          "context": "**Where `Option C` helps (tournament-end clock;",
           "text": "+0.91",
           "value": "{{v5:sprint3_parity/splits/dev_2012_2019/gain_mnats|s2}}"
         },
         {
-          "context": "**Where `Option C` is statistically decisive",
+          "context": "**Where `Option C` helps (tournament-end clock;",
           "text": "[+0.05, +1.77]",
           "value": "{{v5:sprint3_parity/splits/dev_2012_2019/ci95_mnats|ci2}}"
         },
         {
-          "context": "**Where `Option C` is statistically decisive",
+          "context": "**Where `Option C` helps (tournament-end clock;",
           "text": "20,351",
           "value": "{{v5:sprint3_parity/splits/dev_2012_2019/n|int}}"
         },
         {
-          "context": "**Where `Option C` is statistically decisive",
+          "context": "**Where `Option C` helps (tournament-end clock;",
           "text": "+1.16",
           "value": "{{v5:sprint3_parity/splits/audit_2021_2024/gain_mnats|s2}}"
         },
         {
-          "context": "**Where `Option C` is statistically decisive",
+          "context": "**Where `Option C` helps (tournament-end clock;",
           "text": "[+0.02, +2.30]",
           "value": "{{v5:sprint3_parity/splits/audit_2021_2024/ci95_mnats|ci2}}"
         },
         {
-          "context": "**Where `Option C` is statistically decisive",
+          "context": "**Where `Option C` helps (tournament-end clock;",
           "text": "10,361",
           "value": "{{v5:sprint3_parity/splits/audit_2021_2024/n|int}}"
         },
@@ -1388,6 +1388,86 @@
           "context": "**What did not work:**",
           "text": "133",
           "value": "{{ladder:research_degrees_of_freedom/experiment_ledger_entries|d}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "4,799",
+          "value": "{{v5:lockbox_2015_2016/n|int}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "+0.0004",
+          "value": "{{v5:lockbox_2015_2016/delta_v5_d2_minus_v4|s4}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "[+0.0001, +0.0007]",
+          "value": "{{v5:lockbox_2015_2016/interval_95_block8_d2_vs_v4|ci4}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "0",
+          "value": "{{v5:lockbox_2015_2016/years_negative_d2_vs_v4|d}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "+0.0002",
+          "value": "{{v5:lockbox_2015_2016/delta_current_minus_v4|s4}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "[−0.0010, +0.0014]",
+          "value": "{{v5:lockbox_2015_2016/interval_95_block8_vs_v4|ci4}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "11",
+          "value": "{{v5:grand_total_2015_2025/years|len|d}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "26,160",
+          "value": "{{v5:grand_total_2015_2025/n|int}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "3",
+          "value": "{{v5:grand_total_2015_2025/years_negative_d2_vs_v4|d}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "+0.0001",
+          "value": "{{v5:grand_total_2015_2025/delta_v5_d2_minus_v4|s4}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "−0.0001",
+          "value": "{{v5:grand_total_2015_2025/delta_current_minus_v4|s4}}"
+        },
+        {
+          "context": "**Honest `D−2` vs `Option C` readout:**",
+          "text": "[−0.0008, +0.0005]",
+          "value": "{{v5:grand_total_2015_2025/interval_95_block8_vs_v4|ci4}}"
+        },
+        {
+          "context": "**Where `Option C` helps (tournament-end clock;",
+          "text": "2.08",
+          "value": "{{v5:sprint3_parity/splits/dev_2012_2019/t|f2}}"
+        },
+        {
+          "context": "**Where `Option C` helps (tournament-end clock;",
+          "text": "2.01",
+          "value": "{{v5:sprint3_parity/splits/audit_2021_2024/t|f2}}"
+        },
+        {
+          "context": "**Match completion / settlement risk (`I20`,",
+          "text": "0.881",
+          "value": "{{v5haz:oos_2022_2025_match_level/all/cal_slope|f3}}"
+        },
+        {
+          "context": "**Match completion / settlement risk (`I20`,",
+          "text": "0.748",
+          "value": "{{v5haz:oos_2022_2025_match_level/tour/cal_slope|f3}}"
         }
       ]
     },

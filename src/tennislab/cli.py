@@ -99,7 +99,13 @@ def build_parser() -> argparse.ArgumentParser:
     predict.add_argument(
         "--surface", default="hard", help="court surface: hard, clay, grass, or carpet"
     )
-    predict.add_argument("--best-of", type=int, choices=(3, 5), default=3, help="match format")
+    predict.add_argument(
+        "--best-of",
+        type=int,
+        choices=(3, 5),
+        default=None,
+        help="match format (default: 5 for men's Grand Slams when --tier tour, else 3)",
+    )
     indoor_group = predict.add_mutually_exclusive_group()
     indoor_group.add_argument("--indoor", dest="indoor", action="store_true", default=None)
     indoor_group.add_argument("--outdoor", dest="indoor", action="store_false")
@@ -262,6 +268,8 @@ def _cmd_predict(args: argparse.Namespace) -> int:
     from tennislab.alltier.state_v5 import PlayerResolutionError
     from tennislab.chain.common import ChainError
 
+    if args.batch_file and (args.player_a or args.player_b):
+        build_parser().error("cannot combine --file with positional PLAYER_A and PLAYER_B")
     if not args.batch_file and (not args.player_a or not args.player_b):
         build_parser().error("predict requires PLAYER_A and PLAYER_B (or --file matches.csv)")
     bundle_dir = resolve_bundle_dir(args.model_dir, demo=args.demo)
@@ -279,6 +287,17 @@ def _cmd_predict(args: argparse.Namespace) -> int:
         print(f"alcaraz predict: {error}", file=sys.stderr)
         return 2
 
+    slam_names = {"australian open", "roland garros", "french open", "wimbledon", "us open"}
+
+    def _resolve_best_of(explicit: int | None, tournament: str | None, tier: str) -> int:
+        if explicit is not None:
+            return explicit
+        if tier.strip().lower() == "tour" and tournament:
+            t_norm = " ".join(tournament.strip().lower().replace("-", " ").split())
+            if t_norm in slam_names:
+                return 5
+        return 3
+
     use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
     try:
         if args.batch_file:
@@ -287,7 +306,7 @@ def _cmd_predict(args: argparse.Namespace) -> int:
                 print(f"alcaraz predict: file not found: {path}", file=sys.stderr)
                 return 2
             results = []
-            with path.open(newline="", encoding="utf-8") as handle:
+            with path.open(newline="", encoding="utf-8-sig") as handle:
                 reader = csv.DictReader(handle)
                 fields = reader.fieldnames or []
                 if "player_a" not in fields or "player_b" not in fields:
@@ -296,24 +315,39 @@ def _cmd_predict(args: argparse.Namespace) -> int:
                         file=sys.stderr,
                     )
                     return 2
-                for row in reader:
+                for row_num, row in enumerate(reader, start=2):
                     pa = (row.get("player_a") or "").strip()
                     pb = (row.get("player_b") or "").strip()
                     if not pa and not pb:
                         continue
-                    bo_cell = (row.get("best_of") or "").strip()
-                    ind_cell = _parse_bool_cell(row.get("indoor"))
-                    pred = bundle.predict(
-                        pa,
-                        pb,
-                        surface=(row.get("surface") or args.surface).strip() or args.surface,
-                        best_of=int(bo_cell) if bo_cell else args.best_of,
-                        indoor=args.indoor if ind_cell is None else ind_cell,
-                        tournament=(row.get("tournament") or "").strip() or args.tournament,
-                        match_date=(row.get("date") or "").strip() or args.date,
-                        tier=(row.get("tier") or args.tier).strip() or args.tier,
-                        round_name=(row.get("round") or args.round_name).strip() or args.round_name,
-                    )
+                    try:
+                        bo_cell = (row.get("best_of") or "").strip()
+                        ind_cell = _parse_bool_cell(row.get("indoor"))
+                        row_tier = (row.get("tier") or args.tier).strip() or args.tier
+                        row_tourn = (row.get("tournament") or "").strip() or args.tournament
+                        pred = bundle.predict(
+                            pa,
+                            pb,
+                            surface=(row.get("surface") or args.surface).strip() or args.surface,
+                            best_of=_resolve_best_of(
+                                int(bo_cell) if bo_cell else args.best_of, row_tourn, row_tier
+                            ),
+                            indoor=args.indoor if ind_cell is None else ind_cell,
+                            tournament=row_tourn,
+                            match_date=(row.get("date") or "").strip() or args.date,
+                            tier=row_tier,
+                            round_name=(row.get("round") or args.round_name).strip()
+                            or args.round_name,
+                        )
+                    except PlayerResolutionError as error:
+                        msg = format_resolution_error(
+                            error.query, error.suggestions, ambiguous=error.ambiguous
+                        )
+                        print(f"alcaraz predict: row {row_num}: {msg}", file=sys.stderr)
+                        return 2
+                    except (ValueError, ChainError) as error:
+                        print(f"alcaraz predict: row {row_num}: {error}", file=sys.stderr)
+                        return 2
                     results.append(pred.to_dict())
             if args.as_json:
                 print(json.dumps(results, indent=2))
@@ -325,7 +359,7 @@ def _cmd_predict(args: argparse.Namespace) -> int:
             args.player_a,
             args.player_b,
             surface=args.surface,
-            best_of=args.best_of,
+            best_of=_resolve_best_of(args.best_of, args.tournament, args.tier),
             indoor=args.indoor,
             tournament=args.tournament,
             match_date=args.date,
