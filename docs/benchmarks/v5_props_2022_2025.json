@@ -1,0 +1,243 @@
+{
+  "about": "Alcaraz 5.0 separate BO3 props head (PLATT(GH_FULL) + Option C), trained strictly on 2017-2021 completed ATP Tour BO3 matches and evaluated OOS on 2022-2025. Omits I11 same-event court pace and omits FIT(1.25, -0.60) from moneyline core.",
+  "n_train_2017_2021": 9068,
+  "n_oos_2022_2025": 8488,
+  "sigma_m2": 0.025,
+  "targets": {
+    "BO3_any_tb": {
+      "models_oos": {
+        "BASE_RATE": {
+          "log_loss": 0.66628,
+          "brier": 0.23669,
+          "mean_pred": 0.3777,
+          "base_rate_oos": 0.3844,
+          "cal_slope": 1.0,
+          "cal_intercept": 0.0
+        },
+        "GH_FULL_RAW_D2": {
+          "log_loss": 0.64772,
+          "brier": 0.22805,
+          "mean_pred": 0.421,
+          "base_rate_oos": 0.3844,
+          "cal_slope": 0.9707,
+          "cal_intercept": -0.1681
+        },
+        "PLATT_GH_FULL_D2": {
+          "log_loss": 0.64497,
+          "brier": 0.22673,
+          "mean_pred": 0.3871,
+          "base_rate_oos": 0.3844,
+          "cal_slope": 1.0994,
+          "cal_intercept": 0.0323
+        },
+        "PLATT_GH_FULL_OPTC": {
+          "log_loss": 0.64457,
+          "brier": 0.22656,
+          "mean_pred": 0.3873,
+          "base_rate_oos": 0.3844,
+          "cal_slope": 1.0925,
+          "cal_intercept": 0.0287
+        }
+      },
+      "optc_minus_d2_log_loss": -0.000405,
+      "optc_minus_d2_ci95_block8": [
+        -0.00072,
+        -9.4e-05
+      ],
+      "optc_gain_mnats_tourney_cr1": {
+        "mean": 0.405,
+        "se": 0.1689,
+        "ci_lo": 0.0723,
+        "ci_hi": 0.7378,
+        "t": 2.3978,
+        "G": 246.0,
+        "N": 8488.0
+      }
+    },
+    "BO3_o21.5": {
+      "models_oos": {
+        "BASE_RATE": {
+          "log_loss": 0.68774,
+          "brier": 0.2473,
+          "mean_pred": 0.5523,
+          "base_rate_oos": 0.552,
+          "cal_slope": 1.0,
+          "cal_intercept": 0.0
+        },
+        "GH_FULL_RAW_D2": {
+          "log_loss": 0.67452,
+          "brier": 0.24098,
+          "mean_pred": 0.5881,
+          "base_rate_oos": 0.552,
+          "cal_slope": 0.9237,
+          "cal_intercept": -0.1255
+        },
+        "PLATT_GH_FULL_D2": {
+          "log_loss": 0.67206,
+          "brier": 0.23977,
+          "mean_pred": 0.559,
+          "base_rate_oos": 0.552,
+          "cal_slope": 1.1701,
+          "cal_intercept": -0.0696
+        },
+        "PLATT_GH_FULL_OPTC": {
+          "log_loss": 0.67185,
+          "brier": 0.23966,
+          "mean_pred": 0.559,
+          "base_rate_oos": 0.552,
+          "cal_slope": 1.1569,
+          "cal_intercept": -0.0666
+        }
+      },
+      "optc_minus_d2_log_loss": -0.000214,
+      "optc_minus_d2_ci95_block8": [
+        -0.000684,
+        0.000269
+      ],
+      "optc_gain_mnats_tourney_cr1": {
+        "mean": 0.2142,
+        "se": 0.1967,
+        "ci_lo": -0.1733,
+        "ci_hi": 0.6016,
+        "t": 1.0886,
+        "G": 246.0,
+        "N": 8488.0
+      }
+    },
+    "BO3_o22.5": {
+      "models_oos": {
+        "BASE_RATE": {
+          "log_loss": 0.69108,
+          "brier": 0.24897,
+          "mean_pred": 0.4736,
+          "base_rate_oos": 0.4672,
+          "cal_slope": 1.0,
+          "cal_intercept": 0.0
+        },
+        "GH_FULL_RAW_D2": {
+          "log_loss": 0.68296,
+          "brier": 0.24505,
+          "mean_pred": 0.5075,
+          "base_rate_oos": 0.4672,
+          "cal_slope": 0.8941,
+          "cal_intercept": -0.1612
+        },
+        "PLATT_GH_FULL_D2": {
+          "log_loss": 0.67991,
+          "brier": 0.24356,
+          "mean_pred": 0.4791,
+          "base_rate_oos": 0.4672,
+          "cal_slope": 1.1342,
+          "cal_intercept": -0.0382
+        },
+        "PLATT_GH_FULL_OPTC": {
+          "log_loss": 0.67975,
+          "brier": 0.24347,
+          "mean_pred": 0.4791,
+          "base_rate_oos": 0.4672,
+          "cal_slope": 1.123,
+          "cal_intercept": -0.0391
+        }
+      },
+      "optc_minus_d2_log_loss": -0.000164,
+      "optc_minus_d2_ci95_block8": [
+        -0.000566,
+        0.00025
+      ],
+      "optc_gain_mnats_tourney_cr1": {
+        "mean": 0.1642,
+        "se": 0.172,
+        "ci_lo": -0.1745,
+        "ci_hi": 0.503,
+        "t": 0.9551,
+        "G": 246.0,
+        "N": 8488.0
+      }
+    },
+    "BO3_o23.5": {
+      "models_oos": {
+        "BASE_RATE": {
+          "log_loss": 0.67724,
+          "brier": 0.24209,
+          "mean_pred": 0.4097,
+          "base_rate_oos": 0.4111,
+          "cal_slope": 1.0,
+          "cal_intercept": 0.0
+        },
+        "GH_FULL_RAW_D2": {
+          "log_loss": 0.6712,
+          "brier": 0.23934,
+          "mean_pred": 0.4446,
+          "base_rate_oos": 0.4111,
+          "cal_slope": 0.8973,
+          "cal_intercept": -0.1613
+        },
+        "PLATT_GH_FULL_D2": {
+          "log_loss": 0.66884,
+          "brier": 0.23819,
+          "mean_pred": 0.4138,
+          "base_rate_oos": 0.4111,
+          "cal_slope": 1.1077,
+          "cal_intercept": 0.025
+        },
+        "PLATT_GH_FULL_OPTC": {
+          "log_loss": 0.66884,
+          "brier": 0.23818,
+          "mean_pred": 0.4138,
+          "base_rate_oos": 0.4111,
+          "cal_slope": 1.0849,
+          "cal_intercept": 0.0173
+        }
+      },
+      "optc_minus_d2_log_loss": 1e-06,
+      "optc_minus_d2_ci95_block8": [
+        -0.000329,
+        0.000345
+      ],
+      "optc_gain_mnats_tourney_cr1": {
+        "mean": -0.0009,
+        "se": 0.1546,
+        "ci_lo": -0.3053,
+        "ci_hi": 0.3035,
+        "t": -0.0058,
+        "G": 246.0,
+        "N": 8488.0
+      }
+    }
+  },
+  "e_games_oos": {
+    "mean_actual": 23.571,
+    "raw_mean_pred": 24.201,
+    "raw_mae": 5.072,
+    "raw_rmse": 5.855,
+    "calibrated_mean_pred": 23.666,
+    "calibrated_mae": 4.979,
+    "calibrated_rmse": 5.82
+  },
+  "fitted_calibrators_train_2017_2021": {
+    "method": "PLATT(GH_FULL)",
+    "sigma_m2": 0.025,
+    "calibrators": {
+      "any_tb": {
+        "intercept": -0.1860383882501485,
+        "slope": 0.900223256186832
+      },
+      "o21_5": {
+        "intercept": -0.0675522872767926,
+        "slope": 0.8170913575889261
+      },
+      "o22_5": {
+        "intercept": -0.11834494009563723,
+        "slope": 0.8185864223232932
+      },
+      "o23_5": {
+        "intercept": -0.1682331078781285,
+        "slope": 0.8481670020082444
+      }
+    },
+    "e_games_cal": {
+      "intercept": 2.423714453395526,
+      "slope": 0.8777330857343704
+    }
+  }
+}

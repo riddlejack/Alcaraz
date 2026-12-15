@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1036" width="880" height="1036" role="img" aria-label="Alcaraz ATP results on 21,361 matches (2017–2025) and paired comparisons against public tennis models">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1152" width="880" height="1152" role="img" aria-label="Alcaraz ATP results on 21,361 matches (2017–2025) and paired comparisons against public tennis models">
   <title>Alcaraz ATP results on 21,361 matches (2017–2025) and paired comparisons against public tennis models</title>
   <style>
     text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
@@ -6,32 +6,32 @@
     .halo { paint-order: stroke; stroke: #fcfcfb; stroke-width: 4.5px; stroke-linejoin: round; }
     .halo-band { paint-order: stroke; stroke: #eef3fc; stroke-width: 5px; stroke-linejoin: round; }
   </style>
-  <rect x="0.75" y="0.75" width="878.50" height="1034.50" rx="12" fill="#fcfcfb" stroke="#e5e3dc" stroke-width="1.25"/>
+  <rect x="0.75" y="0.75" width="878.50" height="1150.50" rx="12" fill="#fcfcfb" stroke="#e5e3dc" stroke-width="1.25"/>
   <text x="32.00" y="30.00" font-size="10" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="0.08em">ATP FEATURE LADDER  ·  21,361 PRICED MATCHES  ·  2017–2025</text>
-  <text x="32.00" y="55.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Closing 91% of the Elo-to-market gap</text>
-  <text x="32.00" y="75.00" font-size="12.2" font-weight="400" fill="#4f4e4a" text-anchor="start">Each step adds one block of public statistics; Alcaraz 4.0 blends CatBoost-offset, Tour-LR-v2, and HGB on Kalman V2.5 features.</text>
+  <text x="32.00" y="55.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Closing 91.2% of the Elo-to-market gap</text>
+  <text x="32.00" y="75.00" font-size="12.2" font-weight="400" fill="#4f4e4a" text-anchor="start">V1–V4 and V5 (D−2) share the strict D−2 clock; V5 Option C adds strictly earlier completed same-event rounds.</text>
   <text x="32.00" y="104.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.07em">MODEL STAGE</text>
   <text x="330.00" y="104.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.07em">← BETTER (LOWER LOG LOSS)</text>
   <text x="774.00" y="104.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">LOG LOSS</text>
   <text x="848.00" y="104.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">WINNERS</text>
-  <rect x="22.00" y="412.00" width="836.00" height="32.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="0.8"/>
-  <rect x="22.00" y="448.00" width="836.00" height="32.00" fill="#fdf3ef" rx="7"/>
-  <line x1="377.48" y1="152.00" x2="377.48" y2="488.00" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="377.48" y="504.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.59</text>
-  <line x1="456.61" y1="152.00" x2="456.61" y2="488.00" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="456.61" y="504.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.60</text>
-  <line x1="535.74" y1="152.00" x2="535.74" y2="488.00" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="535.74" y="504.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.61</text>
-  <line x1="614.87" y1="152.00" x2="614.87" y2="488.00" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="614.87" y="504.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.62</text>
-  <line x1="694.00" y1="152.00" x2="694.00" y2="488.00" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="694.00" y="504.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.63</text>
-  <line x1="369.77" y1="140.00" x2="369.77" y2="488.00" stroke="#dc5b32" stroke-width="1.1" stroke-dasharray="3,3" stroke-opacity="0.45"/>
-  <line x1="653.43" y1="140.00" x2="653.43" y2="488.00" stroke="#8e8c85" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.45"/>
-  <rect x="396.59" y="133.00" width="256.84" height="6.00" fill="#2563eb" rx="3" fill-opacity="0.22"/>
-  <rect x="369.77" y="133.00" width="26.82" height="6.00" fill="#dc5b32" rx="3" fill-opacity="0.26"/>
-  <text x="525.01" y="128.00" font-size="10.2" font-weight="700" fill="#1d4ed8" text-anchor="middle" class="num">~91% closed (−0.0325)</text>
-  <text x="365.77" y="128.00" font-size="10.2" font-weight="600" fill="#b84420" text-anchor="start" class="num">+0.0034 gap</text>
+  <rect x="22.00" y="484.00" width="836.00" height="32.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="0.8"/>
+  <rect x="22.00" y="520.00" width="836.00" height="32.00" fill="#fdf3ef" rx="7"/>
+  <line x1="377.48" y1="152.00" x2="377.48" y2="560.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="377.48" y="576.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.59</text>
+  <line x1="456.61" y1="152.00" x2="456.61" y2="560.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="456.61" y="576.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.60</text>
+  <line x1="535.74" y1="152.00" x2="535.74" y2="560.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="535.74" y="576.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.61</text>
+  <line x1="614.87" y1="152.00" x2="614.87" y2="560.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="614.87" y="576.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.62</text>
+  <line x1="694.00" y1="152.00" x2="694.00" y2="560.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="694.00" y="576.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.63</text>
+  <line x1="369.77" y1="140.00" x2="369.77" y2="560.00" stroke="#dc5b32" stroke-width="1.1" stroke-dasharray="3,3" stroke-opacity="0.45"/>
+  <line x1="653.43" y1="140.00" x2="653.43" y2="560.00" stroke="#8e8c85" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.45"/>
+  <rect x="394.85" y="133.00" width="258.58" height="6.00" fill="#2563eb" rx="3" fill-opacity="0.22"/>
+  <rect x="369.77" y="133.00" width="25.08" height="6.00" fill="#dc5b32" rx="3" fill-opacity="0.26"/>
+  <text x="524.14" y="128.00" font-size="10.2" font-weight="700" fill="#1d4ed8" text-anchor="middle" class="num">~91.2% closed (−0.0327)</text>
+  <text x="365.77" y="128.00" font-size="10.2" font-weight="600" fill="#b84420" text-anchor="start" class="num">+0.0032 gap</text>
   <text x="32.00" y="176.00" font-size="11.5" font-weight="400" fill="#141413" text-anchor="start" dominant-baseline="central">Elo only (K=32, overall + surface)</text>
   <circle cx="653.43" cy="176.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
   <text x="774.00" y="176.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.6249</text>
@@ -66,97 +66,115 @@
   <circle cx="405.57" cy="392.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
   <text x="774.00" y="392.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.5936</text>
   <text x="848.00" y="392.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">67.2%</text>
-  <text x="32.00" y="428.00" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="start" dominant-baseline="central">Alcaraz 4.0 (CatBoost-off + Tour-LR-v2 + HGB)</text>
-  <rect x="396.59" y="425.50" width="256.84" height="5.00" fill="#2563eb" rx="2.5" fill-opacity="0.85"/>
-  <circle cx="396.59" cy="428.00" r="6" fill="#2563eb" stroke="#eff5ff" stroke-width="2"/>
-  <text x="774.00" y="428.00" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">0.5924</text>
-  <text x="848.00" y="428.00" font-size="11.2" font-weight="600" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">67.2%</text>
-  <text x="32.00" y="464.00" font-size="11.5" font-weight="700" fill="#b84420" text-anchor="start" dominant-baseline="central">Pinnacle closing price (normalised)</text>
-  <rect x="369.77" y="461.50" width="283.66" height="5.00" fill="#dc5b32" rx="2.5" fill-opacity="0.85"/>
-  <circle cx="369.77" cy="464.00" r="6" fill="#dc5b32" stroke="#fdf3ef" stroke-width="2"/>
-  <text x="774.00" y="464.00" font-size="11.5" font-weight="700" fill="#b84420" text-anchor="end" dominant-baseline="central" class="num">0.5890</text>
-  <text x="848.00" y="464.00" font-size="11.2" font-weight="600" fill="#b84420" text-anchor="end" dominant-baseline="central" class="num">67.9%</text>
-  <line x1="330.00" y1="488.00" x2="694.00" y2="488.00" stroke="#e5e3dc" stroke-width="1"/>
-  <text x="512.00" y="521.00" font-size="10.8" font-weight="400" fill="#7d7b74" text-anchor="middle">Match-weighted log loss (lower is better)</text>
-  <line x1="32.00" y1="532.00" x2="848.00" y2="532.00" stroke="#eae8e1" stroke-width="1.25"/>
-  <text x="32.00" y="560.00" font-size="10" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="0.08em">PUBLIC MODEL BENCHMARKS  ·  PAIRED COHORTS</text>
-  <text x="32.00" y="585.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Ahead of every public model tested</text>
-  <text x="32.00" y="605.00" font-size="12.2" font-weight="400" fill="#4f4e4a" text-anchor="start">Paired log loss (Alcaraz minus rival) · 95% calendar-week block bootstrap; every interval excludes zero</text>
-  <rect x="330.00" y="642.00" width="313.14" height="304.00" fill="#f6f9ff"/>
-  <rect x="22.00" y="643.00" width="836.00" height="38.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="0.8"/>
-  <rect x="22.00" y="731.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
-  <rect x="22.00" y="819.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
-  <rect x="22.00" y="907.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
-  <text x="32.00" y="628.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.07em">PUBLIC SYSTEM &amp; COHORT</text>
-  <text x="635.14" y="628.00" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end" letter-spacing="0.06em">← ALCARAZ AHEAD</text>
-  <text x="734.00" y="628.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">DELTA</text>
-  <text x="848.00" y="628.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">95% CI</text>
-  <line x1="394.58" y1="642.00" x2="394.58" y2="954.00" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="394.58" y="970.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.03</text>
-  <line x1="477.43" y1="642.00" x2="477.43" y2="954.00" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="477.43" y="970.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.02</text>
-  <line x1="560.29" y1="642.00" x2="560.29" y2="954.00" stroke="#ebe9e3" stroke-width="1"/>
-  <text x="560.29" y="970.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.01</text>
-  <line x1="643.14" y1="642.00" x2="643.14" y2="954.00" stroke="#8f8d86" stroke-width="1.4"/>
-  <text x="643.14" y="970.00" font-size="10.5" font-weight="600" fill="#4f4e4a" text-anchor="middle" class="num">0.00</text>
-  <text x="32.00" y="655.50" font-size="11.4" font-weight="700" fill="#1d4ed8" text-anchor="start" dominant-baseline="central">BuildOak (same files &amp; timing)</text>
-  <text x="32.00" y="671.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
-  <line x1="566.50" y1="662.00" x2="594.91" y2="662.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="566.50" y1="658.50" x2="566.50" y2="665.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <line x1="594.91" y1="658.50" x2="594.91" y2="665.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <circle cx="581.26" cy="662.00" r="5.5" fill="#1d4ed8" stroke="#eff5ff" stroke-width="2"/>
-  <text x="734.00" y="662.00" font-size="11.3" font-weight="700" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">−0.0075</text>
-  <text x="848.00" y="662.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0093, −0.0058]</text>
-  <text x="32.00" y="699.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">BuildOak (as released)</text>
-  <text x="32.00" y="715.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
-  <line x1="525.36" y1="706.00" x2="562.94" y2="706.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="525.36" y1="702.50" x2="525.36" y2="709.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <line x1="562.94" y1="702.50" x2="562.94" y2="709.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <circle cx="544.40" cy="706.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
-  <text x="734.00" y="706.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0119</text>
-  <text x="848.00" y="706.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0142, −0.0097]</text>
-  <text x="32.00" y="743.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (our lower-tier files)</text>
-  <text x="32.00" y="759.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">18,888 ATP · 2017–24</text>
-  <line x1="522.44" y1="750.00" x2="564.11" y2="750.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="522.44" y1="746.50" x2="522.44" y2="753.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <line x1="564.11" y1="746.50" x2="564.11" y2="753.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <circle cx="543.19" cy="750.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
-  <text x="734.00" y="750.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0121</text>
-  <text x="848.00" y="750.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0146, −0.0095]</text>
-  <text x="32.00" y="787.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (refitted each season)</text>
-  <text x="32.00" y="803.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">18,888 ATP · 2017–24</text>
-  <line x1="484.85" y1="794.00" x2="540.72" y2="794.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="484.85" y1="790.50" x2="484.85" y2="797.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <line x1="540.72" y1="790.50" x2="540.72" y2="797.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <circle cx="512.57" cy="794.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
-  <text x="734.00" y="794.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0158</text>
-  <text x="848.00" y="794.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0191, −0.0124]</text>
-  <text x="32.00" y="831.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis_elo stack (look-ahead removed)</text>
-  <text x="32.00" y="847.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">13,883 ATP · 2017–23</text>
-  <line x1="524.29" y1="838.00" x2="568.25" y2="838.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="524.29" y1="834.50" x2="524.29" y2="841.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <line x1="568.25" y1="834.50" x2="568.25" y2="841.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <circle cx="546.42" cy="838.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
-  <text x="734.00" y="838.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0117</text>
-  <text x="848.00" y="838.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0143, −0.0090]</text>
-  <text x="32.00" y="875.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (as shipped)</text>
-  <text x="32.00" y="891.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">2,528 ATP · 2025</text>
-  <line x1="485.91" y1="882.00" x2="579.46" y2="882.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="485.91" y1="878.50" x2="485.91" y2="885.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <line x1="579.46" y1="878.50" x2="579.46" y2="885.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <circle cx="534.86" cy="882.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
-  <text x="734.00" y="882.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0131</text>
-  <text x="848.00" y="882.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0190, −0.0077]</text>
-  <text x="32.00" y="919.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">Closest Elo/ranking baseline (pooled Elo, K=32)</text>
-  <text x="32.00" y="935.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
-  <line x1="354.86" y1="926.00" x2="415.41" y2="926.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
-  <line x1="354.86" y1="922.50" x2="354.86" y2="929.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <line x1="415.41" y1="922.50" x2="415.41" y2="929.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
-  <circle cx="386.09" cy="926.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
-  <text x="734.00" y="926.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0310</text>
-  <text x="848.00" y="926.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0348, −0.0275]</text>
-  <line x1="330.00" y1="954.00" x2="668.00" y2="954.00" stroke="#e5e3dc" stroke-width="1"/>
-  <text x="499.00" y="987.00" font-size="10.8" font-weight="400" fill="#7d7b74" text-anchor="middle">Alcaraz minus public model, paired log loss (negative favors Alcaraz)</text>
-  <line x1="32.00" y1="998.00" x2="848.00" y2="998.00" stroke="#eae8e1" stroke-width="1"/>
-  <text x="32.00" y="1019.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start">Sources: docs/benchmarks/v4_2017_2025.json, docs/ladder.json (P1 rung)  ·  Retrospective, outcome-exposed development comparisons; intervals condition on saved forecasts.</text>
+  <text x="32.00" y="428.00" font-size="11.5" font-weight="400" fill="#141413" text-anchor="start" dominant-baseline="central">+ CatBoost-off + Tour-LR-v2 (V4, D−2)</text>
+  <rect x="396.59" y="426.25" width="256.84" height="3.50" fill="#cbc9c2" rx="1.75" fill-opacity="0.75"/>
+  <circle cx="396.59" cy="428.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="774.00" y="428.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.5924</text>
+  <text x="848.00" y="428.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">67.2%</text>
+  <text x="32.00" y="464.00" font-size="11.5" font-weight="400" fill="#141413" text-anchor="start" dominant-baseline="central">Alcaraz 5.0 (exact D−2 parity, frozen spec)</text>
+  <rect x="396.85" y="462.25" width="256.57" height="3.50" fill="#cbc9c2" rx="1.75" fill-opacity="0.75"/>
+  <circle cx="396.85" cy="464.00" r="4.8" fill="#8e8c85" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="774.00" y="464.00" font-size="11.5" font-weight="500" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">0.5924</text>
+  <text x="848.00" y="464.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">67.3%</text>
+  <text x="32.00" y="500.00" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="start" dominant-baseline="central">Alcaraz 5.0 (Option C, same-event rounds)</text>
+  <rect x="394.85" y="497.50" width="258.58" height="5.00" fill="#2563eb" rx="2.5" fill-opacity="0.85"/>
+  <circle cx="394.85" cy="500.00" r="6" fill="#2563eb" stroke="#eff5ff" stroke-width="2"/>
+  <text x="774.00" y="500.00" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">0.5922</text>
+  <text x="848.00" y="500.00" font-size="11.2" font-weight="600" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">67.2%</text>
+  <text x="32.00" y="536.00" font-size="11.5" font-weight="700" fill="#b84420" text-anchor="start" dominant-baseline="central">Pinnacle closing price (normalised)</text>
+  <rect x="369.77" y="533.50" width="283.66" height="5.00" fill="#dc5b32" rx="2.5" fill-opacity="0.85"/>
+  <circle cx="369.77" cy="536.00" r="6" fill="#dc5b32" stroke="#fdf3ef" stroke-width="2"/>
+  <text x="774.00" y="536.00" font-size="11.5" font-weight="700" fill="#b84420" text-anchor="end" dominant-baseline="central" class="num">0.5890</text>
+  <text x="848.00" y="536.00" font-size="11.2" font-weight="600" fill="#b84420" text-anchor="end" dominant-baseline="central" class="num">67.9%</text>
+  <line x1="330.00" y1="560.00" x2="694.00" y2="560.00" stroke="#e5e3dc" stroke-width="1"/>
+  <text x="512.00" y="593.00" font-size="10.8" font-weight="400" fill="#7d7b74" text-anchor="middle">Match-weighted log loss (lower is better)</text>
+  <line x1="32.00" y1="604.00" x2="848.00" y2="604.00" stroke="#eae8e1" stroke-width="1.25"/>
+  <text x="32.00" y="632.00" font-size="10" font-weight="700" fill="#2563eb" text-anchor="start" letter-spacing="0.08em">PUBLIC MODEL BENCHMARKS  ·  PAIRED COHORTS</text>
+  <text x="32.00" y="657.00" font-size="19" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="-0.015em">Ahead of every public model tested</text>
+  <text x="32.00" y="677.00" font-size="12.2" font-weight="400" fill="#4f4e4a" text-anchor="start">Paired log loss (Alcaraz minus rival) · V5 Option C unless noted · 95% block bootstrap; all intervals exclude zero</text>
+  <rect x="330.00" y="714.00" width="313.25" height="348.00" fill="#f6f9ff"/>
+  <rect x="22.00" y="715.00" width="836.00" height="38.00" fill="#eff5ff" rx="7" stroke="#c7dcfe" stroke-width="0.8"/>
+  <rect x="22.00" y="803.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
+  <rect x="22.00" y="891.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
+  <rect x="22.00" y="979.00" width="836.00" height="38.00" fill="#f6f5f1" rx="6" fill-opacity="0.65"/>
+  <text x="32.00" y="700.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.07em">PUBLIC SYSTEM &amp; COHORT</text>
+  <text x="635.25" y="700.00" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="end" letter-spacing="0.06em">← ALCARAZ AHEAD</text>
+  <text x="734.00" y="700.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">DELTA</text>
+  <text x="848.00" y="700.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="end" letter-spacing="0.07em">95% CI</text>
+  <line x1="395.73" y1="714.00" x2="395.73" y2="1070.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="395.73" y="1086.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.03</text>
+  <line x1="478.23" y1="714.00" x2="478.23" y2="1070.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="478.23" y="1086.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.02</text>
+  <line x1="560.74" y1="714.00" x2="560.74" y2="1070.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="560.74" y="1086.00" font-size="10.5" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">−0.01</text>
+  <line x1="643.25" y1="714.00" x2="643.25" y2="1070.00" stroke="#8f8d86" stroke-width="1.4"/>
+  <text x="643.25" y="1086.00" font-size="10.5" font-weight="600" fill="#4f4e4a" text-anchor="middle" class="num">0.00</text>
+  <text x="32.00" y="727.50" font-size="11.4" font-weight="700" fill="#1d4ed8" text-anchor="start" dominant-baseline="central">BuildOak (same files, V5 D−2 parity)</text>
+  <text x="32.00" y="743.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
+  <line x1="567.88" y1="734.00" x2="595.25" y2="734.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="567.88" y1="730.50" x2="567.88" y2="737.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="595.25" y1="730.50" x2="595.25" y2="737.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="582.03" cy="734.00" r="5.5" fill="#1d4ed8" stroke="#eff5ff" stroke-width="2"/>
+  <text x="734.00" y="734.00" font-size="11.3" font-weight="700" fill="#1d4ed8" text-anchor="end" dominant-baseline="central" class="num">−0.0074</text>
+  <text x="848.00" y="734.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0091, −0.0058]</text>
+  <text x="32.00" y="771.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">BuildOak (same files, V5 Option C)</text>
+  <text x="32.00" y="787.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
+  <line x1="565.18" y1="778.00" x2="594.94" y2="778.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="565.18" y1="774.50" x2="565.18" y2="781.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="594.94" y1="774.50" x2="594.94" y2="781.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="580.31" cy="778.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="778.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0076</text>
+  <text x="848.00" y="778.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0095, −0.0059]</text>
+  <text x="32.00" y="815.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">BuildOak (as released, vs V5 Option C)</text>
+  <text x="32.00" y="831.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
+  <line x1="525.52" y1="822.00" x2="561.64" y2="822.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="525.52" y1="818.50" x2="525.52" y2="825.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="561.64" y1="818.50" x2="561.64" y2="825.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="543.61" cy="822.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="822.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0121</text>
+  <text x="848.00" y="822.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0143, −0.0099]</text>
+  <text x="32.00" y="859.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (our lower-tier files)</text>
+  <text x="32.00" y="875.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">18,888 ATP · 2017–24</text>
+  <line x1="521.08" y1="866.00" x2="563.44" y2="866.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="521.08" y1="862.50" x2="521.08" y2="869.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="563.44" y1="862.50" x2="563.44" y2="869.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="541.92" cy="866.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="866.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0123</text>
+  <text x="848.00" y="866.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0148, −0.0097]</text>
+  <text x="32.00" y="903.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (refitted each season)</text>
+  <text x="32.00" y="919.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">18,888 ATP · 2017–24</text>
+  <line x1="483.79" y1="910.00" x2="539.55" y2="910.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="483.79" y1="906.50" x2="483.79" y2="913.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="539.55" y1="906.50" x2="539.55" y2="913.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="511.43" cy="910.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="910.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0160</text>
+  <text x="848.00" y="910.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0193, −0.0126]</text>
+  <text x="32.00" y="947.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis_elo stack (look-ahead removed)</text>
+  <text x="32.00" y="963.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">13,883 ATP · 2017–23</text>
+  <line x1="522.31" y1="954.00" x2="568.28" y2="954.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="522.31" y1="950.50" x2="522.31" y2="957.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="568.28" y1="950.50" x2="568.28" y2="957.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="545.63" cy="954.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="954.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0118</text>
+  <text x="848.00" y="954.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0147, −0.0091]</text>
+  <text x="32.00" y="991.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">tennis-ai CatBoost (as shipped)</text>
+  <text x="32.00" y="1007.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">2,528 ATP · 2025</text>
+  <line x1="488.55" y1="998.00" x2="583.39" y2="998.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="488.55" y1="994.50" x2="488.55" y2="1001.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="583.39" y1="994.50" x2="583.39" y2="1001.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="537.54" cy="998.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="998.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0128</text>
+  <text x="848.00" y="998.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0188, −0.0073]</text>
+  <text x="32.00" y="1035.50" font-size="11.4" font-weight="500" fill="#141413" text-anchor="start" dominant-baseline="central">Closest Elo/ranking baseline (pooled Elo, K=32)</text>
+  <text x="32.00" y="1051.00" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="start" dominant-baseline="central" class="num">21,521 ATP · 2017–25</text>
+  <line x1="354.75" y1="1042.00" x2="415.10" y2="1042.00" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round"/>
+  <line x1="354.75" y1="1038.50" x2="354.75" y2="1045.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <line x1="415.10" y1="1038.50" x2="415.10" y2="1045.50" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="385.96" cy="1042.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="2"/>
+  <text x="734.00" y="1042.00" font-size="11.3" font-weight="600" fill="#141413" text-anchor="end" dominant-baseline="central" class="num">−0.0312</text>
+  <text x="848.00" y="1042.00" font-size="10.3" font-weight="400" fill="#4f4e4a" text-anchor="end" dominant-baseline="central" class="num">[−0.0350, −0.0277]</text>
+  <line x1="330.00" y1="1070.00" x2="668.00" y2="1070.00" stroke="#e5e3dc" stroke-width="1"/>
+  <text x="499.00" y="1103.00" font-size="10.8" font-weight="400" fill="#7d7b74" text-anchor="middle">Alcaraz minus public model, paired log loss (negative favors Alcaraz)</text>
+  <line x1="32.00" y1="1114.00" x2="848.00" y2="1114.00" stroke="#eae8e1" stroke-width="1"/>
+  <text x="32.00" y="1135.00" font-size="9.4" font-weight="400" fill="#7d7b74" text-anchor="start">Sources: docs/benchmarks/v5_2017_2025.json, docs/ladder.json (P1 rung)  ·  Retrospective, outcome-exposed development comparisons; intervals condition on saved forecasts.</text>
 </svg>

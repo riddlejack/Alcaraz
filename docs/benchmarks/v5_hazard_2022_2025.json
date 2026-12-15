@@ -1,0 +1,167 @@
+{
+  "about": "Alcaraz 5.0 separate match completion / settlement-risk head (I20, expanding walk-forward L2 logistic regression, l2=0.001, Futures and PLAYED_UNSPLIT excluded). Public CLI/API exposes ONLY aggregate match-level completion risk (never per-player).",
+  "l2": 0.001,
+  "train_start_year": 2015,
+  "oos_years": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "base_rates_2015_2025": {
+    "tour_bo3": {
+      "n_matches": 22211,
+      "n_retirements": 597,
+      "match_ret_pct": 2.688,
+      "frac_before_set1": 0.1843
+    },
+    "tour_bo5": {
+      "n_matches": 5495,
+      "n_retirements": 196,
+      "match_ret_pct": 3.567,
+      "frac_before_set1": 0.0663
+    },
+    "challenger": {
+      "n_matches": 58663,
+      "n_retirements": 2115,
+      "match_ret_pct": 3.605,
+      "frac_before_set1": 0.1674
+    },
+    "qualifying": {
+      "n_matches": 39901,
+      "n_retirements": 1297,
+      "match_ret_pct": 3.251,
+      "frac_before_set1": 0.1951
+    },
+    "all": {
+      "n_matches": 126270,
+      "n_retirements": 4205,
+      "match_ret_pct": 3.33,
+      "frac_before_set1": 0.1736
+    }
+  },
+  "oos_2022_2025_match_level": {
+    "all": {
+      "n_matches": 54017,
+      "n_retirements": 1837,
+      "match_rate_pct": 3.401,
+      "base_log_loss": 0.14897,
+      "log_loss": 0.1461,
+      "delta_ll_vs_base_mnats": -2.873,
+      "auc": 0.6065,
+      "cal_slope": 0.8808
+    },
+    "tour": {
+      "n_matches": 10728,
+      "n_retirements": 319,
+      "match_rate_pct": 2.974,
+      "base_log_loss": 0.13416,
+      "log_loss": 0.13301,
+      "delta_ll_vs_base_mnats": -1.149,
+      "auc": 0.5796,
+      "cal_slope": 0.7483
+    },
+    "challenger": {
+      "n_matches": 24704,
+      "n_retirements": 893,
+      "match_rate_pct": 3.615,
+      "base_log_loss": 0.15551,
+      "log_loss": 0.15277,
+      "delta_ll_vs_base_mnats": -2.74,
+      "auc": 0.6125,
+      "cal_slope": 0.9896
+    },
+    "qualifying": {
+      "n_matches": 18585,
+      "n_retirements": 625,
+      "match_rate_pct": 3.363,
+      "base_log_loss": 0.14885,
+      "log_loss": 0.1448,
+      "delta_ll_vs_base_mnats": -4.045,
+      "auc": 0.609,
+      "cal_slope": 0.8605
+    }
+  },
+  "oos_2022_2025_internal_side_level": {
+    "all": {
+      "n_sides": 108034,
+      "n_retirements": 1837,
+      "base_rate_pct": 1.7,
+      "base_log_loss": 0.08641,
+      "log_loss": 0.08388,
+      "delta_ll_vs_base_mnats": -2.531,
+      "gain_mnats_tourney_cr1": {
+        "mean": 2.5314,
+        "se": 0.3687,
+        "ci_lo": 1.808,
+        "ci_hi": 3.2549,
+        "t": 6.866,
+        "G": 1066.0,
+        "N": 108034.0
+      },
+      "auc": 0.6427,
+      "cal_slope": 0.9538,
+      "cal_intercept": -0.1811
+    },
+    "tour": {
+      "n_sides": 21456,
+      "n_retirements": 319,
+      "base_rate_pct": 1.487,
+      "base_log_loss": 0.07749,
+      "log_loss": 0.0756,
+      "delta_ll_vs_base_mnats": -1.89,
+      "gain_mnats_tourney_cr1": {
+        "mean": 1.8897,
+        "se": 0.3667,
+        "ci_lo": 1.1676,
+        "ci_hi": 2.6118,
+        "t": 5.1531,
+        "G": 263.0,
+        "N": 21456.0
+      },
+      "auc": 0.6402,
+      "cal_slope": 1.0072,
+      "cal_intercept": 0.1355
+    },
+    "challenger": {
+      "n_sides": 49408,
+      "n_retirements": 893,
+      "base_rate_pct": 1.807,
+      "base_log_loss": 0.09045,
+      "log_loss": 0.08801,
+      "delta_ll_vs_base_mnats": -2.435,
+      "gain_mnats_tourney_cr1": {
+        "mean": 2.4353,
+        "se": 0.3299,
+        "ci_lo": 1.7878,
+        "ci_hi": 3.0828,
+        "t": 7.3828,
+        "G": 803.0,
+        "N": 49408.0
+      },
+      "auc": 0.6467,
+      "cal_slope": 1.0073,
+      "cal_intercept": -0.002
+    },
+    "qualifying": {
+      "n_sides": 37170,
+      "n_retirements": 625,
+      "base_rate_pct": 1.681,
+      "base_log_loss": 0.08619,
+      "log_loss": 0.08316,
+      "delta_ll_vs_base_mnats": -3.03,
+      "gain_mnats_tourney_cr1": {
+        "mean": 3.0296,
+        "se": 0.9267,
+        "ci_lo": 1.2112,
+        "ci_hi": 4.8481,
+        "t": 3.2692,
+        "G": 1057.0,
+        "N": 37170.0
+      },
+      "auc": 0.6379,
+      "cal_slope": 0.9238,
+      "cal_intercept": -0.3056
+    }
+  }
+}

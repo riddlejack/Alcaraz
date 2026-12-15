@@ -73,7 +73,7 @@ LADDER_RUNGS = (
 PRIMARY_BLOCK_WEEKS = 8
 BUILDOAK_JSON = "buildoak_2017_2024.json"
 WHY01_JSON = "why01_2017_2025.json"
-CURRENT_JSON = "v4_2017_2025.json"
+CURRENT_JSON = "v5_2017_2025.json"
 
 # Current-version ladder: rung key in benchmark JSON (None: from docs/ladder.json).
 CURRENT_RUNGS = (
@@ -104,6 +104,19 @@ V4_RUNGS = (
     ("v2", None, "+ all-tier Kalman blend (V2)", NEUTRAL),
     ("v3", None, "+ Kalman V2 + three-family blend (V3)", NEUTRAL),
     ("current", None, "Alcaraz 4.0 (CatBoost-off + Tour-LR-v2 + HGB)", BLUE),
+    ("pinnacle_normalised", "pinnacle_normalised", "Pinnacle closing price (normalised)", CORAL),
+)
+V5_RUNGS = (
+    ("elo", "elo", "Elo only (K=32, overall + surface)", NEUTRAL),
+    ("atp_p0", "atp_p0", "+ boosted trees (results, ranks, workload)", NEUTRAL),
+    (None, "atp_p1", "+ player traits & serve/return states", NEUTRAL),
+    ("atp_full_tier", "atp_full_tier", "+ qualifying, Challenger & Futures history", NEUTRAL),
+    ("previous", "atp_full_tier_entry", "+ draw entry status & level (V1)", NEUTRAL),
+    ("v2", None, "+ all-tier Kalman blend (V2)", NEUTRAL),
+    ("v3", None, "+ Kalman V2 + three-family blend (V3)", NEUTRAL),
+    ("v4", None, "+ CatBoost-off + Tour-LR-v2 (V4, D\u22122)", NEUTRAL),
+    ("v5_d2", None, "Alcaraz 5.0 (exact D\u22122 parity, frozen spec)", NEUTRAL),
+    ("current", None, "Alcaraz 5.0 (Option C, same-event rounds)", BLUE),
     ("pinnacle_normalised", "pinnacle_normalised", "Pinnacle closing price (normalised)", CORAL),
 )
 SHARED_TOLERANCE = 1e-12
@@ -326,7 +339,9 @@ def ladder_rows_current(
     n = int(pooled["n"])
     _require(int(published["n"]) == n, "published ladder n differs from the current ladder n")
     _require(published["years"] == pooled["years"], "published ladder years differ")
-    if "log_loss_v3_match_weighted" in pooled:
+    if "log_loss_v5_d2_match_weighted" in pooled and "log_loss_v4_match_weighted" in pooled:
+        rungs = V5_RUNGS
+    elif "log_loss_v3_match_weighted" in pooled:
         rungs = V4_RUNGS
     elif "log_loss_v2_match_weighted" in pooled:
         rungs = V3_RUNGS
@@ -375,10 +390,40 @@ def comparison_rows_current(root: Path, current_json: str) -> list[tuple[str, fl
     baselines = data["baselines"]["current"]
     closest = max(baselines, key=lambda name: float(baselines[name]["difference"]["log_loss"]))
     display = BASELINE_NAMES.get(closest, closest)
+    fb_corr = data["fair_buildoak"]["corrected"]
+    if "v5_d2_vs_fair_buildoak" in fb_corr:
+        return [
+            _brief_row(
+                f"BuildOak (same files, V5 D{MINUS}2 parity)",
+                fb_corr["v5_d2_vs_fair_buildoak"]["y2017_2025"],
+            ),
+            _brief_row(
+                "BuildOak (same files, V5 Option C)",
+                fb_corr["current_vs_fair_buildoak"]["y2017_2025"],
+            ),
+            _brief_row(
+                "BuildOak (as released, vs V5 Option C)",
+                data["buildoak_released"]["current"]["y2017_2025"],
+            ),
+            _brief_row(
+                "tennis-ai CatBoost (our lower-tier files)",
+                data["catboost_lower_tier"]["current"]["y2017_2024"],
+            ),
+            _brief_row(
+                "tennis-ai CatBoost (refitted each season)",
+                data["catboost_walk_forward"]["current"],
+            ),
+            _brief_row("tennis_elo stack (look-ahead removed)", data["stack"]["current"]),
+            _brief_row(
+                "tennis-ai CatBoost (as shipped)",
+                data["shipped_catboost_2025"]["current"]["checkpoint"],
+            ),
+            _brief_row(f"Closest Elo/ranking baseline ({display})", baselines[closest]),
+        ]
     return [
         _brief_row(
             "BuildOak (same files & timing)",
-            data["fair_buildoak"]["corrected"]["current_vs_fair_buildoak"]["y2017_2025"],
+            fb_corr["current_vs_fair_buildoak"]["y2017_2025"],
         ),
         _brief_row("BuildOak (as released)", data["buildoak_released"]["current"]["y2017_2025"]),
         _brief_row(
@@ -498,7 +543,12 @@ def render(
     else:
         rows, ladder_n, years = ladder_rows_current(root, current_json)
         comps = comparison_rows_current(root, current_json)
-        if len(rows) == len(V4_RUNGS):
+        if len(rows) == len(V5_RUNGS):
+            ladder_note = (
+                f"V1–V4 and V5 (D{MINUS}2) share the strict D{MINUS}2 clock; "
+                "V5 Option C adds strictly earlier completed same-event rounds."
+            )
+        elif len(rows) == len(V4_RUNGS):
             ladder_note = (
                 "Each step adds one block of public statistics; Alcaraz 4.0 blends "
                 "CatBoost-offset, Tour-LR-v2, and HGB on Kalman V2.5 features."
@@ -566,11 +616,12 @@ def render(
             letter_spacing="0.08em",
         )
     )
+    gap_fmt = f"{gap_closed_pct:.1f}" if len(rows) == len(V5_RUNGS) else f"{gap_closed_pct:.0f}"
     parts.append(
         _text(
             pad_l,
             p1_header_y + 25,
-            f"Closing {gap_closed_pct:.0f}% of the Elo-to-market gap",
+            f"Closing {gap_fmt}% of the Elo-to-market gap",
             size=19,
             weight="700",
             fill=INK1,
@@ -751,7 +802,7 @@ def render(
         _text(
             (x_mod + x_elo) / 2.0,
             p1_bracket_y - 8,
-            f"~{gap_closed_pct:.0f}% closed ({_fmt_signed(model_val - elo_val)})",
+            f"~{gap_fmt}% closed ({_fmt_signed(model_val - elo_val)})",
             size=10.2,
             weight="700",
             fill=BLUE_DARK,
@@ -862,16 +913,17 @@ def render(
     # PANEL B: Paired head-to-head against public models
     # ------------------------------------------------------------------
     crossing = [label.split("\n")[0] for label, _, low, high in comps if low < 0 < high]
+    clock_note = "V5 Option C unless noted · " if len(rows) == len(V5_RUNGS) else ""
     if crossing:
         noun = "interval crosses" if len(crossing) == 1 else "intervals cross"
         subtitle_b = (
-            f"Paired log loss (Alcaraz minus rival) · 95% calendar-week block bootstrap; "
-            f"the {' and '.join(crossing)} {noun} zero"
+            f"Paired log loss (Alcaraz minus rival) · {clock_note}95% calendar-week block "
+            f"bootstrap; the {' and '.join(crossing)} {noun} zero"
         )
     else:
         subtitle_b = (
-            "Paired log loss (Alcaraz minus rival) · 95% calendar-week block bootstrap; "
-            "every interval excludes zero"
+            f"Paired log loss (Alcaraz minus rival) · {clock_note}95% block bootstrap; "
+            "all intervals exclude zero"
         )
 
     parts.append(
@@ -1125,9 +1177,9 @@ def render(
         _text(
             pad_l,
             footer_rule_y + 21,
-            f"{sources}  ·  Retrospective, outcome-exposed development comparisons; intervals "
-            "condition on saved forecasts.",
-            size=10.0,
+            f"{sources}  ·  Retrospective, outcome-exposed development comparisons; "
+            "intervals condition on saved forecasts.",
+            size=9.4,
             fill=INK3,
         )
     )
@@ -1144,9 +1196,13 @@ def season_rows_current(
 ) -> tuple[list[tuple[int, float]], int, int, float, tuple[float, float]]:
     """The current version minus BuildOak on the same files and timing rule, per season
     (corrected 2025 pass), plus the pooled difference and its 95% block-bootstrap interval."""
-    brief = _load(root / "docs/benchmarks" / current_json)["fair_buildoak"]["corrected"][
-        "current_vs_fair_buildoak"
-    ]["y2017_2025"]
+    fb_corr = _load(root / "docs/benchmarks" / current_json)["fair_buildoak"]["corrected"]
+    key = (
+        "v5_d2_vs_fair_buildoak"
+        if "v5_d2_vs_fair_buildoak" in fb_corr
+        else "current_vs_fair_buildoak"
+    )
+    brief = fb_corr[key]["y2017_2025"]
     annual = brief["annual_log_loss"]
     rows = [(int(year), float(annual[year])) for year in sorted(annual, key=int)]
     negative = sum(1 for _year, delta in rows if delta < 0)
@@ -1201,9 +1257,13 @@ def render_by_season(
             f"{rows[0][0]}–{rows[-1][0]}  ·  identical lower-tier files and D{MINUS}2 timing"
         )
         tag = (
-            "Alcaraz 4.0"
-            if "v4" in current_json
-            else ("Alcaraz 3.0" if "v3" in current_json else "corrected 2025 pass")
+            f"Alcaraz 5.0 D{MINUS}2 parity"
+            if "v5" in current_json
+            else (
+                "Alcaraz 4.0"
+                if "v4" in current_json
+                else ("Alcaraz 3.0" if "v3" in current_json else "corrected 2025 pass")
+            )
         )
         source = f"Source: docs/benchmarks/{current_json} (fair_buildoak, {tag})"
 
@@ -1480,9 +1540,9 @@ def render_by_season(
         _text(
             pad_l,
             footer_rule_y + 21,
-            f"{source}  ·  Shaded band shows pooled 95% block-bootstrap CI  ·  "
-            "Retrospective development comparison.",
-            size=10.0,
+            f"{source}  ·  Shaded band: pooled 95% block-bootstrap CI  ·  "
+            "Retrospective comparison.",
+            size=9.4,
             fill=INK3,
         )
     )
