@@ -60,6 +60,8 @@ class Scenario:
     expected_name: str = "expected.json"
     # The current Alcaraz's step configurations, run after the chain (table, fit, pool).
     current_configs: tuple[Path, ...] = ()
+    # Alcaraz 5.0 synthetic end-to-end replay, 3-family fit, heads, and prediction check.
+    is_v5: bool = False
 
     @property
     def expected(self) -> Path:
@@ -124,6 +126,16 @@ SCENARIOS = {
             Path("configs", "current", "sample_alltier.json"),
             Path("configs", "current", "sample_pool.json"),
         ),
+    ),
+    "v5": Scenario(
+        "v5",
+        Path("data", "sample_v5"),
+        Path("data", "sample_v5", "synthetic_archive"),
+        Path("data", "runs", "reproduce_small_v5"),
+        Path("data", "runs", "reproduce_small_v5", "bundle"),
+        (),
+        expected_name="expected_v5.json",
+        is_v5=True,
     ),
 }
 CURRENT_STEPS = ("table", "fit", "pool")
@@ -337,6 +349,94 @@ def pin_document(observed: dict[str, Any], scenario: Scenario) -> dict[str, Any]
     }
 
 
+def run_v5(root: Path, workspace: Path) -> dict[str, Any]:
+    """Train all 3 Alcaraz 5.0 families + heads on the MIT synthetic archive and verify symmetry."""
+    from tennislab.alltier.ensemble_v5 import V5Bundle, train_v5_bundle
+    from tennislab.alltier.format_v5 import format_match_card
+
+    if workspace.exists():
+        shutil.rmtree(workspace)
+    workspace.mkdir(parents=True, exist_ok=True)
+    bundle_dir = workspace / "bundle"
+    archive_dir = root / "data" / "sample_v5" / "synthetic_archive"
+
+    train_v5_bundle(
+        archive_dir,
+        bundle_dir,
+        min_year=2020,
+        max_year=2024,
+        cutoff_date="2024-12-30",
+        windows=(5,),
+        threads=1,
+        include_rankings=False,
+        include_catboost=True,
+        include_hgb=True,
+        fit_calibration_slopes=False,
+        cb_params_override={
+            "iterations": 25,
+            "depth": 3,
+            "learning_rate": 0.08,
+            "l2_leaf_reg": 5.0,
+            "random_seed": 71101,
+            "loss_function": "Logloss",
+            "verbose": 0,
+            "allow_writing_files": False,
+        },
+        hgb_params_override={
+            "max_iter": 25,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "learning_rate": 0.08,
+            "l2_regularization": 5.0,
+            "early_stopping": False,
+            "random_state": 71101,
+        },
+        props_min_year=2020,
+        hazard_min_year=2020,
+        is_demo=True,
+    )
+    loaded = V5Bundle.load(bundle_dir)
+    if set(loaded.manifest.get("pool_weights", {})) != {"catboost_offset", "tour_lr_v2", "hgb"}:
+        raise ReproductionError("v5 bundle missing expected three-family pool weights")
+    if not (loaded.cb_models and loaded.lr_models and loaded.hgb_models):
+        raise ReproductionError("v5 bundle must contain all three trained families")
+
+    ab = loaded.predict("Player A", "Player B", surface="hard", best_of=3)
+    ba = loaded.predict("Player B", "Player A", surface="hard", best_of=3)
+    sym_err = abs(ab.moneyline["p_a"] + ba.moneyline["p_a"] - 1.0)
+    if sym_err >= 1e-12:
+        raise ReproductionError(f"v5 symmetry check failed: {sym_err}")
+    ab_bo5 = loaded.predict("Player A", "Player B", surface="clay", best_of=5)
+    if ab_bo5.props_bo3 is not None:
+        raise ReproductionError("v5 BO5 prediction must omit BO3-only props")
+    cd_in = loaded.predict("Player C", "Player D", surface="hard", best_of=3, indoor=True)
+    card = format_match_card(ab.to_dict(), color=False)
+    if "completion risk" not in card.lower():
+        raise ReproductionError("v5 match card missing aggregate completion risk line")
+
+    demo = V5Bundle.load(root / "data" / "sample_v5")
+    demo_ab = demo.predict("Player A", "Player B", surface="hard", best_of=3)
+    demo_ba = demo.predict("Player B", "Player A", surface="hard", best_of=3)
+    if abs(demo_ab.moneyline["p_a"] + demo_ba.moneyline["p_a"] - 1.0) >= 1e-12:
+        raise ReproductionError("v5 committed demo bundle symmetry check failed")
+
+    assert ab.props_bo3 is not None
+    return {
+        "n_players": len(loaded.directory.by_id),
+        "rows_loaded": int(loaded.manifest["rows_loaded"]),
+        "n_cb_models": len(loaded.cb_models),
+        "n_lr_models": len(loaded.lr_models),
+        "n_hgb_models": len(loaded.hgb_models),
+        "p_ab_hard_bo3": round(float(ab.moneyline["p_a"]), 8),
+        "p_ab_clay_bo5": round(float(ab_bo5.moneyline["p_a"]), 8),
+        "p_cd_indoor_bo3": round(float(cd_in.moneyline["p_a"]), 8),
+        "p_any_tb_ab": round(float(ab.props_bo3["p_any_tb"]), 6),
+        "e_games_ab": round(float(ab.props_bo3["e_games"]), 5),
+        "p_incomplete_ab": round(float(ab.completion_risk.p_incomplete), 6),
+        "demo_p_ab_hard_bo3": round(float(demo_ab.moneyline["p_a"]), 8),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tennislab reproduce-small", description=__doc__)
     parser.add_argument(
@@ -354,17 +454,24 @@ def main(argv: list[str] | None = None) -> int:
     scenario = SCENARIOS[args.scenario]
     try:
         root = repository_root(scenario)
-        workspace = prepare_workspace(root, scenario)
+        workspace = (
+            root / scenario.workspace if scenario.is_v5 else prepare_workspace(root, scenario)
+        )
         started = time.monotonic()
-        run_chain(workspace, scenario)
-        if scenario.current_configs:
-            run_current(workspace, scenario)
-            observed = current_headline(workspace, scenario)
+        if scenario.is_v5:
+            observed = run_v5(root, workspace)
         else:
-            observed = headline(workspace, scenario)
+            run_chain(workspace, scenario)
+            if scenario.current_configs:
+                run_current(workspace, scenario)
+                observed = current_headline(workspace, scenario)
+            else:
+                observed = headline(workspace, scenario)
         elapsed = time.monotonic() - started
         if args.pin:
             document = pin_document(observed, scenario)
+            if scenario.is_v5:
+                document["tolerance"] = 1e-5
             (root / scenario.expected).write_text(
                 json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
@@ -375,7 +482,7 @@ def main(argv: list[str] | None = None) -> int:
         if not expected_path.is_file():
             raise ReproductionError(f"no pinned values at {expected_path}; run with --pin first")
         expected = json.loads(expected_path.read_text(encoding="utf-8"))
-        if scenario.current_configs:
+        if scenario.current_configs or scenario.is_v5:
             pinned = {
                 k: v for k, v in expected.items() if k not in ("tolerance", "pinned_on", "source")
             }
@@ -390,6 +497,11 @@ def main(argv: list[str] | None = None) -> int:
             for problem in problems:
                 print(f"  {problem}", file=sys.stderr)
             return 1
+        if scenario.is_v5:
+            print(
+                f"reproduce-small: PASS, Alcaraz 5.0 synthetic sample reproduced in {elapsed:.1f}s"
+            )
+            return 0
         if scenario.current_configs:
             print(f"reproduce-small: PASS, the current Alcaraz reproduced in {elapsed:.1f}s")
             return 0

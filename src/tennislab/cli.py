@@ -36,11 +36,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     reproduce.add_argument(
         "--scenario",
-        choices=("base", "tier", "tier_entry", "current"),
+        choices=("base", "tier", "tier_entry", "current", "v5"),
         default="base",
         help="the committed sample to reproduce: base (data/sample), tier (data/sample_tier), "
-        "tier_entry (the tier sample with the ARMS01 entry/level block) or current (the "
-        "tier_entry run followed by the all-tier table, the all-tier model and the pool)",
+        "tier_entry (the tier sample with the ARMS01 entry/level block), current (the "
+        "tier_entry run followed by the all-tier table, the all-tier model and the pool), or "
+        "v5 (Alcaraz 5.0 synthetic end-to-end replay, fit, and prediction)",
     )
     reproduce.add_argument(
         "--pin",
@@ -89,6 +90,79 @@ def build_parser() -> argparse.ArgumentParser:
     campaign.add_argument("--config", required=True)
     campaign.add_argument("--output", required=True)
     campaign.add_argument("--execute-frozen-real", action="store_true")
+    predict = subparsers.add_parser(
+        "predict",
+        help="predict match win probability, BO3 props, and aggregate completion risk (Alcaraz 5.0)",
+    )
+    predict.add_argument("player_a", nargs="?", help="first player name (e.g. 'Alcaraz')")
+    predict.add_argument("player_b", nargs="?", help="second player name (e.g. 'Sinner')")
+    predict.add_argument(
+        "--surface", default="hard", help="court surface: hard, clay, grass, or carpet"
+    )
+    predict.add_argument("--best-of", type=int, choices=(3, 5), default=3, help="match format")
+    indoor_group = predict.add_mutually_exclusive_group()
+    indoor_group.add_argument("--indoor", dest="indoor", action="store_true", default=None)
+    indoor_group.add_argument("--outdoor", dest="indoor", action="store_false")
+    predict.add_argument("--tournament", default=None, help="optional tournament name")
+    predict.add_argument("--date", default=None, help="match date YYYY-MM-DD (default: cutoff + 1)")
+    predict.add_argument(
+        "--tier", choices=("tour", "challenger", "qualifying"), default="tour", help="draw tier"
+    )
+    predict.add_argument("--round", dest="round_name", default="R32", help="round label (e.g. R32)")
+    predict.add_argument(
+        "--model-dir", default=None, help="path to V5 model bundle (default: data/models/v5)"
+    )
+    predict.add_argument("--json", dest="as_json", action="store_true", help="emit JSON output")
+    predict.add_argument(
+        "--file",
+        dest="batch_file",
+        default=None,
+        help="CSV of matches (columns: player_a, player_b, plus optional surface/best_of/indoor/...)",
+    )
+    predict.add_argument(
+        "--demo",
+        action="store_true",
+        help="use the committed MIT synthetic demo bundle (data/sample_v5; zero real player data)",
+    )
+    train_v5 = subparsers.add_parser(
+        "train-v5",
+        help="train and save a local Alcaraz 5.0 bundle from a Sackmann-layout archive",
+    )
+    train_v5.add_argument("--archive", required=True, help="path to archive .tar.gz or directory")
+    train_v5.add_argument("--output", default="data/models/v5", help="output bundle directory")
+    train_v5.add_argument("--min-year", type=int, default=1991, help="earliest archive season")
+    train_v5.add_argument("--max-year", type=int, default=2025, help="latest archive season")
+    train_v5.add_argument(
+        "--cutoff-date", default=None, help="snapshot cutoff YYYY-MM-DD (default: <max-year>-12-30)"
+    )
+    train_v5.add_argument("--panel", default=None, help="optional REFIT panel.csv for match dates")
+    train_v5.add_argument(
+        "--tier-results", default=None, help="optional tier_results.csv(.gz) for lower-tier dates"
+    )
+    train_v5.add_argument(
+        "--format-panel",
+        default=None,
+        help="optional format_corrections/panel.csv for indoor flags",
+    )
+    train_v5.add_argument(
+        "--windows", nargs="+", type=int, default=[8, 12, 16], help="training window lengths (yrs)"
+    )
+    train_v5.add_argument("--threads", type=int, default=4, help="CatBoost worker threads")
+    train_v5.add_argument("--no-rankings", action="store_true", help="skip ranking CSV files")
+    train_v5.add_argument(
+        "--no-calibration", action="store_true", help="skip trailing 3-season slope calibration"
+    )
+    train_v5.add_argument(
+        "--keep-recent-years",
+        type=int,
+        default=None,
+        help="retain only players active within the last N years before cutoff",
+    )
+    train_v5.add_argument(
+        "--allow-post-2025",
+        action="store_true",
+        help="explicitly opt in to reading 2026+ archive files (sealed by default)",
+    )
     return parser
 
 
@@ -157,7 +231,167 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.execute_frozen_real:
             forwarded.append("--execute-frozen-real")
         return campaign_runner.main(forwarded)
+    if args.command == "predict":
+        return _cmd_predict(args)
+    if args.command == "train-v5":
+        return _cmd_train_v5(args)
     return 2
+
+
+def _parse_bool_cell(value: str | None) -> bool | None:
+    if value is None:
+        return None
+    text = value.strip().lower()
+    if not text:
+        return None
+    if text in ("1", "true", "yes", "y", "indoor"):
+        return True
+    if text in ("0", "false", "no", "n", "outdoor"):
+        return False
+    raise ValueError(f"invalid indoor flag in CSV: {value!r}")
+
+
+def _cmd_predict(args: argparse.Namespace) -> int:
+    import csv
+    import json
+    import os
+    from pathlib import Path
+
+    from tennislab.alltier.ensemble_v5 import V5Bundle, resolve_bundle_dir
+    from tennislab.alltier.format_v5 import format_match_card, format_resolution_error
+    from tennislab.alltier.state_v5 import PlayerResolutionError
+    from tennislab.chain.common import ChainError
+
+    if not args.batch_file and (not args.player_a or not args.player_b):
+        build_parser().error("predict requires PLAYER_A and PLAYER_B (or --file matches.csv)")
+    bundle_dir = resolve_bundle_dir(args.model_dir, demo=args.demo)
+    try:
+        bundle = V5Bundle.load(bundle_dir)
+    except FileNotFoundError:
+        print(
+            f"alcaraz predict: no model bundle found at {bundle_dir}.\n"
+            "Try the committed synthetic demo:  alcaraz predict 'Player A' 'Player B' --demo\n"
+            "Or train a local bundle:           alcaraz train-v5 --archive <path>",
+            file=sys.stderr,
+        )
+        return 2
+    except (ChainError, ValueError, OSError) as error:
+        print(f"alcaraz predict: {error}", file=sys.stderr)
+        return 2
+
+    use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    try:
+        if args.batch_file:
+            path = Path(args.batch_file)
+            if not path.is_file():
+                print(f"alcaraz predict: file not found: {path}", file=sys.stderr)
+                return 2
+            results = []
+            with path.open(newline="", encoding="utf-8") as handle:
+                reader = csv.DictReader(handle)
+                fields = reader.fieldnames or []
+                if "player_a" not in fields or "player_b" not in fields:
+                    print(
+                        "alcaraz predict: CSV must contain 'player_a' and 'player_b' columns",
+                        file=sys.stderr,
+                    )
+                    return 2
+                for row in reader:
+                    pa = (row.get("player_a") or "").strip()
+                    pb = (row.get("player_b") or "").strip()
+                    if not pa and not pb:
+                        continue
+                    bo_cell = (row.get("best_of") or "").strip()
+                    ind_cell = _parse_bool_cell(row.get("indoor"))
+                    pred = bundle.predict(
+                        pa,
+                        pb,
+                        surface=(row.get("surface") or args.surface).strip() or args.surface,
+                        best_of=int(bo_cell) if bo_cell else args.best_of,
+                        indoor=args.indoor if ind_cell is None else ind_cell,
+                        tournament=(row.get("tournament") or "").strip() or args.tournament,
+                        match_date=(row.get("date") or "").strip() or args.date,
+                        tier=(row.get("tier") or args.tier).strip() or args.tier,
+                        round_name=(row.get("round") or args.round_name).strip() or args.round_name,
+                    )
+                    results.append(pred.to_dict())
+            if args.as_json:
+                print(json.dumps(results, indent=2))
+            else:
+                print("\n\n".join(format_match_card(r, color=use_color) for r in results))
+            return 0
+
+        pred = bundle.predict(
+            args.player_a,
+            args.player_b,
+            surface=args.surface,
+            best_of=args.best_of,
+            indoor=args.indoor,
+            tournament=args.tournament,
+            match_date=args.date,
+            tier=args.tier,
+            round_name=args.round_name,
+        )
+        payload = pred.to_dict()
+        if args.as_json:
+            print(json.dumps(payload, indent=2))
+        else:
+            print(format_match_card(payload, color=use_color))
+        return 0
+    except PlayerResolutionError as error:
+        print(
+            format_resolution_error(error.query, error.suggestions, ambiguous=error.ambiguous),
+            file=sys.stderr,
+        )
+        return 2
+    except (ValueError, ChainError) as error:
+        print(f"alcaraz predict: {error}", file=sys.stderr)
+        return 2
+
+
+def _cmd_train_v5(args: argparse.Namespace) -> int:
+    import json
+
+    from tennislab.alltier.ensemble_v5 import train_v5_bundle
+    from tennislab.chain.common import ChainError
+
+    try:
+        bundle = train_v5_bundle(
+            args.archive,
+            args.output,
+            min_year=args.min_year,
+            max_year=args.max_year,
+            cutoff_date=args.cutoff_date,
+            panel_path=args.panel,
+            tier_results_path=args.tier_results,
+            format_panel_path=args.format_panel,
+            windows=tuple(args.windows),
+            threads=args.threads,
+            include_rankings=not args.no_rankings,
+            fit_calibration_slopes=not args.no_calibration,
+            keep_recent_years=args.keep_recent_years,
+            allow_post_2025=args.allow_post_2025,
+        )
+    except (ChainError, ValueError, FileNotFoundError, OSError) as error:
+        print(f"alcaraz train-v5: {error}", file=sys.stderr)
+        return 2
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "output": str(args.output),
+                "model_version": bundle.manifest["model_version"],
+                "data_cutoff": bundle.data_cutoff,
+                "max_year": bundle.manifest["max_year"],
+                "n_players": len(bundle.directory.by_id),
+                "windows": bundle.manifest["windows"],
+                "rows_loaded": bundle.manifest["rows_loaded"],
+            },
+            indent=2,
+            sort_keys=True,
+        )
+    )
+    return 0
 
 
 if __name__ == "__main__":

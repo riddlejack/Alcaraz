@@ -1,0 +1,38 @@
+{
+  "allow_post_2025": false,
+  "archive_sha256": null,
+  "catboost_members": [],
+  "clock_mode": "match_date_option_c",
+  "completion_risk_display": "aggregate_match_level_only",
+  "data_cutoff": "2024-12-30",
+  "engine": "3fam_OptionC_K25",
+  "files": {
+    "directory": "directory.json",
+    "hazard_state": "hazard_state.json",
+    "state": "state.json"
+  },
+  "hazard_head_file": "hazard_head.json",
+  "hazard_method": "I20_LR_WALKFWD",
+  "hgb_members": [],
+  "is_demo": true,
+  "lr_file": "models/tour_lr_v2.json",
+  "max_year": 2024,
+  "min_year": 2020,
+  "model_version": "alcaraz-5.0",
+  "n_players": 10,
+  "omits_i11_and_fit_from_moneyline": true,
+  "pool_weights": {
+    "catboost_offset": 0.5,
+    "hgb": 0.25,
+    "tour_lr_v2": 0.25
+  },
+  "props_file": "props.json",
+  "props_method": "PLATT(GH_FULL)",
+  "props_train_n": 265,
+  "rankings_rows_applied": 0,
+  "rows_loaded": 760,
+  "schema": "v5-bundle-1",
+  "windows": [
+    5
+  ]
+}

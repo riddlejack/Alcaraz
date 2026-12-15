@@ -1,0 +1,9 @@
+tourney_id,tourney_name,surface,draw_size,tourney_level,tourney_date,match_num,winner_id,winner_seed,winner_entry,winner_name,winner_hand,winner_ht,winner_ioc,winner_age,loser_id,loser_seed,loser_entry,loser_name,loser_hand,loser_ht,loser_ioc,loser_age,score,best_of,round,minutes,w_ace,w_df,w_svpt,w_1stIn,w_1stWon,w_2ndWon,w_SvGms,w_bpSaved,w_bpFaced,l_ace,l_df,l_svpt,l_1stIn,l_1stWon,l_2ndWon,l_SvGms,l_bpSaved,l_bpFaced,winner_rank,winner_rank_points,loser_rank,loser_rank_points
+2022-991,Valley M15,Hard,32,15,20220916,1,1009,,,Morgan Ridge,R,178,JPN,18.3,1010,,,Taylor Crest,R,192,ITA,27.3,Played,3,R32,,,,,,,,,,,,,,,,,,,,128,460,162,340
+2022-991,Valley M15,Hard,32,15,20220916,2,1009,,,Morgan Ridge,R,178,JPN,18.3,1008,,,Casey Brook,R,190,GER,19.3,W/O,3,R16,,,,,,,,,,,,,,,,,,,,128,460,88,640
+2022-991,Valley M15,Hard,32,15,20220916,3,1010,,,Taylor Crest,R,192,ITA,27.3,1007,,,Jordan Vale,R,186,FRA,26.3,4-6 6-4 7-6(4),3,R32,144,5,6,96,56,44,17,16,5,9,5,5,94,59,43,20,17,3,3,162,340,63,860
+2022-991,Valley M15,Hard,32,15,20220916,4,1010,,,Taylor Crest,R,192,ITA,27.3,1009,,,Morgan Ridge,R,178,JPN,18.3,6-2 3-6 7-5,3,R32,129,9,0,96,56,44,19,14,3,9,10,2,85,49,42,19,15,4,6,162,340,128,460
+2022-991,Valley M15,Hard,32,15,20220916,5,1010,,,Taylor Crest,R,192,ITA,27.3,1007,,,Jordan Vale,R,186,FRA,26.3,6-3 6-4,3,R32,87,7,3,71,46,32,14,9,5,7,1,1,39,24,19,12,10,4,8,162,340,63,860
+2022-991,Valley M15,Hard,32,15,20220916,6,1009,,,Morgan Ridge,R,178,JPN,18.3,1008,,,Casey Brook,R,190,GER,19.3,6-3 3-6 7-6(4),3,R32,137,10,2,102,70,52,18,15,2,3,9,5,95,65,48,18,16,1,1,128,460,88,640
+2022-991,Valley M15,Hard,32,15,20220916,7,1009,,,Morgan Ridge,R,178,JPN,18.3,1008,,,Casey Brook,R,190,GER,19.3,6-4 2-1 RET,3,R32,49,3,1,47,31,25,9,6,2,3,4,0,40,27,23,5,7,1,2,128,460,88,640
+2022-991,Valley M15,Hard,32,15,20220916,8,1007,,,Jordan Vale,R,186,FRA,26.3,1008,,,Casey Brook,R,190,GER,19.3,6-4 7-5,3,R32,102,4,4,81,55,37,13,11,3,7,5,1,59,33,27,14,11,1,2,63,860,88,640

@@ -1,4 +1,4 @@
-.PHONY: setup lint test reproduce-small reproduce-tier reproduce-current check results-figure benchmarks numbers
+.PHONY: setup lint test reproduce-small reproduce-tier reproduce-current reproduce-v5 check results-figure benchmarks numbers
 
 UV ?= uv
 
@@ -23,7 +23,11 @@ reproduce-tier:
 reproduce-current:
 	$(UV) run tennislab reproduce-small --scenario current
 
-check: lint test numbers reproduce-small reproduce-tier reproduce-current
+# Alcaraz 5.0 end-to-end replay, 3-family fit, heads, and symmetry check (MIT synthetic data).
+reproduce-v5:
+	$(UV) run tennislab reproduce-small --scenario v5
+
+check: lint test numbers reproduce-small reproduce-tier reproduce-current reproduce-v5
 
 # Render the README and benchmark SVG figures directly from committed JSONs (stdlib only).
 results-figure:

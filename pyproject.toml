@@ -19,6 +19,7 @@ dependencies = [
 
 [project.scripts]
 tennislab = "tennislab.cli:main"
+alcaraz = "tennislab.cli:main"
 
 [dependency-groups]
 dev = [

@@ -1,0 +1,11 @@
+player_id,name_first,name_last,hand,dob,ioc,height,wikidata_id
+1001,Player,A,R,20010314,AUS,185,
+1002,Player,B,R,20000819,CAN,188,
+1003,Player,C,L,19980522,ESP,182,
+1004,Player,D,R,19971104,USA,198,
+1005,Alex,North,R,19990112,GBR,180,
+1006,Sam,North,L,20020608,GBR,184,
+1007,Jordan,Vale,R,19960927,FRA,186,
+1008,Casey,Brook,R,20030417,GER,190,
+1009,Morgan,Ridge,R,20040203,JPN,178,
+1010,Taylor,Crest,R,19951211,ITA,192,

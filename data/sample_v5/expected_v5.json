@@ -1,0 +1,24 @@
+{
+  "demo_p_ab_hard_bo3": 0.51583344,
+  "e_games_ab": 25.42544,
+  "n_cb_models": 1,
+  "n_hgb_models": 1,
+  "n_lr_models": 1,
+  "n_players": 10,
+  "p_ab_clay_bo5": 0.54800154,
+  "p_ab_hard_bo3": 0.54704745,
+  "p_any_tb_ab": 0.47774,
+  "p_cd_indoor_bo3": 0.4920948,
+  "p_incomplete_ab": 0.163267,
+  "pinned_on": {
+    "environment": "uv.lock",
+    "numpy": "2.5.3",
+    "package_version": "0.1.0",
+    "python": "3.14.6",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "rows_loaded": 760,
+  "source": "tennislab reproduce-small --pin --scenario v5",
+  "tolerance": 1e-05
+}

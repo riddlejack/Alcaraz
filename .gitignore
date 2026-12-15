@@ -7,6 +7,7 @@ __pycache__/
 data/raw/
 data/derived/
 data/runs/
+data/models/
 work/
 local/
 *.sqlite
