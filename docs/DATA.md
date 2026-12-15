@@ -2,49 +2,63 @@
 
 Acquisition, qualification, and model integration are separate events. A downloaded file
 is not automatically usable; a qualified source is not automatically part of a run; and
-a repository dated 2026-09-14 does not imply that its models consumed every result through
-that date.
+a commit date does not imply that a model consumed every result through that date.
 
 ## Actual model horizons
 
-| Accepted retrospective run | Source use | Configured horizon | Target/evaluation horizon |
+| Benchmark / accepted run | Source use | Configured horizon | Target/evaluation horizon |
 |---|---|---|---|
-| ATP TIER01 attempt 002 | Hash-pinned Sackmann mirror and local tennis-data annual workbooks, with a 2024 Wikipedia bridge; lower-tier history for `full_tier` | Tour panel 2005–2024; feature history floor 2011; rankings from 2000 | 2017–2024; 18,972 all targets, 18,882 matched priced targets |
+| ATP Alcaraz 5.0 (`docs/benchmarks/v5_2017_2025.json`) | Hash-pinned local Sackmann `ARCHIVE01` mirror (tour, qualifying/Challenger, Futures) + local `tennis-data` closing-odds reference | All-tier replay 1991–2025; rolling 8/12/16-season fits; trailing 3-season slope calibration; **strictly `<= 2025`** | 2017–2025 primary priced ATP (`21,361` matches); 2015–2016 lockbox; 2022–2025 forward holdout. **2026 ATP Main Tour remains sealed for V5 pending commit freeze.** |
+| ATP Alcaraz 4.0 (`v4_2017_2025.json`, `blind_2026.json`) | Same `ARCHIVE01` 1991–2025 mirror (`<= 2025` training) + one-shot frozen blind check on Jan–Jun 2026 | Replay 1991–2025; `D−2` causal cutoff | 2017–2025 (`21,361` matches) + frozen blind Jan–Jun 2026 (`1,158` Betfair Exchange / `1,252` Market Avg) |
+| ATP TIER01 attempt 002 (V1 legacy) | Hash-pinned Sackmann mirror and local tennis-data annual workbooks, with a 2024 Wikipedia bridge; lower-tier history for `full_tier` | Tour panel 2005–2024; feature history floor 2011; rankings from 2000 | 2017–2024; 18,972 all targets, 18,882 matched priced targets |
 | WTA02 attempt 002 | Hash-pinned Sackmann mirror, 2025–2026 tennis-data workbooks, and 2026 Wikipedia bridge files | Panel 2007–2026; feature history floor 2011; serve-count history from 2016; rankings from 2000 | 2025–2026; 4,296 all targets, 2,344 matched priced targets |
 
-The exact configurations are `configs/chains/atp_tier01_2017_2024.json` and
-`configs/chains/wta02_2025_2026.json`; generated target counts are in
-`docs/ladder.json` and the accepted run reports. The WTA end year means “the versioned
-files bound by that run,” not complete coverage through 2026-09-14. Its 2025–2026 target
-window is exposed development data and carries known date/overlap defects.
+The exact legacy chain configurations are `configs/chains/atp_tier01_2017_2024.json` and
+`configs/chains/wta02_2025_2026.json`; V3, V4, and V5 specifications live under
+`configs/v3/`, `configs/v4/`, and `configs/v5/`. The WTA02 2025–2026 target window is
+exposed development data and carries known date/overlap defects.
 
 Sports rungs do not use price as a predictor, but their historical population is
 market-source-aligned. WTA preparation iterates matched market rows; ATP begins from
-market/common-panel candidates. The current results therefore do not establish
-performance on the broader universe of public result rows.
+market/common-panel candidates. Primary priced-cohort results therefore do not by
+themselves establish performance on the broader universe of unpriced result rows.
 
 ## Source status matrix
 
-| Source | Acquired or observed | Qualification | Integrated into accepted retrospective runs |
+| Source | Acquired or observed | Qualification | Integrated into retrospective runs |
 |---|---|---|---|
-| Jeff Sackmann archive mirror (`tennis_atp`, `tennis_wta`, rankings, players) | Frozen tar and manifest hashes retained in the research archive | Primary historical source with per-field limitations | Yes, both tours, within the horizons above; the current version's second model also reads the men's tour, qualifying/Challenger and Futures files from 1991, each hash-checked against the archive inventory |
-| tennis-data.co.uk annual workbooks | Versioned local workbooks and hashes | Results/date fields used under recorded semantics; prices are closing-like with unknown quote time; no redistribution right | Yes, as a local join and market reference; ATP 2017–2024 and WTA 2025–2026 scored on matched priced cohorts |
-| Wikipedia draw/calendar pages | Receipted parsed bridge files, including 2024 ATP and 2026 WTA paths bound by the configs | Results-only; dates are event anchors or completion bounds, not match clocks | Yes, in the historical bridge paths; those weaknesses limit chronology claims |
+| Jeff Sackmann archive mirror (`ARCHIVE01`: `tennis_atp`, `tennis_wta`, rankings, players) | Frozen tar and manifest hashes retained in `data/manifests/ARCHIVE01.json`. **Note:** the canonical upstream GitHub repos (`tennis_atp`, `tennis_wta`, `tennis_slam_pointbypoint`) returned HTTP 404 starting around June 2026; `tennis_MatchChartingProject` remained public | Primary historical source with per-field limitations (see `PLAYED_UNSPLIT` sentinel below for unsplit Futures scores) | Yes. V2–V5 read men's tour, qualifying/Challenger, and Futures files from 1991. V5 enforces `allow_post_2025=False` by default so 2026 members and `atp_rankings_current.csv` are never opened during `<= 2025` training or benchmarking |
+| tennis-data.co.uk annual workbooks | Versioned local workbooks and hashes | Results/date fields used under recorded semantics; prices are closing-like with unknown quote time (in early 2026, Betfair Exchange replaced Pinnacle); no redistribution right | Yes, as a local join and market reference only (never tracked in Git) |
+| Wikipedia draw/calendar pages | Receipted parsed bridge files and live `replay_live_v3` updater (`draw_scope="main"\|"qualifying"`) | Results-only (`CC BY-SA 4.0`); dates are event anchors or completion bounds, not match-end clocks | Yes, in historical bridge paths and the optional live updater |
 | Match Charting Project | Retained charting evidence | Charter-asserted dates and partial serve counts; selective coverage | Corroboration/audit only, not a model trunk source |
-| Tennis Abstract player data | Data by Jeff Sackmann / Tennis Abstract over a 5,683-player inventory; resumed after the retained WTA parse failure and an offline parser repair | Integer two-sided serve counts observed; payload dates are event anchors; WTA depth is version-dependent; output still requires final qualification | No. Progress counts are not qualified-player counts and no accepted run uses the collection |
-| TennisMyLife yearly and ongoing files | Downloaded 172-file zip plus retained read-only comparisons | Results/count roles qualified with conditions; source versioning, anomaly quarantine, and cross-source count rules required. Date admissibility is open because retained comparisons include early as well as late offsets | No. Neither accepted run nor a release snapshot uses TML |
+| Tennis Abstract player data (`tennisabstract.com`) | Legacy `/jsmatches/<Slug>.js` stopped updating after `2024-10-06`. Live updater now uses `/cgi-bin/player-classic.cgi?p=<Slug>` as primary (subject to `CC BY-NC-SA 4.0` and site terms; see `DATA_LICENSES.md`) | Integer two-sided 18-field serve/return blocks validated mathematically (`parse_matchmx`); payload dates are event anchors, not match-end clocks; polite `>= 3.5s` pacing and fail-closed backoff required | No accepted retrospective benchmark run uses this collection; it feeds the optional local live updater only |
+| TennisMyLife yearly and ongoing files (`stats.tennismylife.org`) | Downloaded 172-file zip plus retained read-only comparisons | **Licensing update (Dec 2026):** NOT MIT — explicitly restricted to personal, educational, and non-commercial use only (superseding R23; see `DATA_LICENSES.md`). Also retains early and late date-offset defects (table below) | No. Neither accepted retrospective runs nor any release snapshot uses TML |
 | ATP/WTA official feeds and ITF | Limited read-only probes | Automated access not authorised under the reviewed terms/bot boundary | No |
+
+## Alcaraz 5.0 data-hygiene fixes (V5 path only)
+
+To preserve byte-exact parity for frozen V1–V4 runs, these fixes live strictly on the V5
+replay path (`src/tennislab/alltier/state_v5.py`):
+
+1. **Indoor classification (`" CH"` / `" Q"` suffix & Carpet):** Strips trailing `" CH"` and `" Q"` before static indoor-venue and host-IOC lookups, classifies `Carpet` as indoor when the indoor flag is missing, and adds static indoor Challenger venues while keeping the 2003–2004 Houston Masters Cup outdoor.
+2. **Unsplit Futures sentinel (`PLAYED_UNSPLIT`):** Unsplit Futures score strings (e.g., `"Played"` or blank played rows) are tagged with `PLAYED_UNSPLIT = 6` instead of silently stamping `is_retired = 0`. They still update played-outcome Elo, while keeping retirement-recency features (`ret_last`) and the `I20` completion-risk stream undiluted.
+3. **Round-label `"QF"` audit:** Verified that Alcaraz never confuses quarterfinals (`"QF"`) with qualifying rounds (`Q1`–`Q4`); that defect existed only in an external adapter. V5 adds an explicit `is_qualifying_round()` guard and regression test.
 
 ## Date evidence is not one column
 
 A pre-match feature can use a result only when its availability is admissible at the
-declared cutoff. The data model therefore distinguishes:
+declared cutoff. The data model distinguishes:
 
 - event anchor;
 - match or completion bound;
 - source publication time, when known;
 - local receipt time; and
 - forecast issue time.
+
+Alcaraz 5.0 separates two clocks explicitly in all benchmark reports:
+
+- **Exact `D−2` parity (`v5_d2`):** identical two-day global lag (and conservative `+7d` lower-tier lag) used by V1–V4 and Fair BuildOak.
+- **Option C same-event precedence (`current`):** keeps global opponent/cross-event state frozen at `D−2`, and replays strictly earlier completed non-round-robin rounds from the *same* `tourney_id` on scratch player clones (rolled back after extraction). Same-round, future-round, round-robin, and cross-event matches are rejected fail-closed.
 
 The Tennis Abstract payload's date is an event anchor, not a match date. TennisMyLife's
 2026 ATP date comparisons are mostly same-day or later than the comparison source, but
@@ -55,10 +69,8 @@ not universally so. Retained evidence includes:
 | `acquisition/tml_zip/date_offsets.csv` | 1,538 nonblank set-B offsets | −1 day: 2; 0: 1,332; +1: 203; +2: 1 |
 | `acquisition/tml/crosscheck_tachart.csv` | 132 matched men's-tour rows | −59: 1; −2: 1; −1: 4; 0: 100; +1: 25; +2: 1 |
 
-These are disagreements, not automatic proof that either source is ground truth. They do
-invalidate the stronger inherited statement that a TML date is always a safe availability
-upper bound. D2 must quarantine unresolved chronology until the concrete cases and an
-admissibility rule are independently reviewed.
+These disagreements invalidate treating a TML date as an unconditional availability upper
+bound, independently of the December 2026 non-commercial licence restriction.
 
 ## Coverage that shaped the features
 
@@ -82,6 +94,7 @@ qualified among those investigated” is narrower than “the data does not exis
 ## Redistribution rule
 
 The intended public product boundary carries code, manifests and hashes, mapping/alias
-tables, aggregates, forecasts, scores, and synthetic acceptance fixtures. Odds-provider
-rows and payloads governed by local or provider-specific terms remain outside Git.
-`DATA_LICENSES.md` records the current inventory.
+tables, aggregates, forecasts, scores, and synthetic acceptance fixtures (`data/sample/**`,
+`data/sample_tier/**`, `data/sample_v5/**`). Odds-provider rows, exchange payloads, raw
+Tennis Abstract captures, and locally trained bundles (`data/models/v5/`) remain outside
+Git. See `DATA_LICENSES.md` for the full inventory.

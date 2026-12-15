@@ -20,9 +20,13 @@ jobs:
         run: make lint
       - name: Unit and integrity tests
         run: make test
+      - name: Verify README and benchmark numbers
+        run: make numbers
       - name: Small reproduction from the committed sample
         run: make reproduce-small
       - name: Tier reproduction from the committed tier sample
         run: make reproduce-tier
       - name: Current Alcaraz reproduction from the committed tier sample
         run: make reproduce-current
+      - name: Alcaraz 5.0 reproduction from the committed synthetic sample
+        run: make reproduce-v5
