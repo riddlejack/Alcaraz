@@ -1,0 +1,146 @@
+{
+  "about": "Alcaraz 5.0 separate analytical heads configuration. Both heads are strictly decoupled from the 3fam_OptionC_K25 moneyline core and serialized as pure JSON floats (no pickle). Research and display only.",
+  "model_version": "5.0",
+  "core_ensemble_config": "configs/v5/atp_v5_ensemble.json",
+  "heads": {
+    "props_bo3": {
+      "module": "tennislab.alltier.props_v5",
+      "class": "PropsHeadV5",
+      "method": "PLATT(GH_FULL)",
+      "decoupled_from_moneyline": true,
+      "best_of_scope": [3],
+      "omitted_for_best_of": [5],
+      "inputs": {
+        "source": "Kalman V2.5 + Option C same-event prior-round precedence",
+        "fields": ["eta_a", "eta_b", "var_a", "var_b"],
+        "sigma_m2": 0.025,
+        "k_noise": 1.0,
+        "rho": 0.0
+      },
+      "markov_grid": {
+        "p_min": 0.25,
+        "p_max": 0.95,
+        "step": 0.005,
+        "n_g": 141,
+        "server_parity_tracked": true,
+        "first_server_weight": 0.5,
+        "normalization_tol": 1e-13
+      },
+      "quadrature": {
+        "rule": "5x5 Gauss-Hermite (kalman_v2.GH5_Z, kalman_v2.GH5_W)",
+        "swap_symmetry": "symmetric pairwise accumulation when rho == 0.0"
+      },
+      "targets": ["any_tb", "o21_5", "o22_5", "o23_5"],
+      "auxiliary_outputs": ["e_games", "p_3sets"],
+      "calibration": {
+        "probability_targets": {
+          "method": "1D Platt scaling in logit space (scipy BFGS, analytical gradient)",
+          "prob_clip": [1e-6, 0.999999],
+          "default_params": {
+            "intercept": 0.0,
+            "slope": 1.0
+          },
+          "degenerate_fallback": {
+            "intercept": 0.0,
+            "slope": 1.0
+          }
+        },
+        "e_games": {
+          "method": "1D OLS linear calibration",
+          "slope_fallback_1_if": "n < 20 or var(x) < 1e-12",
+          "output_clip": [12.0, 39.0]
+        },
+        "monotonicity_enforcement": "p_over_23_5 <= p_over_22_5 <= p_over_21_5"
+      },
+      "exclusions": {
+        "i11_court_pace": {
+          "omitted": true,
+          "reason": "Failed to improve any BO3 prop OOS on top of PLATT(GH_FULL) in Sprint 5 Stone A."
+        },
+        "fit_125_m060": {
+          "omitted": true,
+          "reason": "Omitted from core moneyline and props head; replaced by PLATT(GH_FULL)."
+        }
+      },
+      "sprint5_stone_a_reference": {
+        "oos_window": "2022-2025",
+        "n_matches": 8394,
+        "bo3_any_tb_platt_gh_full_ll": 0.64501,
+        "bo3_any_tb_option_c_delta_ll_m": 0.30,
+        "bo3_any_tb_vs_std_kalman_pin_delta_ll_m": 0.04,
+        "betting_verdict": "KILL (kept strictly as a calibrated analytical head)"
+      }
+    },
+    "completion_risk_i20": {
+      "module": "tennislab.alltier.hazard_v5",
+      "class": "HazardHeadV5",
+      "method": "I20_LR_WALKFWD",
+      "decoupled_from_moneyline": true,
+      "model": {
+        "class": "StandardizedL2LogReg",
+        "solver": "scipy.optimize.minimize (L-BFGS-B, analytical gradient)",
+        "default_l2": 0.001,
+        "n_features": 59,
+        "prob_clip": [1e-6, 0.999999],
+        "default_side_prior": 0.014,
+        "serialization": "pure JSON floats (no pickle)"
+      },
+      "data_scope": {
+        "included_tiers": ["tour", "challenger", "qualifying"],
+        "excluded_tiers": ["futures"],
+        "excluded_statuses": ["abandoned", "unknown", "played_unsplit (6)"],
+        "excluded_events": ["is_team", "is_united_cup"],
+        "default_train_years": [2015, 2025],
+        "walkover_handling": "updates recent history, last_any_rec, and loser career_wo; excluded from started targets, career_started, career_ret, last_played_rec, and comeback counters"
+      },
+      "causality_guards": [
+        "skip records with rec_day > day",
+        "skip same-tourney non-RR records with rec_round_sort >= round_sort",
+        "skip same-tourney RR records with rec_day >= day - 1",
+        "skip cross-tourney records with rec_day == day",
+        "extract (query_day, round_sort) batch features before observing any match in that batch",
+        "fallback pointers (last_played_rec, last_any_rec, last_ret_day) used only when strictly causal (rec_day < day)"
+      ],
+      "aggregation": {
+        "formula": "p_incomplete = clip(1 - (1 - r_a) * (1 - r_b), 1e-6, 0.99)",
+        "before_set1_split": "p_before_set1 = p_incomplete * frac_before_set1; p_after_set1 = p_incomplete - p_before_set1",
+        "min_retirements_per_bucket": 15,
+        "default_frac_lt1set": {
+          "tour_bo3": 0.1843,
+          "tour_bo5": 0.0765,
+          "challenger_bo3": 0.1673,
+          "qualifying_bo3": 0.1944,
+          "default": 0.1738
+        }
+      },
+      "display_guardrail": {
+        "mandatory": true,
+        "mode": "aggregate_match_level_only",
+        "allowed_public_keys": [
+          "p_incomplete",
+          "p_before_set1",
+          "p_after_set1",
+          "frac_before_set1",
+          "best_of",
+          "tier",
+          "settlement_note"
+        ],
+        "forbidden_public_outputs": [
+          "player_name",
+          "player_id",
+          "per_player_retirement_probability",
+          "injury_speculation"
+        ],
+        "note": "Internal per-side probabilities are discarded immediately after computing p_incomplete. Match cards must never print either player's name, ID, or side-level risk in the completion-risk section."
+      },
+      "sprint5_stone_b_reference": {
+        "oos_window": "2022-2025",
+        "all_auc_lr_walkfwd": 0.6415,
+        "tour_auc_lr_walkfwd": 0.6433,
+        "all_cal_slope": 0.953,
+        "tour_cal_slope": 1.055,
+        "betting_verdict": "KILL (kept strictly as an aggregate completion-risk head)"
+      }
+    }
+  }
+}
