@@ -15,8 +15,11 @@ import tennislab
 
 ROOT = Path(".").resolve()
 TOOL = ROOT / "tools" / "render_readme_figures.py"
-NEW_SVGS = (
+README_SVGS = (
     ROOT / "docs" / "assets" / "alcaraz-demo-card.svg",
+    ROOT / "docs" / "assets" / "alcaraz-climb.svg",
+    ROOT / "docs" / "assets" / "alcaraz-rivals.svg",
+    ROOT / "docs" / "assets" / "alcaraz-by-season.svg",
     ROOT / "docs" / "assets" / "alcaraz-landscape.svg",
     ROOT / "docs" / "assets" / "alcaraz-2026.svg",
 )
@@ -72,7 +75,7 @@ def test_readme_svgs_are_valid_self_contained_xml() -> None:
     forbidden_player_hazard = re.compile(
         r"\b(?:retire_prob_[ab]|player_[ab]_retire|injury_badge|p_retire_[ab])\b", re.I
     )
-    for svg_path in NEW_SVGS:
+    for svg_path in README_SVGS:
         text = svg_path.read_text(encoding="utf-8")
         tree = ET.fromstring(text)
         assert tree.tag.endswith("svg"), f"{svg_path} root is not <svg>"

@@ -44,7 +44,9 @@ Requires `uv` and Python `>=3.14,<3.15`. Run `make reproduce-v5` for a synthetic
 
 Lower log loss is better (a coin flip is 0.693). All intervals are 95% 8-week block bootstrap on strictly `<= 2025` data; V5 `Option C` still trails Pinnacle by +0.0032 [+0.0015, +0.0048].
 
-![ATP log-loss climb from Elo to Pinnacle and paired comparisons against public models](docs/assets/alcaraz-results.svg)
+![Vertical waterfall showing ATP log loss dropping from Elo to Alcaraz 5.0 and closing the gap to Pinnacle](docs/assets/alcaraz-climb.svg)
+
+![Paired log-loss forest plot comparing Alcaraz 5.0 against public tennis models on identical matches](docs/assets/alcaraz-rivals.svg)
 
 Every rung above uses a strict two-day lag (`D−2`) except `Option C` (earlier completed rounds from the same tournament) and Pinnacle. On `D−2` parity, V5 ties V4 within noise (+0.0000 [−0.0002, +0.0003]) while replacing annual tuning selection with one frozen spec per family; `Option C` moves −0.0003 [−0.0009, +0.0004] vs V5 `D−2` (95% CI spans zero on the `match_date` panel). Derived 2024–2025 contrasts (5,270 matches) also put V5 ahead of [UTS](https://github.com/mcekovic/tennis-crystal-ball) (−0.0336) and [Ingram](https://github.com/martiningram/tennis_bayes_point_based) (−0.0531). Full Markdown tables, five-decimal splits, and V1–V4 history live in [docs/V5_DETAILS.md](docs/V5_DETAILS.md) and [v5_2017_2025.json](docs/benchmarks/v5_2017_2025.json).
 
@@ -95,7 +97,7 @@ Hyperparameters, hygiene fixes, null results, and legacy V1–V2 commands live i
 
 https://github.com/user-attachments/assets/1095693a-0755-4327-9e9c-451894451475
 
-*Ten-minute walkthrough of how Alcaraz was built and why public stats fall short of closing lines. Covers the earlier V2 release on 2017–2024 (18,882 matches: Elo 0.624, V2 0.594, Pinnacle 0.587); the tables above reflect V5.*
+*Ten-minute walkthrough of how Alcaraz was built and why public stats fall short of closing lines. Covers the earlier V2 release on 2017–2024 (18,882 matches: Elo 0.624, V2 0.594, Pinnacle 0.587); the figures above reflect V5.*
 
 ## Docs and layout
 

@@ -30,7 +30,7 @@ If you update committed benchmark JSONs under `docs/benchmarks/`, regenerate the
 figures with:
 
 ```sh
-make results-figure    # stdlib-only: python3 tools/render_results_figure.py
+make results-figure    # stdlib-only: renders README and benchmark SVG figures
 ```
 
 If you edit any number in `README.md` or `docs/METHODS.md`, update its binding in

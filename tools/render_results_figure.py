@@ -1,10 +1,15 @@
-"""Render the README and benchmark SVG figures directly from committed JSON artifacts.
+"""Render benchmark SVG figures directly from committed JSON artifacts (stdlib only).
 
 Every plotted number is read from a committed artifact; nothing is typed in by hand.
 Figures are emitted directly as clean, self-contained SVG using only the Python standard
 library, so this script runs cleanly under either ``python3`` or ``uv run python``::
 
-    python3 tools/render_results_figure.py   # from the repository root
+    python3 tools/render_results_figure.py                  # writes alcaraz-lead-by-history.svg
+    python3 tools/render_results_figure.py --legacy-readme  # also writes retired stacked figures
+
+Current README figures (``alcaraz-demo-card.svg``, ``alcaraz-climb.svg``, ``alcaraz-rivals.svg``,
+``alcaraz-by-season.svg``, ``alcaraz-landscape.svg``, and ``alcaraz-2026.svg``) are rendered by
+``tools/render_readme_figures.py``.
 
 - ``docs/assets/alcaraz-results.svg``:
   - Panel A, the ATP feature ladder: match-weighted log loss and winner-picking accuracy
@@ -1860,16 +1865,31 @@ def main() -> None:
         action="store_true",
         help="draw the previous version's results and per-season figures (ARMS01 layout)",
     )
+    parser.add_argument(
+        "--legacy-readme",
+        action="store_true",
+        help="also write the retired stacked alcaraz-results.svg and legacy alcaraz-by-season.svg "
+        "(current README figures live in tools/render_readme_figures.py)",
+    )
     args = parser.parse_args()
     if args.previous:
         args.current_json = None
-    for path in (
-        render(
-            args.root, args.output_dir, args.buildoak_json, args.external_json, args.current_json
+    written: list[Path] = []
+    if args.legacy_readme or args.previous:
+        written.extend(
+            render(
+                args.root,
+                args.output_dir,
+                args.buildoak_json,
+                args.external_json,
+                args.current_json,
+            )
         )
-        + render_by_season(args.root, args.output_dir, args.buildoak_json, args.current_json)
-        + render_by_history(args.root, args.output_dir, args.why01_json)
-    ):
+        written.extend(
+            render_by_season(args.root, args.output_dir, args.buildoak_json, args.current_json)
+        )
+    written.extend(render_by_history(args.root, args.output_dir, args.why01_json))
+    for path in written:
         print(f"wrote {path}")
 
 
