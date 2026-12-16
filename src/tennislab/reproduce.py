@@ -30,10 +30,12 @@ import contextlib
 import csv
 import io
 import json
+import math
 import os
 import shutil
 import sys
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -44,6 +46,20 @@ from tennislab.config import WORKSPACE_ENVIRONMENT_VARIABLE, reset_workspace_cac
 
 POOLED_COHORT = "primary_priced"
 DEFAULT_TOLERANCE = 1e-9
+V5_DEFAULT_TOLERANCE = 1e-5
+V5_CROSS_ARCH_FIELD_TOLERANCES: dict[str, float] = {
+    "p_ab_clay_bo5": 0.015,
+    "p_ab_hard_bo3": 0.015,
+    "p_cd_indoor_bo3": 0.015,
+}
+V5_FIELD_TOLERANCES_NOTE = (
+    "Freshly fitted CatBoost/HGB predictions on the synthetic archive drift slightly "
+    "(observed 0.0014-0.0064 between macOS arm64 and ubuntu-latest x86_64) due to "
+    "cross-architecture floating-point split/tie differences. All other fields (the "
+    "committed demo_p_ab_hard_bo3, integer counts, and the freshly fitted props and "
+    "completion-risk outputs that matched to 1e-5 across architectures in CI) remain "
+    "pinned at the strict 1e-5 default tolerance."
+)
 
 
 @dataclass(frozen=True)
@@ -259,7 +275,42 @@ def current_headline(workspace: Path, scenario: Scenario) -> dict[str, Any]:
     }
 
 
-def compare_nested(observed: Any, expected: Any, tolerance: float, name: str = "") -> list[str]:
+def _finite_float(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    try:
+        numeric = float(value)
+    except OverflowError:
+        return None
+    return numeric if math.isfinite(numeric) else None
+
+
+def parse_field_tolerances(raw: Any, pinned: Mapping[str, Any]) -> dict[str, float] | None:
+    """Validate optional per-field float tolerances (flat keys, finite and non-negative)."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ReproductionError("expected field_tolerances to be a JSON object")
+    parsed: dict[str, float] = {}
+    for key, value in raw.items():
+        if not isinstance(key, str) or key not in pinned or not isinstance(pinned[key], float):
+            raise ReproductionError(
+                f"field_tolerances key {key!r} must name a pinned top-level float field"
+            )
+        numeric = _finite_float(value)
+        if numeric is None or numeric < 0.0:
+            raise ReproductionError(f"invalid field_tolerances[{key!r}]: {value!r}")
+        parsed[key] = numeric
+    return parsed
+
+
+def compare_nested(
+    observed: Any,
+    expected: Any,
+    tolerance: float,
+    name: str = "",
+    field_tolerances: Mapping[str, float] | None = None,
+) -> list[str]:
     """Every value of ``expected`` (recursively) that ``observed`` does not reproduce."""
     if isinstance(expected, dict):
         if not isinstance(observed, dict):
@@ -267,12 +318,22 @@ def compare_nested(observed: Any, expected: Any, tolerance: float, name: str = "
         problems: list[str] = []
         for key, want in expected.items():
             problems += compare_nested(
-                observed.get(key), want, tolerance, f"{name}.{key}".lstrip(".")
+                observed.get(key),
+                want,
+                tolerance,
+                f"{name}.{key}".lstrip("."),
+                field_tolerances=field_tolerances,
             )
         return problems
     if isinstance(expected, float):
-        if not isinstance(observed, int | float) or abs(float(observed) - expected) > tolerance:
-            return [f"{name}: observed {observed!r}, pinned {expected!r} (tolerance {tolerance})"]
+        tol = (
+            float(field_tolerances[name])
+            if field_tolerances is not None and name in field_tolerances
+            else tolerance
+        )
+        numeric = _finite_float(observed)
+        if numeric is None or abs(numeric - expected) > tol:
+            return [f"{name}: observed {observed!r}, pinned {expected!r} (tolerance {tol})"]
         return []
     return [] if observed == expected else [f"{name}: observed {observed!r}, pinned {expected!r}"]
 
@@ -305,7 +366,8 @@ def compare(observed: dict[str, Any], expected: dict[str, Any]) -> list[str]:
 
     def check(name: str, got: Any, want: Any) -> None:
         if isinstance(want, float):
-            if not isinstance(got, int | float) or abs(float(got) - want) > tolerance:
+            numeric = _finite_float(got)
+            if numeric is None or abs(numeric - want) > tolerance:
                 problems.append(
                     f"{name}: observed {got!r}, pinned {want!r} (tolerance {tolerance})"
                 )
@@ -471,7 +533,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.pin:
             document = pin_document(observed, scenario)
             if scenario.is_v5:
-                document["tolerance"] = 1e-5
+                document["tolerance"] = V5_DEFAULT_TOLERANCE
+                document["field_tolerances"] = dict(V5_CROSS_ARCH_FIELD_TOLERANCES)
+                document["field_tolerances_note"] = V5_FIELD_TOLERANCES_NOTE
             (root / scenario.expected).write_text(
                 json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
@@ -483,11 +547,20 @@ def main(argv: list[str] | None = None) -> int:
             raise ReproductionError(f"no pinned values at {expected_path}; run with --pin first")
         expected = json.loads(expected_path.read_text(encoding="utf-8"))
         if scenario.current_configs or scenario.is_v5:
-            pinned = {
-                k: v for k, v in expected.items() if k not in ("tolerance", "pinned_on", "source")
-            }
+            metadata_keys = {"tolerance", "pinned_on", "source"}
+            if scenario.is_v5:
+                metadata_keys |= {"field_tolerances", "field_tolerances_note"}
+            pinned = {k: v for k, v in expected.items() if k not in metadata_keys}
+            field_tolerances = (
+                parse_field_tolerances(expected.get("field_tolerances"), pinned)
+                if scenario.is_v5
+                else None
+            )
             problems = compare_nested(
-                observed, pinned, float(expected.get("tolerance", DEFAULT_TOLERANCE))
+                observed,
+                pinned,
+                float(expected.get("tolerance", DEFAULT_TOLERANCE)),
+                field_tolerances=field_tolerances,
             )
         else:
             problems = compare(observed, expected)

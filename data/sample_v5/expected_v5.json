@@ -1,6 +1,12 @@
 {
   "demo_p_ab_hard_bo3": 0.51583344,
   "e_games_ab": 25.42544,
+  "field_tolerances": {
+    "p_ab_clay_bo5": 0.015,
+    "p_ab_hard_bo3": 0.015,
+    "p_cd_indoor_bo3": 0.015
+  },
+  "field_tolerances_note": "Freshly fitted CatBoost/HGB predictions on the synthetic archive drift slightly (observed 0.0014-0.0064 between macOS arm64 and ubuntu-latest x86_64) due to cross-architecture floating-point split/tie differences. All other fields (the committed demo_p_ab_hard_bo3, integer counts, and the freshly fitted props and completion-risk outputs that matched to 1e-5 across architectures in CI) remain pinned at the strict 1e-5 default tolerance.",
   "n_cb_models": 1,
   "n_hgb_models": 1,
   "n_lr_models": 1,

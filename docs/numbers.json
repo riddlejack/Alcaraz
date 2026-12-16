@@ -176,11 +176,11 @@
         },
         {
           "text": "68k",
-          "reason": "NO JSON: tracked src/ Python lines (67,670)"
+          "reason": "NO JSON: tracked src/ Python lines (67,813)"
         },
         {
-          "text": "896",
-          "reason": "NO JSON: pytest collected tests (896)"
+          "text": "898",
+          "reason": "NO JSON: pytest collected tests (898)"
         },
         {
           "text": "3",
@@ -2053,17 +2053,17 @@
           "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/k25_bo/ll|f4}}"
         },
         {
-          "context": "After pushing annotated tag `v5.0.0-prefreeze` at commit",
+          "context": "- **Tag &amp; bundle weight hashes:**",
           "text": "13",
           "value": "{{b26v5:frozen_bundle_sha256|len|d}}"
         },
         {
-          "context": "After pushing annotated tag `v5.0.0-prefreeze` at commit",
+          "context": "- **Canaries &amp; post-prediction checks:**",
           "text": "57",
           "value": "{{b26v5:canaries/tranche_1/optc_rollback_checked_rows|d}}"
         },
         {
-          "context": "After pushing annotated tag `v5.0.0-prefreeze` at commit",
+          "context": "- **Canaries &amp; post-prediction checks:**",
           "text": "60",
           "value": "{{b26v5:canaries/tranche_2_and_full_year/optc_rollback_uso_checked_rows|d}}"
         },

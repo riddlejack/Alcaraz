@@ -82,7 +82,19 @@ Both secondary heads are completely decoupled from the moneyline probability:
 
 ### Frozen one-shot out-of-time test on ATP 2026
 
-After pushing annotated tag `v5.0.0-prefreeze` at commit [`6df41b3`](https://github.com/riddlejack/Alcaraz/commit/6df41b39b160a14834a1437b98ed34984349629d) (`2026-12-15T21:58:07Z`), **Alcaraz 5.0** was evaluated once on the 2026 ATP Tour season using the frozen `2025-12-30` bundle weights and 2023–2025 calibration slopes — zero 2026 training rows, zero refitting, and zero retuning ([blind_2026_v5.json](docs/benchmarks/blind_2026_v5.json)). **Custody and framing:** this is a retrospective out-of-time test ("frozen before scoring"), not a prospective test — every 2026 match was already played before `2026-12-15`, V4's [blind_2026.json](docs/benchmarks/blind_2026.json) (Tranche 1 aggregates and per-slice breakdowns) was committed on `2026-12-13`, and the Tranche 1 and T2A files sat on local disk during V5 development (blind to V5's frozen weights, not to the researchers; only T2B results were fetched after the freeze). Before scoring V5, a parity script checked Tranche 1 Elo log loss under two date/indoor conventions to match `blind_2026.json` and picked the convention used to build V5's Tranche 1 features. Because `data/models/` is gitignored, `6df41b3` and `v5.0.0-prefreeze` commit to code and configs rather than the bundle's weight hashes (the bundle's file mtimes are `07:38Z`, before `6df41b3` at `08:15Z`, which updated `ensemble_v5.py` inference and `hazard_v5.py` week labels, and before the `21:58Z` push; all 13 SHA-256 digests were recorded before reading 2026 data and stored in `blind_2026_v5.json`). Pre-scoring canaries (history immutability, future mutation, `host_ioc`, and `Option C` rollback, including feature-pipeline swap symmetry on 57 Roland Garros and 60 US Open rows) passed before scoring; post-prediction checks (Tranche 1 immutability in the merged replay and a batch swap-symmetry check, which holds by model construction) passed before aggregating metrics. Both 2026 `v5_d2` (`enable_precedence=False`, distinct from the `D−2`-trained 2017–2025 arm above) and `v5_optc` (`enable_precedence=True`) reuse those exact frozen `Option C`-trained weights. Exploratory post-scoring diagnostics (including the odds sensitivity table and full audit disclosures) live strictly under the separate `post_scoring_addenda` key of `blind_2026_v5.json` so removing it reproduces the unmodified base script receipt byte-for-byte. V4's locked Jan–Jun receipt at commit `6efc649` remains untouched in [blind_2026.json](docs/benchmarks/blind_2026.json) (`tennis-data` replaced Pinnacle with Betfair Exchange closing prices in early 2026).
+After pushing annotated tag `v5.0.0-prefreeze` at commit [`6df41b3`](https://github.com/riddlejack/Alcaraz/commit/6df41b39b160a14834a1437b98ed34984349629d) (`2026-12-15T21:58:07Z`), **Alcaraz 5.0** was evaluated once on the 2026 ATP Tour season using the frozen `2025-12-30` bundle weights and 2023–2025 calibration slopes — zero 2026 training rows, zero refitting, and zero retuning ([blind_2026_v5.json](docs/benchmarks/blind_2026_v5.json)). **Custody and framing:** this is a frozen one-shot retrospective out-of-time test ("frozen before scoring"), not a prospective test — every 2026 match was already played before `2026-12-15`, Tranche 1 and T2A files sat on local disk during V5 development (blind to V5's frozen weights, not to the researchers; only T2B results were fetched after the freeze), V4's Jan–Jun [blind_2026.json](docs/benchmarks/blind_2026.json) was already committed on `2026-12-13`, and a pre-run Elo parity check selected V5's Tranche 1 feature convention (see disclosures below). V4's locked Jan–Jun receipt at commit `6efc649` remains untouched (`tennis-data` replaced Pinnacle with Betfair Exchange closing prices in early 2026).
+
+<details>
+<summary>Custody, hash chain &amp; audit disclosures</summary>
+
+- **Prior exposure &amp; disk state:** V4's [blind_2026.json](docs/benchmarks/blind_2026.json) (Tranche 1 aggregates and per-slice breakdowns) was committed on `2026-12-13`, while T1/T2A source files remained on local disk during V5 development; only T2B results were fetched after the freeze.
+- **Pre-run Elo parity check:** Before scoring V5, a parity script checked Tranche 1 Elo log loss under two date/indoor conventions to match `blind_2026.json` and picked the convention used to build V5's Tranche 1 features.
+- **Tag &amp; bundle weight hashes:** Because `data/models/` is gitignored, `6df41b3` and `v5.0.0-prefreeze` commit to code and configs rather than the bundle's weight hashes (the bundle's file mtimes are `07:38Z`, before `6df41b3` at `08:15Z`, which updated `ensemble_v5.py` inference and `hazard_v5.py` week labels, and before the `21:58Z` push; all 13 SHA-256 digests were recorded before reading 2026 data and stored in `blind_2026_v5.json`).
+- **Canaries &amp; post-prediction checks:** Pre-scoring canaries (history immutability, future mutation, `host_ioc`, and `Option C` rollback, including feature-pipeline swap symmetry on 57 Roland Garros and 60 US Open rows) passed before scoring; post-prediction checks (Tranche 1 immutability in the merged replay and a batch swap-symmetry check, which holds by model construction) passed before aggregating metrics.
+- **Shared frozen weights (`v5_d2` vs `v5_optc`):** Both 2026 `v5_d2` (`enable_precedence=False`, distinct from the `D−2`-trained 2017–2025 arm above) and `v5_optc` (`enable_precedence=True`) reuse those exact frozen `Option C`-trained weights.
+- **Post-scoring addenda:** Exploratory post-scoring diagnostics (including the odds sensitivity table and full audit disclosures) live strictly under the separate `post_scoring_addenda` key of `blind_2026_v5.json` so removing it reproduces the unmodified base script receipt byte-for-byte.
+
+</details>
 
 #### Tranche 1 — Jan–Jun 2026 (`2026-01-04` to `2026-06-07`, `ARCHIVE01` Sackmann)
 
@@ -165,7 +177,7 @@ Short answer: **it stops before turning a reliable profit.** Full clean-source b
 
 ## Run it
 
-The repository holds 68k lines of Python and 896 tests in a locked `uv` environment (`requires-python = ">=3.14,<3.15"`).
+The repository holds 68k lines of Python and 898 tests in a locked `uv` environment (`requires-python = ">=3.14,<3.15"`).
 
 ```sh
 make setup
@@ -218,7 +230,7 @@ The legacy table takes about 90 seconds and the all-tier fit about 15 minutes on
 - `configs/` : chain, model, V3 (`configs/v3/`), V4 (`configs/v4/`), V5 (`configs/v5/`), live, benchmark, and sample reproduction configs.
 - `data/` : synthetic fixtures (`data/sample/`, `data/sample_tier/`, MIT `data/sample_v5/`), manifests, and committed experiment registries (`data/registries/`). Trained local bundles live under gitignored `data/models/`.
 - `docs/` : methodology ([METHODS.md](docs/METHODS.md)), market-efficiency audit ([MARKET_EFFICIENCY.md](docs/MARKET_EFFICIENCY.md)), live workflow ([live.md](docs/live.md)), full tables ([RESULTS.md](docs/RESULTS.md)), benchmark JSONs (`docs/benchmarks/`), SVG figures (`docs/assets/`), and data provenance ([DATA.md](docs/DATA.md)).
-- `tests/` : offline unit, integration, live-replay, and planted-leak regression suite (896 tests).
+- `tests/` : offline unit, integration, live-replay, and planted-leak regression suite (898 tests).
 - `tools/` : demo fixture generator, benchmark aggregation, SVG figure renderer, and README number verification (`make numbers`).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development checks and scientific-integrity guidelines.

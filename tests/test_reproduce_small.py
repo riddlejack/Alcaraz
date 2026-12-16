@@ -110,3 +110,73 @@ def test_reproduce_small_refuses_to_run_outside_the_repository(
 ) -> None:
     monkeypatch.chdir(tmp_path)
     assert reproduce.main([]) == 1
+
+
+def test_compare_nested_enforces_default_and_field_tolerances() -> None:
+    pinned = {
+        "demo_p_ab_hard_bo3": 0.51583344,
+        "p_ab_clay_bo5": 0.54800154,
+        "n_players": 10,
+    }
+    overrides = {"p_ab_clay_bo5": 0.015}
+
+    observed = dict(pinned)
+    observed["p_ab_clay_bo5"] = 0.55443971  # +0.00644 within 0.015 override
+    assert reproduce.compare_nested(observed, pinned, 1e-5, field_tolerances=overrides) == []
+
+    # Default tolerance stays tight on fields without an override.
+    bad_default = dict(observed, demo_p_ab_hard_bo3=0.51583344 + 2e-5)
+    problems = reproduce.compare_nested(bad_default, pinned, 1e-5, field_tolerances=overrides)
+    assert len(problems) == 1 and problems[0].startswith("demo_p_ab_hard_bo3:")
+
+    # Override still rejects drift beyond its bound.
+    bad_override = dict(observed, p_ab_clay_bo5=0.54800154 + 0.016)
+    problems = reproduce.compare_nested(bad_override, pinned, 1e-5, field_tolerances=overrides)
+    assert len(problems) == 1 and problems[0].startswith("p_ab_clay_bo5:")
+
+    # NaN, booleans, and overflowing integers never pass float checks.
+    assert reproduce.compare_nested(
+        dict(pinned, p_ab_clay_bo5=float("nan")), pinned, 1e-5, field_tolerances=overrides
+    )
+    assert reproduce.compare_nested(
+        dict(pinned, demo_p_ab_hard_bo3=True), pinned, 1e-5, field_tolerances=overrides
+    )
+    assert reproduce.compare_nested(
+        dict(pinned, demo_p_ab_hard_bo3=10**400), pinned, 1e-5, field_tolerances=overrides
+    )
+
+
+def test_v5_expected_pins_and_field_tolerances(request: pytest.FixtureRequest) -> None:
+    root = Path(request.config.rootpath)
+    expected = json.loads((root / "data" / "sample_v5" / "expected_v5.json").read_text("utf-8"))
+    assert expected["tolerance"] == 1e-5
+    metadata = {"tolerance", "pinned_on", "source", "field_tolerances", "field_tolerances_note"}
+    pinned = {k: v for k, v in expected.items() if k not in metadata}
+    tols = reproduce.parse_field_tolerances(expected.get("field_tolerances"), pinned)
+    assert tols == {
+        "p_ab_clay_bo5": 0.015,
+        "p_ab_hard_bo3": 0.015,
+        "p_cd_indoor_bo3": 0.015,
+    }
+
+    # Observed ubuntu-latest x86_64 CI run 49666800039 outputs pass with overrides only.
+    linux_observed = {
+        **pinned,
+        "p_ab_clay_bo5": 0.55443971,
+        "p_ab_hard_bo3": 0.55188588,
+        "p_cd_indoor_bo3": 0.49070149,
+    }
+    assert reproduce.compare_nested(linux_observed, pinned, 1e-5, field_tolerances=tols) == []
+    assert len(reproduce.compare_nested(linux_observed, pinned, 1e-5)) == 3
+
+    # Unknown, non-float, negative, or non-finite overrides fail fast.
+    for bad in (
+        {"unknown_key": 0.01},
+        {"n_players": 0.01},
+        {"p_ab_clay_bo5": -0.01},
+        {"p_ab_clay_bo5": float("nan")},
+        {"p_ab_clay_bo5": True},
+        "not-a-dict",
+    ):
+        with pytest.raises(reproduce.ReproductionError):
+            reproduce.parse_field_tolerances(bad, pinned)
