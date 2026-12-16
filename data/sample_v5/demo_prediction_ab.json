@@ -1,0 +1,89 @@
+{
+  "model_version": "alcaraz-5.0",
+  "is_demo": true,
+  "data_cutoff": "2024-12-30",
+  "match_date": "2024-12-31",
+  "surface": "Hard",
+  "indoor": false,
+  "best_of": 3,
+  "tournament": null,
+  "tier": "tour",
+  "round_name": "R32",
+  "player_a": {
+    "id": 1001,
+    "name": "Player A",
+    "rank": 2
+  },
+  "player_b": {
+    "id": 1002,
+    "name": "Player B",
+    "rank": 4
+  },
+  "moneyline": {
+    "p_a": 0.5158334396271436,
+    "p_b": 0.48416656037285644,
+    "fair_decimal_a": 1.939,
+    "fair_decimal_b": 2.065,
+    "fair_american_a": "-107",
+    "fair_american_b": "+107",
+    "k25_prior_p_a": 0.5687631592665088
+  },
+  "props_bo3": {
+    "p_any_tb": 0.47774,
+    "e_games": 25.42544,
+    "p_3sets": 0.44338,
+    "p_over_21_5": 0.70631,
+    "p_over_22_5": 0.61775,
+    "p_over_23_5": 0.51524,
+    "fair_decimal_any_tb": 2.093,
+    "fair_decimal_over_21_5": 1.416,
+    "fair_decimal_over_22_5": 1.619,
+    "fair_decimal_over_23_5": 1.941,
+    "method": "PLATT(GH_FULL)",
+    "note": "BO3 calibrated head (separate from moneyline core; omits I11)."
+  },
+  "props_note": null,
+  "completion_risk": {
+    "p_incomplete": 0.16326711159303442,
+    "p_before_set1": 0.03009012866659624,
+    "p_after_set1": 0.13317698292643818,
+    "frac_before_set1": 0.1843,
+    "best_of": 3,
+    "tier": "tour",
+    "settlement_note": "1-ball rules settle on retirement (~16.3%); 1-set rules void before Set 1 ends (~3.0%) and settle after (~13.3%)."
+  },
+  "top_drivers": [
+    {
+      "label": "Surface & indoor fit",
+      "favors": "Player B",
+      "delta_logit": 0.2639,
+      "signed_delta_logit_a": -0.2639,
+      "detail": "5-surf Elo +1"
+    },
+    {
+      "label": "Ranking, age & H2H",
+      "favors": "Player A",
+      "delta_logit": 0.1564,
+      "signed_delta_logit_a": 0.1564,
+      "detail": "rank, age, H2H"
+    },
+    {
+      "label": "Serve / return anatomy",
+      "favors": "Player A",
+      "delta_logit": 0.1392,
+      "signed_delta_logit_a": 0.1392,
+      "detail": "180d 1st/2nd/BP"
+    },
+    {
+      "label": "Recent form & workload",
+      "favors": "Player B",
+      "delta_logit": 0.1015,
+      "signed_delta_logit_a": -0.1015,
+      "detail": "form & layoff"
+    }
+  ],
+  "precedence_applied": 0,
+  "components": {
+    "tour_lr_v2": 0.515833
+  }
+}

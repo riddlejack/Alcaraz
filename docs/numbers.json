@@ -179,8 +179,8 @@
           "reason": "NO JSON: tracked src/ Python lines (67,813)"
         },
         {
-          "text": "898",
-          "reason": "NO JSON: pytest collected tests (898)"
+          "text": "903",
+          "reason": "NO JSON: pytest collected tests (903)"
         },
         {
           "text": "3",
@@ -293,6 +293,10 @@
         {
           "text": "16.3%",
           "reason": "synthetic demo match-card retirement rate from data/sample_v5/expected_v5.json (p_incomplete_ab = 0.163267)"
+        },
+        {
+          "text": "29",
+          "reason": "distinct external GitHub repos and papers audited in docs/benchmarks/screened_models_2026_12.json"
         }
       ],
       "bindings": [
@@ -327,219 +331,24 @@
           "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_95_block8|ci4}}"
         },
         {
-          "context": "### Step-by-step climb (21,361 matches",
-          "text": "21,361",
-          "value": "{{v5:ladder_2017_2025/pooled/n|int}}"
-        },
-        {
-          "context": "| Elo ratings only | 0.6249 |",
-          "text": "0.6249",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
-        },
-        {
-          "context": "| Elo ratings only | 0.6249 |",
-          "text": "64.4%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/elo/accuracy|pct1}}"
-        },
-        {
-          "context": "| + boosted trees (results, rankings, workload) |",
-          "text": "0.6142",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_atp_p0_match_weighted|f4}}"
-        },
-        {
-          "context": "| + boosted trees (results, rankings, workload) |",
-          "text": "65.3%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/atp_p0/accuracy|pct1}}"
-        },
-        {
-          "context": "| + opponent-adjusted serve/return states |",
-          "text": "0.6077",
-          "value": "{{ladder:tours/ATP/pooled/log_loss_atp_p1_match_weighted|f4}}"
-        },
-        {
-          "context": "| + opponent-adjusted serve/return states |",
-          "text": "66.0%",
-          "value": "{{acc:tours/ATP/overall/atp_p1/accuracy|pct1}}"
-        },
-        {
-          "context": "| + qualifying, Challenger, and Futures |",
-          "text": "0.6004",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_atp_full_tier_match_weighted|f4}}"
-        },
-        {
-          "context": "| + qualifying, Challenger, and Futures |",
-          "text": "66.4%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/atp_full_tier/accuracy|pct1}}"
-        },
-        {
-          "context": "| + entry status and level (V1) |",
-          "text": "0.5993",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_previous_match_weighted|f4}}"
-        },
-        {
-          "context": "| + entry status and level (V1) |",
-          "text": "66.6%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/previous/accuracy|pct1}}"
-        },
-        {
-          "context": "| + all-tier Kalman blend (V2) |",
-          "text": "0.5961",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v2_match_weighted|f4}}"
-        },
-        {
-          "context": "| + all-tier Kalman blend (V2) |",
-          "text": "66.9%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v2/accuracy|pct1}}"
-        },
-        {
-          "context": "| + Kalman V2, three-family model (V3) |",
-          "text": "0.5936",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v3_match_weighted|f4}}"
-        },
-        {
-          "context": "| + Kalman V2, three-family model (V3) |",
-          "text": "67.2%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v3/accuracy|pct1}}"
-        },
-        {
-          "context": "| + CatBoost-offset + Tour-LR-v2 (V4) |",
-          "text": "0.5924",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v4_match_weighted|f4}}"
-        },
-        {
-          "context": "| + CatBoost-offset + Tour-LR-v2 (V4) |",
-          "text": "67.2%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v4/accuracy|pct1}}"
-        },
-        {
-          "context": "| Alcaraz 5.0 (`D−2` parity) |",
-          "text": "0.5924",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v5_d2_match_weighted|f4}}"
-        },
-        {
-          "context": "| Alcaraz 5.0 (`D−2` parity) |",
-          "text": "67.3%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 (`Option C` precedence)** |",
-          "text": "0.5922",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 (`Option C` precedence)** |",
-          "text": "67.2%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
-        },
-        {
-          "context": "| Pinnacle closing, normalised |",
-          "text": "0.5890",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
-        },
-        {
-          "context": "| Pinnacle closing, normalised |",
-          "text": "67.9%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
-        },
-        {
-          "context": "On `D−2` parity, V5 ties V4 within noise",
+          "context": "Every rung above uses a strict two-day lag (`D−2`)",
           "text": "+0.0000",
           "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v5_d2_minus_v4]/match_weighted_delta|s4}}"
         },
         {
-          "context": "On `D−2` parity, V5 ties V4 within noise",
+          "context": "Every rung above uses a strict two-day lag (`D−2`)",
           "text": "[−0.0002, +0.0003]",
           "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v5_d2_minus_v4]/interval_95_block8|ci4}}"
         },
         {
-          "context": "On `D−2` parity, V5 ties V4 within noise",
+          "context": "Every rung above uses a strict two-day lag (`D−2`)",
           "text": "−0.0003",
           "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v5_d2]/match_weighted_delta|s4}}"
         },
         {
-          "context": "On `D−2` parity, V5 ties V4 within noise",
+          "context": "Every rung above uses a strict two-day lag (`D−2`)",
           "text": "[−0.0009, +0.0004]",
           "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v5_d2]/interval_95_block8|ci4}}"
-        },
-        {
-          "context": "Paired on identical matches (negative favors Alcaraz).",
-          "text": "9",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/years_negative|d}}"
-        },
-        {
-          "context": "| [BuildOak](",
-          "text": "21,521",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/n|int}}"
-        },
-        {
-          "context": "| [BuildOak](",
-          "text": "−0.0074",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [BuildOak](",
-          "text": "[−0.0091, −0.0058]",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| [tennis-ai](",
-          "text": "18,888",
-          "value": "{{v5:catboost_lower_tier/current/y2017_2024/n|int}}"
-        },
-        {
-          "context": "| [tennis-ai](",
-          "text": "−0.0123",
-          "value": "{{v5:catboost_lower_tier/current/y2017_2024/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [tennis-ai](",
-          "text": "[−0.0148, −0.0097]",
-          "value": "{{v5:catboost_lower_tier/current/y2017_2024/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| [tennis_elo](",
-          "text": "13,883",
-          "value": "{{v5:stack/current/n|int}}"
-        },
-        {
-          "context": "| [tennis_elo](",
-          "text": "−0.0118",
-          "value": "{{v5:stack/current/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [tennis_elo](",
-          "text": "[−0.0147, −0.0091]",
-          "value": "{{v5:stack/current/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| Five Elo and ranking",
-          "text": "21,521",
-          "value": "{{v5:baselines/current/k32_pooled/n|int}}"
-        },
-        {
-          "context": "| Five Elo and ranking",
-          "text": "−0.0312",
-          "value": "{{v5:baselines/current/k32_pooled/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| Five Elo and ranking",
-          "text": "−0.0414",
-          "value": "{{v5:baselines/current/rank_logistic/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [UTS](",
-          "text": "5,270",
-          "value": "{{v5:uts_ingram_derived/rows|int}}"
-        },
-        {
-          "context": "| [UTS](",
-          "text": "−0.0336",
-          "value": "{{v5:uts_ingram_derived/current_minus_uts|s4}}"
-        },
-        {
-          "context": "| [UTS](",
-          "text": "−0.0531",
-          "value": "{{v5:uts_ingram_derived/current_minus_ingram|s4}}"
         },
         {
           "context": "On 2022–2025 out-of-sample tests,",
@@ -575,121 +384,6 @@
           "context": "On 2022–2025 out-of-sample tests,",
           "text": "54,017",
           "value": "{{v5haz:oos_2022_2025_match_level/all/n_matches|int}}"
-        },
-        {
-          "context": "| Model (frozen weights) |",
-          "text": "1,158",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/n|int}}"
-        },
-        {
-          "context": "| Model (frozen weights) |",
-          "text": "471",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/n|int}}"
-        },
-        {
-          "context": "| Model (frozen weights) |",
-          "text": "784",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/n|int}}"
-        },
-        {
-          "context": "| Model (frozen weights) |",
-          "text": "2,540",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/n|int}}"
-        },
-        {
-          "context": "| Elo ratings only | 0.6134 |",
-          "text": "0.6134",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/elo/ll|f4}}"
-        },
-        {
-          "context": "| Elo ratings only | 0.6134 |",
-          "text": "0.6398",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/elo/ll|f4}}"
-        },
-        {
-          "context": "| Elo ratings only | 0.6134 |",
-          "text": "0.6317",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/models/elo/ll|f4}}"
-        },
-        {
-          "context": "| Elo ratings only | 0.6134 |",
-          "text": "0.6277",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/elo/ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone |",
-          "text": "0.6022",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone |",
-          "text": "0.5997",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone |",
-          "text": "0.6165",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone |",
-          "text": "0.6082",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Alcaraz 4.0 (`6efc649`) |",
-          "text": "0.5842",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/v4/ll|f4}}"
-        },
-        {
-          "context": "| **V5 `v5_d2` (no prec.)** |",
-          "text": "0.5824",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "| **V5 `v5_d2` (no prec.)** |",
-          "text": "0.5976",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "| **V5 `v5_d2` (no prec.)** |",
-          "text": "0.6104",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "| **V5 `v5_d2` (no prec.)** |",
-          "text": "0.5963",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "| **V5 `v5_optc`** |",
-          "text": "0.5847",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "| **V5 `v5_optc`** |",
-          "text": "0.5985",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "| **V5 `v5_optc`** |",
-          "text": "0.6113",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "| **V5 `v5_optc`** |",
-          "text": "0.5977",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "| Betfair Exchange closing |",
-          "text": "0.5786",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/market/ll|f4}}"
-        },
-        {
-          "context": "| Betfair Exchange closing |",
-          "text": "0.6127",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/market/ll|f4}}"
         },
         {
           "context": "- **No win over the closing line.**",
@@ -745,6 +439,21 @@
           "context": "- **Retirements are too rare:**",
           "text": "18.4%",
           "value": "{{v5haz:base_rates_2015_2025/tour_bo3/frac_before_set1|pct1}}"
+        },
+        {
+          "context": "Derived 2024–2025 contrasts (5,270 matches)",
+          "text": "5,270",
+          "value": "{{v5:uts_ingram_derived/rows|int}}"
+        },
+        {
+          "context": "Derived 2024–2025 contrasts (5,270 matches)",
+          "text": "−0.0336",
+          "value": "{{v5:uts_ingram_derived/current_minus_uts|s4}}"
+        },
+        {
+          "context": "Derived 2024–2025 contrasts (5,270 matches)",
+          "text": "−0.0531",
+          "value": "{{v5:uts_ingram_derived/current_minus_ingram|s4}}"
         }
       ]
     },

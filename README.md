@@ -13,36 +13,7 @@ make setup
 uv run alcaraz predict "Player A" "Player B" --surface hard --demo
 ```
 
-```text
-┌────────────────────────────────────────────────────────────────────────────┐
-│ ALCARAZ 5.0  ·  MATCH CARD  [DEMO — SYNTHETIC DATA]                        │
-│ Hard  ·  Outdoor  ·  BO3  ·  2024-12-31                                    │
-├────────────────────────────────────────────────────────────────────────────┤
-│ WIN PROBABILITY & FAIR ODDS                                                │
-│ Player A (#2)               51.6%  ████████████░░░░░░░░░░░░   1.94    -107 │
-│ Player B (#4)               48.4%  ████████████░░░░░░░░░░░░   2.06    +107 │
-├────────────────────────────────────────────────────────────────────────────┤
-│ PROPS  ·  SEPARATE HEAD (BO3)                                              │
-│ Tiebreak in match (≥1 TB)                   47.8%   2.09    +109           │
-│ Expected total games (BO3)                  25.4 games                     │
-│ Over 21.5 games (BO3)                       70.6%   1.42    -240           │
-│ Over 22.5 games (BO3)                       61.8%   1.62    -162           │
-│ Over 23.5 games (BO3)                       51.5%   1.94    -106           │
-├────────────────────────────────────────────────────────────────────────────┤
-│ COMPLETION RISK  ·  AGGREGATE MATCH-LEVEL ONLY                             │
-│ Match completion risk: 16.3% (~3.0% before Set 1 ends, ~13.3% after Set 1) │
-│ 1-ball rules settle on retirement (~16.3%); 1-set rules void before Set 1  │
-│ ends (~3.0%) and settle after (~13.3%).                                    │
-├────────────────────────────────────────────────────────────────────────────┤
-│ TOP DRIVERS                                                                │
-│ Surface & indoor fit         → Player B           +0.26  5-surf Elo +1     │
-│ Ranking, age & H2H           → Player A           +0.16  rank, age, H2H    │
-│ Serve / return anatomy       → Player A           +0.14  180d 1st/2nd/BP   │
-│ Recent form & workload       → Player B           +0.10  form & layoff     │
-├────────────────────────────────────────────────────────────────────────────┤
-│ Data cutoff: 2024-12-30  ·  Same-event prior rounds: 0  ·  Research only.  │
-└────────────────────────────────────────────────────────────────────────────┘
-```
+![Alcaraz 5.0 synthetic demo match card showing Player A vs Player B win probabilities, BO3 props, top drivers, and aggregate match-level completion risk](docs/assets/alcaraz-demo-card.svg)
 
 *The 16.3% retirement rate above is an artifact of the synthetic demo data (real ATP Tour is about 3.0%).*
 
@@ -67,7 +38,7 @@ pred = tennislab.predict_match("Player A", "Player B", surface="hard", demo=True
 print(pred.moneyline, pred.props_bo3, pred.completion_risk.to_dict())
 ```
 
-Requires `uv` and Python `>=3.14,<3.15`. Run `make reproduce-v5` for a synthetic end-to-end check (`~5s`), or `make check` for lint, 898 tests, `make numbers`, and all four reproduction suites. For live updates, see [docs/live.md](docs/live.md).
+Requires `uv` and Python `>=3.14,<3.15`. Run `make reproduce-v5` for a synthetic end-to-end check (`~5s`), or `make check` for lint, 903 tests, `make numbers`, and all four reproduction suites. For live updates, see [docs/live.md](docs/live.md).
 
 ## Results
 
@@ -75,39 +46,17 @@ Lower log loss is better (a coin flip is 0.693). All intervals are 95% 8-week bl
 
 ![ATP log-loss climb from Elo to Pinnacle and paired comparisons against public models](docs/assets/alcaraz-results.svg)
 
-### Step-by-step climb (21,361 matches, 2017–2025)
-
-Every rung uses a strict two-day lag (`D−2`) except `Option C` (which adds earlier completed rounds from the same tournament) and Pinnacle.
-
-| Model | Log loss | Winners |
-|---|---:|---:|
-| Elo ratings only | 0.6249 | 64.4% |
-| + boosted trees (results, rankings, workload) | 0.6142 | 65.3% |
-| + opponent-adjusted serve/return states | 0.6077 | 66.0% |
-| + qualifying, Challenger, and Futures | 0.6004 | 66.4% |
-| + entry status and level (V1) | 0.5993 | 66.6% |
-| + all-tier Kalman blend (V2) | 0.5961 | 66.9% |
-| + Kalman V2, three-family model (V3) | 0.5936 | 67.2% |
-| + CatBoost-offset + Tour-LR-v2 (V4) | 0.5924 | 67.2% |
-| Alcaraz 5.0 (`D−2` parity) | 0.5924 | 67.3% |
-| **Alcaraz 5.0 (`Option C` precedence)** | **0.5922** | **67.2%** |
-| Pinnacle closing, normalised | 0.5890 | 67.9% |
-
-On `D−2` parity, V5 ties V4 within noise (+0.0000 [−0.0002, +0.0003]) while replacing annual tuning selection with one frozen spec per family. `Option C` moves −0.0003 [−0.0009, +0.0004] vs V5 `D−2`, so its 95% CI spans zero on the `match_date` panel; five-decimal splits, the weaker 2015–2016 window, and V1–V4 history live in [docs/V5_DETAILS.md](docs/V5_DETAILS.md).
-
-### Against public models
-
-Paired on identical matches (negative favors Alcaraz). The BuildOak parity row is ahead in all 9 seasons; other rows use `Option C` (exact `D−2` rows and extra variants live in [docs/V5_DETAILS.md](docs/V5_DETAILS.md) and [v5_2017_2025.json](docs/benchmarks/v5_2017_2025.json)).
-
-| Public model | Matches | V5 minus rival [95% CI] |
-|---|---|---:|
-| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch), same files & `D−2` *(parity)* | 21,521 (2017–25) | **−0.0074 [−0.0091, −0.0058]** |
-| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai), our lower-tier files | 18,888 (2017–24) | **−0.0123 [−0.0148, −0.0097]** |
-| [tennis_elo](https://github.com/yaobviously/tennis_elo), no look-ahead | 13,883 (2017–23) | **−0.0118 [−0.0147, −0.0091]** |
-| Five Elo and ranking [baselines](docs/benchmarks/G_L_2017_2025_RESULTS.md) | 21,521 (2017–25) | **−0.0312 to −0.0414** |
-| [UTS](https://github.com/mcekovic/tennis-crystal-ball) / [Ingram](https://github.com/martiningram/tennis_bayes_point_based) Bayesian | 5,270 (2024–25) | −0.0336 / −0.0531 (derived) |
+Every rung above uses a strict two-day lag (`D−2`) except `Option C` (earlier completed rounds from the same tournament) and Pinnacle. On `D−2` parity, V5 ties V4 within noise (+0.0000 [−0.0002, +0.0003]) while replacing annual tuning selection with one frozen spec per family; `Option C` moves −0.0003 [−0.0009, +0.0004] vs V5 `D−2` (95% CI spans zero on the `match_date` panel). Derived 2024–2025 contrasts (5,270 matches) also put V5 ahead of [UTS](https://github.com/mcekovic/tennis-crystal-ball) (−0.0336) and [Ingram](https://github.com/martiningram/tennis_bayes_point_based) (−0.0531). Full Markdown tables, five-decimal splits, and V1–V4 history live in [docs/V5_DETAILS.md](docs/V5_DETAILS.md) and [v5_2017_2025.json](docs/benchmarks/v5_2017_2025.json).
 
 ![Alcaraz 5.0 minus BuildOak by season on identical files and D−2 timing, 2017–2025](docs/assets/alcaraz-by-season.svg)
+
+### Full public landscape
+
+Beyond the paired runs above, we audited 29 external GitHub repositories and papers (through December 2026) and kept them in three strictly separate buckets: paired runs, screened stats-only models on their own market windows (*unaligned — not paired wins*), and commit-pinned exclusions for confirmed leakage or betting-odds inputs.
+
+![Public ATP tennis prediction landscape comparing screened stats-only models to the closing market, Advaygupta tier mix, and code-audit exclusions](docs/assets/alcaraz-landscape.svg)
+
+Exact commit SHAs, line-by-line leak teardowns, the full tier breakdown, and odds-input repo checks live in [docs/BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md) and [screened_models_2026_12.json](docs/benchmarks/screened_models_2026_12.json).
 
 On 2022–2025 out-of-sample tests, the decoupled BO3 props head scores 0.6446 on `≥1 TB` vs 0.6663 base rate (4.98 MAE, 8,488 matches, [receipt](docs/benchmarks/v5_props_2022_2025.json)), and `I20` completion risk reaches 0.607 match-level AUC overall / 0.580 ATP Tour (54,017 matches, [receipt](docs/benchmarks/v5_hazard_2022_2025.json)).
 
@@ -115,14 +64,7 @@ On 2022–2025 out-of-sample tests, the decoupled BO3 props head scores 0.6446 o
 
 After tagging `v5.0.0-prefreeze` ([`6df41b3`](https://github.com/riddlejack/Alcaraz/commit/6df41b39b160a14834a1437b98ed34984349629d)), V5 ran once on ATP 2026 using frozen `2025-12-30` `Option C` weights and zero retuning. This test is **retrospective** (frozen before scoring, not prospective): matches had already finished, Jan–Aug files sat on local disk during development, and only Aug–Nov results arrived after the freeze.
 
-| Model (frozen weights) | Jan–Jun T1 (1,158) | Jun–Aug T2A (471) | Aug–Nov T2B (784) | Full year (2,540) |
-|---|---:|---:|---:|---:|
-| Elo ratings only | 0.6134 | 0.6398 | 0.6317 | 0.6277 |
-| Kalman V2.5 standalone | 0.6022 | 0.5997 | 0.6165 | 0.6082 |
-| Alcaraz 4.0 (`6efc649`) | 0.5842 | — | — | — |
-| **V5 `v5_d2` (no prec.)** | **0.5824** | **0.5976** | **0.6104** | **0.5963** |
-| **V5 `v5_optc`** | **0.5847** | **0.5985** | **0.6113** | **0.5977** |
-| Betfair Exchange closing | 0.5786 | 0.6127 | — | — |
+![Frozen one-shot 2026 ATP evaluation showing log loss across Tranche 1, Tranche 2A, Tranche 2B, and full year](docs/assets/alcaraz-2026.svg)
 
 - **No win over the closing line.** On Jan–Jun T1 (`tennis-data` switched from Pinnacle to Betfair Exchange), `v5_d2` trailed by +0.0038 [−0.0048, +0.0128] (89.1% closed; `v5_optc` 82.5%). The 8-week T2A grass swing is noise (Kalman V2.5 beat Betfair there too), and pooled Jan–Aug minus one inverted-odds row (1,628 matches) is a dead heat: 0.5871 (`v5_d2`) and 0.5890 (`v5_optc`) vs 0.5877 Betfair (CIs span zero).
 - **Precedence trailed slightly.** Both arms share the frozen `Option C` weights (`v5_d2` disables precedence). `v5_optc` trailed `v5_d2` in both halves (+0.0013 [−0.0006, +0.0032] full year; CI spans zero).
@@ -161,8 +103,8 @@ Alcaraz 5.0 covers ATP men's singles only (68k lines of Python; see [CONTRIBUTIN
 
 - **`src/`:** Engine, Kalman V1–V2.5, V3–V5 modules, live updater, and `alcaraz` / `tennislab` CLI.
 - **`configs/`, `data/`:** Configs, synthetic fixtures (`data/sample_v5/`), and registries (`data/registries/`); local weights stay in `data/models/`.
-- **`tests/`, `tools/`:** 898 offline and planted-leak tests, figure renderers, and `make numbers`.
-- **`docs/`:** [V5_DETAILS.md](docs/V5_DETAILS.md), [2026_EVALUATION.md](docs/2026_EVALUATION.md), [MARKET_EFFICIENCY.md](docs/MARKET_EFFICIENCY.md), [METHODS.md](docs/METHODS.md), [RESULTS.md](docs/RESULTS.md), [DATA.md](docs/DATA.md), [live.md](docs/live.md), and `docs/benchmarks/`.
+- **`tests/`, `tools/`:** 903 offline and planted-leak tests, deterministic SVG figure renderers, and `make numbers`.
+- **`docs/`:** [V5_DETAILS.md](docs/V5_DETAILS.md), [2026_EVALUATION.md](docs/2026_EVALUATION.md), [BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md), [MARKET_EFFICIENCY.md](docs/MARKET_EFFICIENCY.md), [METHODS.md](docs/METHODS.md), [RESULTS.md](docs/RESULTS.md), [DATA.md](docs/DATA.md), [live.md](docs/live.md), and `docs/benchmarks/`.
 
 ## License and data
 

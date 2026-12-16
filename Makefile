@@ -32,6 +32,7 @@ check: lint test numbers reproduce-small reproduce-tier reproduce-current reprod
 # Render the README and benchmark SVG figures directly from committed JSONs (stdlib only).
 results-figure:
 	python3 tools/render_results_figure.py
+	python3 tools/render_readme_figures.py
 
 # Product benchmark JSONs from the archive result files named in docs/benchmarks/sources.json
 # (hash-verified). Needs the research archive: TENNISLAB_ARCHIVE=<archive root>; the current

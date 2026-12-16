@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 868" width="880" height="868" role="img" aria-label="Public ATP tennis prediction landscape (December 2026): screened stats-only models vs closing market, tier-mix breakdown, and audit exclusions">
+  <title>Public ATP tennis prediction landscape (December 2026): screened stats-only models vs closing market, tier-mix breakdown, and audit exclusions</title>
+  <style>
+    text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .num { font-variant-numeric: tabular-nums; }
+    .halo { paint-order: stroke; stroke: #fcfcfb; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <rect x="0.75" y="0.75" width="878.50" height="866.50" rx="12" fill="#fcfcfb" stroke="#e5e3dc" stroke-width="1.25"/>
+  <text x="36.00" y="34.00" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="start" letter-spacing="0.09em">PUBLIC LANDSCAPE  ·  29 EXTERNAL REPOS &amp; PAPERS AUDITED  ·  AUDIT DATE 2026-12-15</text>
+  <text x="36.00" y="60.00" font-size="20.5" font-weight="700" fill="#141413" text-anchor="start">How Alcaraz 5.0 compares across every public model we found</text>
+  <text x="36.00" y="79.00" font-size="11.2" font-weight="400" fill="#4f4e4a" text-anchor="start">Head-to-head paired runs are plotted above. Below: screened stats-only models vs. the closing market on their own windows (unaligned — not paired wins).</text>
+  <line x1="36.00" y1="95.00" x2="844.00" y2="95.00" stroke="#eae8e1" stroke-width="1"/>
+  <text x="36.00" y="116.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.09em">A · GAP TO CLOSING MARKET (SELF-REPORTED, UNALIGNED)</text>
+  <text x="844.00" y="116.00" font-size="9.5" font-weight="400" fill="#7d7b74" text-anchor="end">Shorter bar = closer to Pinnacle / Betfair closing price</text>
+  <text x="36.00" y="140.00" font-size="11.5" font-weight="700" fill="#141413" text-anchor="start">Log-loss gap (+ worse than market)</text>
+  <rect x="32.00" y="156.00" width="394.00" height="30.00" fill="#eff5ff" rx="4"/>
+  <rect x="32.00" y="190.00" width="394.00" height="30.00" fill="#eff5ff" rx="4"/>
+  <line x1="214.00" y1="150.00" x2="214.00" y2="292.00" stroke="#dc5b32" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="214.00" y="305.00" font-size="8.8" font-weight="700" fill="#b84420" text-anchor="middle" class="num">0</text>
+  <line x1="258.00" y1="154.00" x2="258.00" y2="292.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="258.00" y="305.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">+0.01</text>
+  <line x1="302.00" y1="154.00" x2="302.00" y2="292.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="302.00" y="305.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">+0.02</text>
+  <line x1="346.00" y1="154.00" x2="346.00" y2="292.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="346.00" y="305.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">+0.03</text>
+  <text x="214.00" y="317.00" font-size="8.3" font-weight="400" fill="#b84420" text-anchor="middle">Market close</text>
+  <text x="38.00" y="169.00" font-size="10.3" font-weight="700" fill="#1d4ed8" text-anchor="start">Alcaraz 5.0 · OptC</text>
+  <text x="38.00" y="181.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">ATP 2017–25 (n = 21,361)</text>
+  <rect x="214.00" y="164.50" width="13.94" height="13.00" fill="#2563eb" rx="3"/>
+  <text x="422.00" y="174.50" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="end" class="num">+0.0032</text>
+  <text x="38.00" y="203.00" font-size="10.3" font-weight="700" fill="#1d4ed8" text-anchor="start">Alcaraz 5.0 · D−2</text>
+  <text x="38.00" y="215.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">ATP 2026 T1 (n = 1,158)</text>
+  <rect x="214.00" y="198.50" width="16.70" height="13.00" fill="#2563eb" rx="3"/>
+  <text x="422.00" y="208.50" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="end" class="num">+0.0038</text>
+  <text x="38.00" y="237.00" font-size="10.3" font-weight="500" fill="#141413" text-anchor="start">DanielD0304 LightGBM</text>
+  <text x="38.00" y="249.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">2020-2026 · n = 16,494</text>
+  <rect x="214.00" y="232.50" width="47.08" height="13.00" fill="#b8b5ac" rx="3"/>
+  <text x="422.00" y="242.50" font-size="10" font-weight="500" fill="#4f4e4a" text-anchor="end" class="num">+0.0107</text>
+  <text x="38.00" y="271.00" font-size="10.3" font-weight="500" fill="#141413" text-anchor="start">francoisguan LR</text>
+  <text x="38.00" y="283.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">2023-2024 · n = 2,727</text>
+  <rect x="214.00" y="266.50" width="136.40" height="13.00" fill="#b8b5ac" rx="3"/>
+  <text x="422.00" y="276.50" font-size="10" font-weight="500" fill="#4f4e4a" text-anchor="end" class="num">+0.0310</text>
+  <line x1="440.00" y1="134.00" x2="440.00" y2="378.00" stroke="#eae8e1" stroke-width="1"/>
+  <rect x="36.00" y="330.00" width="386.00" height="50.00" fill="#f7f6f2" rx="6" stroke="#e5e3dc" stroke-width="0.9"/>
+  <text x="46.00" y="345.00" font-size="8.8" font-weight="700" fill="#4f4e4a" text-anchor="start">Also screened (no market baseline reported):</text>
+  <text x="46.00" y="359.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">· tennis-engine 0.6069 LL   · TennisPrediction ~0.611 LL</text>
+  <text x="46.00" y="372.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">· tennis-predictor 0.615 LL   · vibe-odds 0.2141 Brier</text>
+  <text x="458.00" y="140.00" font-size="11.5" font-weight="700" fill="#141413" text-anchor="start">Brier gap (+ worse than market)</text>
+  <rect x="454.00" y="156.00" width="394.00" height="28.00" fill="#eff5ff" rx="4"/>
+  <line x1="636.00" y1="150.00" x2="636.00" y2="348.00" stroke="#dc5b32" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="636.00" y="361.00" font-size="8.8" font-weight="700" fill="#b84420" text-anchor="middle" class="num">0</text>
+  <line x1="674.50" y1="154.00" x2="674.50" y2="348.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="674.50" y="361.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">+0.005</text>
+  <line x1="713.00" y1="154.00" x2="713.00" y2="348.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="713.00" y="361.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">+0.01</text>
+  <line x1="751.50" y1="154.00" x2="751.50" y2="348.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="751.50" y="361.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">+0.015</text>
+  <line x1="790.00" y1="154.00" x2="790.00" y2="348.00" stroke="#ebe9e3" stroke-width="1"/>
+  <text x="790.00" y="361.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">+0.02</text>
+  <text x="636.00" y="373.00" font-size="8.3" font-weight="400" fill="#b84420" text-anchor="middle">Market close</text>
+  <text x="460.00" y="168.00" font-size="10.3" font-weight="700" fill="#1d4ed8" text-anchor="start">Alcaraz 5.0 · D−2</text>
+  <text x="460.00" y="180.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">ATP 2026 T1 (n = 1,158)</text>
+  <rect x="636.00" y="163.50" width="10.45" height="13.00" fill="#2563eb" rx="3"/>
+  <text x="844.00" y="173.50" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="end" class="num">+0.0014</text>
+  <text x="460.00" y="200.00" font-size="10.3" font-weight="500" fill="#141413" text-anchor="start">Volodymyr4K XGBoost</text>
+  <text x="460.00" y="212.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">2021-Jan 2026</text>
+  <rect x="636.00" y="195.50" width="60.83" height="13.00" fill="#b8b5ac" rx="3"/>
+  <text x="844.00" y="205.50" font-size="10" font-weight="500" fill="#4f4e4a" text-anchor="end" class="num">+0.0079</text>
+  <text x="460.00" y="232.00" font-size="10.3" font-weight="500" fill="#141413" text-anchor="start">Volodymyr4K all-tier Elo</text>
+  <text x="460.00" y="244.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">2010-Jan 2026</text>
+  <rect x="636.00" y="227.50" width="63.91" height="13.00" fill="#b8b5ac" rx="3"/>
+  <text x="844.00" y="237.50" font-size="10" font-weight="500" fill="#4f4e4a" text-anchor="end" class="num">+0.0083</text>
+  <text x="460.00" y="264.00" font-size="10.3" font-weight="500" fill="#141413" text-anchor="start">francoisguan LR</text>
+  <text x="460.00" y="276.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">2023-2024 · n = 2,727</text>
+  <rect x="636.00" y="259.50" width="77.00" height="13.00" fill="#b8b5ac" rx="3"/>
+  <text x="844.00" y="269.50" font-size="10" font-weight="500" fill="#4f4e4a" text-anchor="end" class="num">+0.0100</text>
+  <text x="460.00" y="296.00" font-size="10.3" font-weight="500" fill="#141413" text-anchor="start">nickdatak XGBoost</text>
+  <text x="460.00" y="308.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">2023+ · ~8k priced</text>
+  <rect x="636.00" y="291.50" width="96.25" height="13.00" fill="#b8b5ac" rx="3"/>
+  <text x="844.00" y="301.50" font-size="10" font-weight="500" fill="#4f4e4a" text-anchor="end" class="num">+0.0125</text>
+  <text x="460.00" y="328.00" font-size="10.3" font-weight="500" fill="#141413" text-anchor="start">Clegg &amp; Cartlidge GNN (men)</text>
+  <text x="460.00" y="340.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">500+ 2022-2025 · n = 6,055</text>
+  <rect x="636.00" y="323.50" width="129.36" height="13.00" fill="#b8b5ac" rx="3"/>
+  <text x="844.00" y="333.50" font-size="10" font-weight="500" fill="#4f4e4a" text-anchor="end" class="num">+0.0168</text>
+  <line x1="36.00" y1="396.00" x2="844.00" y2="396.00" stroke="#eae8e1" stroke-width="1"/>
+  <text x="36.00" y="417.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.09em">B · WHY ADVAYGUPTA'S 0.5810 LL HEADLINE IS TIER MIX, NOT A LEAK</text>
+  <text x="844.00" y="417.00" font-size="9.2" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">Clean 10-day lag · n = 51,666 (Jul 2024–Jun 2026) · only 4,876 (9.4%) ATP main draw</text>
+  <rect x="32.00" y="541.50" width="816.00" height="22.00" fill="#f5f4ef" rx="4"/>
+  <rect x="502.33" y="436.00" width="83.13" height="156.00" fill="#eff5ff" fill-opacity="0.85"/>
+  <line x1="502.33" y1="436.00" x2="502.33" y2="592.00" stroke="#2563eb" stroke-width="1" stroke-dasharray="2,2" stroke-opacity="0.6"/>
+  <line x1="585.46" y1="436.00" x2="585.46" y2="592.00" stroke="#2563eb" stroke-width="1" stroke-dasharray="2,2" stroke-opacity="0.6"/>
+  <text x="543.89" y="432.00" font-size="8.6" font-weight="600" fill="#1d4ed8" text-anchor="middle" class="num">Alcaraz 5.0 ATP (0.582–0.604, unaligned)</text>
+  <line x1="264.00" y1="440.00" x2="264.00" y2="592.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="264.00" y="604.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.52</text>
+  <line x1="340.33" y1="440.00" x2="340.33" y2="592.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="340.33" y="604.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.54</text>
+  <line x1="416.67" y1="440.00" x2="416.67" y2="592.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="416.67" y="604.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.56</text>
+  <line x1="493.00" y1="440.00" x2="493.00" y2="592.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="493.00" y="604.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.58</text>
+  <line x1="569.33" y1="440.00" x2="569.33" y2="592.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="569.33" y="604.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.60</text>
+  <line x1="645.67" y1="440.00" x2="645.67" y2="592.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="645.67" y="604.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.62</text>
+  <line x1="722.00" y1="440.00" x2="722.00" y2="592.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="722.00" y="604.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.64</text>
+  <text x="493.00" y="616.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="middle">Log loss (lower = better)</text>
+  <text x="36.00" y="456.00" font-size="10.2" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">ITF M25 Futures  (17.2%)</text>
+  <circle cx="317.81" cy="452.50" r="4.8" fill="#0f766e" stroke="#fcfcfb" stroke-width="1.5"/>
+  <text x="844.00" y="456.00" font-size="9.5" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0.5341 LL  ·  n = 8,897</text>
+  <text x="36.00" y="481.00" font-size="10.2" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">ITF M15 Futures  (29.7%)</text>
+  <circle cx="440.71" cy="477.50" r="4.8" fill="#0f766e" stroke="#fcfcfb" stroke-width="1.5"/>
+  <text x="844.00" y="481.00" font-size="9.5" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0.5663 LL  ·  n = 15,330</text>
+  <text x="36.00" y="506.00" font-size="10.2" font-weight="700" fill="#141413" text-anchor="start" class="num">All-tier headline  (100.0%)</text>
+  <polygon points="496.82,496.70 502.62,502.50 496.82,508.30 491.02,502.50" fill="#fcfcfb" stroke="#141413" stroke-width="2"/>
+  <text x="844.00" y="506.00" font-size="9.5" font-weight="700" fill="#141413" text-anchor="end" class="num">0.5810 LL  ·  n = 51,666</text>
+  <text x="36.00" y="531.00" font-size="10.2" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">Challengers  (38.9%)</text>
+  <circle cx="582.31" cy="527.50" r="4.5" fill="#8e8c85" stroke="#fcfcfb" stroke-width="1.5"/>
+  <text x="844.00" y="531.00" font-size="9.5" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0.6034 LL  ·  n = 20,114</text>
+  <text x="36.00" y="556.00" font-size="10.2" font-weight="700" fill="#141413" text-anchor="start" class="num">ATP Tour + qual  (13.9%)</text>
+  <circle cx="604.83" cy="552.50" r="5.5" fill="#b84420" stroke="#fcfcfb" stroke-width="1.5"/>
+  <text x="844.00" y="556.00" font-size="9.5" font-weight="700" fill="#b84420" text-anchor="end" class="num">0.6093 LL  ·  n = 7,160</text>
+  <text x="36.00" y="581.00" font-size="10.2" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">Masters 1000 + qual  (3.9%)</text>
+  <circle cx="685.74" cy="577.50" r="4.5" fill="#8e8c85" stroke="#fcfcfb" stroke-width="1.5"/>
+  <text x="844.00" y="581.00" font-size="9.5" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0.6305 LL  ·  n = 1,994</text>
+  <line x1="36.00" y1="632.00" x2="844.00" y2="632.00" stroke="#eae8e1" stroke-width="1"/>
+  <text x="36.00" y="652.00" font-size="9.5" font-weight="700" fill="#7d7b74" text-anchor="start" letter-spacing="0.09em">C · EXCLUDED ON CODE AUDIT (PINNED TO COMMIT &amp; LINE)</text>
+  <text x="844.00" y="652.00" font-size="9.2" font-weight="400" fill="#7d7b74" text-anchor="end">Full forensic notes: docs/BENCHMARK_SCREENING.md</text>
+  <rect x="36.00" y="662.00" width="394.00" height="158.00" fill="#fdf3ef" rx="8" stroke="#f3cfc2" stroke-width="1"/>
+  <text x="50.00" y="682.00" font-size="9" font-weight="700" fill="#b84420" text-anchor="start" letter-spacing="0.07em">CONFIRMED LEAKAGE (4)</text>
+  <text x="50.00" y="702.00" font-size="9.6" font-weight="700" fill="#141413" text-anchor="start">· levysimon/tennis-elo-project</text>
+  <text x="416.00" y="702.00" font-size="8.4" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0a05404</text>
+  <text x="58.00" y="714.00" font-size="8.4" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">0.5857 LL  —  Unflipped winner-oriented H2H (#5 &amp; #10 XGB gain)</text>
+  <text x="50.00" y="731.00" font-size="9.6" font-weight="700" fill="#141413" text-anchor="start">· briahnloo/tennis-match-prediction</text>
+  <text x="416.00" y="731.00" font-size="8.4" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">7ad70e4</text>
+  <text x="58.00" y="743.00" font-size="8.4" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">0.5688 LL / 0.773 AUC  —  Unsorted tourney_date Elo updated row-by-row</text>
+  <text x="50.00" y="760.00" font-size="9.6" font-weight="700" fill="#141413" text-anchor="start">· Aitor-Quint-04/TennisMatrix</text>
+  <text x="416.00" y="760.00" font-size="8.4" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">ce92bcd</text>
+  <text x="58.00" y="772.00" font-size="8.4" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">0.224 CV / 0.379 HO  —  Future-year CV; tree-0 AUC 0.894 passthrough</text>
+  <text x="50.00" y="789.00" font-size="9.6" font-weight="700" fill="#141413" text-anchor="start">· Buhamra &amp; Groll (arXiv:2502.01613)</text>
+  <text x="416.00" y="789.00" font-size="8.4" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">EJASA Oct 2025</text>
+  <text x="58.00" y="801.00" font-size="8.4" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">82.0% / 0.151 Brier  —  End-of-match Elo (+0.1015 LL leak shift)</text>
+  <rect x="450.00" y="662.00" width="394.00" height="158.00" fill="#f7f6f2" rx="8" stroke="#e5e3dc" stroke-width="1"/>
+  <text x="464.00" y="682.00" font-size="9" font-weight="700" fill="#4f4e4a" text-anchor="start" letter-spacing="0.07em">ODDS-INPUT OR OFF-SCOPE (8) · NONE BEATS MARKET</text>
+  <text x="464.00" y="702.00" font-size="9.6" font-weight="700" fill="#141413" text-anchor="start">· gmalbert/tennis-predictions (15★)</text>
+  <text x="830.00" y="702.00" font-size="8.4" font-weight="400" fill="#7d7b74" text-anchor="end">GPL-3.0</text>
+  <text x="472.00" y="714.00" font-size="8.5" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">Opening odds · live CI 0.6209 LL (0.5395 note untimestamped)</text>
+  <text x="464.00" y="731.00" font-size="9.6" font-weight="700" fill="#141413" text-anchor="start">· pietroschiona/trading_alpha_tennis (8★)</text>
+  <text x="830.00" y="731.00" font-size="8.4" font-weight="400" fill="#7d7b74" text-anchor="end">Apache-2.0</text>
+  <text x="472.00" y="743.00" font-size="8.5" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">Opening odds · 0.2357 vs 0.2167 Brier (+0.0190, −8.05% ROI)</text>
+  <text x="464.00" y="760.00" font-size="9.6" font-weight="700" fill="#141413" text-anchor="start">· gianmarcogandini / UnaBetting / Ariana-Sauvan</text>
+  <text x="830.00" y="760.00" font-size="8.4" font-weight="400" fill="#7d7b74" text-anchor="end">3 repos</text>
+  <text x="472.00" y="772.00" font-size="8.5" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">Closing odds inputs · echo or trail the closing line</text>
+  <text x="464.00" y="789.00" font-size="9.6" font-weight="700" fill="#141413" text-anchor="start">· marcoreyess22 / Penn et al. / mkosovic1981</text>
+  <text x="830.00" y="789.00" font-size="8.4" font-weight="400" fill="#7d7b74" text-anchor="end">3 entries</text>
+  <text x="472.00" y="801.00" font-size="8.5" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">0.606 LL (odds) · −0.71 pp vs books · rec league (not ATP)</text>
+  <text x="36.00" y="840.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">Prior V1-era lab paired checks (independently reconstructed, not yet re-scored on V5): Tennis Abstract Elo rebuild −0.0149 LL (n = 18,972); Buhamra &amp; Groll clean RF −0.0354 LL (n = 478).</text>
+  <text x="36.00" y="854.00" font-size="8.6" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">Sources: docs/benchmarks/v5_2017_2025.json, blind_2026_v5.json, and screened_models_2026_12.json. UTS (−0.0336) &amp; Ingram (−0.0531) derived V5 contrasts live in docs/V5_DETAILS.md.</text>
+</svg>

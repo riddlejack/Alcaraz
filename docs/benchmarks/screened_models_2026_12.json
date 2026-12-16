@@ -1,0 +1,432 @@
+{
+  "about": "Public ATP tennis prediction model screening ledger compiled through 2026-12-15. Keeps paired head-to-head runs strictly separate from screened self-reported (unaligned) metrics and code-audit exclusions. Commit SHAs are pinned so every claim stays verifiable if an upstream repository changes later. Private or paywalled models without public benchmarks are out of scope.",
+  "audit_date": "2026-12-15",
+  "sources_searched": [
+    "GitHub repository search API and direct source inspection",
+    "arXiv API (2024-2026 preprints)",
+    "OpenAlex API (2024-2026 journals and preprints)",
+    "Prior paired benchmark suites in this repository and upstream SOTA01-SOTA05 lab audits"
+  ],
+  "paired_retested_repos": [
+    {
+      "id": "buildoak",
+      "repo": "buildoak/tennis-xgboost-autoresearch",
+      "url": "https://github.com/buildoak/tennis-xgboost-autoresearch",
+      "commit": "237d1e7ae020",
+      "last_commit_date": "2026-03-17",
+      "license": "MIT",
+      "stars": 24,
+      "receipt": "docs/benchmarks/v5_2017_2025.json",
+      "unchanged_since_benchmark": true
+    },
+    {
+      "id": "tennis_ai",
+      "repo": "hikmatazimzade/tennis-ai",
+      "url": "https://github.com/hikmatazimzade/tennis-ai",
+      "commit": "c3606ab9403f",
+      "last_commit_date": "2025-07-03",
+      "license": "MIT",
+      "stars": 69,
+      "receipt": "docs/benchmarks/v5_2017_2025.json",
+      "unchanged_since_benchmark": true
+    },
+    {
+      "id": "tennis_elo",
+      "repo": "yaobviously/tennis_elo",
+      "url": "https://github.com/yaobviously/tennis_elo",
+      "commit": "3a1a80b0646f",
+      "last_commit_date": "2023-08-24",
+      "license": "NONE",
+      "stars": 1,
+      "receipt": "docs/benchmarks/v5_2017_2025.json",
+      "unchanged_since_benchmark": true,
+      "note": "Re-run with full-career serve-feature standardization look-ahead removed."
+    },
+    {
+      "id": "uts",
+      "repo": "mcekovic/tennis-crystal-ball",
+      "url": "https://github.com/mcekovic/tennis-crystal-ball",
+      "commit": "fcda1e607deb",
+      "last_commit_date": "2022-02-22",
+      "license": "Apache-2.0",
+      "stars": 295,
+      "receipt": "docs/benchmarks/v5_2017_2025.json",
+      "unchanged_since_benchmark": true
+    },
+    {
+      "id": "ingram",
+      "repo": "martiningram/tennis_bayes_point_based",
+      "url": "https://github.com/martiningram/tennis_bayes_point_based",
+      "commit": "d57d0a94eda4",
+      "last_commit_date": "2020-04-02",
+      "license": "NONE",
+      "stars": 14,
+      "receipt": "docs/benchmarks/v5_2017_2025.json",
+      "unchanged_since_benchmark": true
+    },
+    {
+      "id": "tennisgnn_2025",
+      "repo": "Faxulous/tennisgnn_predictions",
+      "url": "https://github.com/Faxulous/tennisgnn_predictions",
+      "commit": "6676d7308c5d",
+      "last_commit_date": "2025-06-18",
+      "license": "NONE",
+      "stars": 1,
+      "receipt": "docs/benchmarks/EXTERNAL_2024_2025_RESULTS.json",
+      "unchanged_since_benchmark": true
+    }
+  ],
+  "prior_lab_paired_v1_era": [
+    {
+      "id": "tennis_abstract_elo",
+      "label": "Tennis Abstract Elo (rebuild, vs V1)",
+      "source": "Jeff Sackmann published Tennis Abstract Elo formula (rebuild, not upstream code)",
+      "window": "2017-2024 ATP (n = 18,972)",
+      "n": 18972,
+      "alcaraz_arm": "V1-era full_tier (0.5986 LL)",
+      "delta_log_loss": -0.0149,
+      "ci95_low": -0.0183,
+      "ci95_high": -0.0117,
+      "seasons_ahead": "8/8",
+      "status": "Independently reconstructed (ACCEPT) in upstream SOTA01 audit; not yet re-scored against V5."
+    },
+    {
+      "id": "buhamra_groll_clean",
+      "label": "Buhamra & Groll RF (clean Elo, vs V1)",
+      "source": "arXiv:2502.01613 (EJASA, Oct 2025)",
+      "window": "2022 ATP majors (n = 478)",
+      "n": 478,
+      "alcaraz_arm": "V1-era full_tier (0.5166 LL)",
+      "delta_log_loss": -0.0354,
+      "ci95_low": -0.064,
+      "ci95_high": -0.0157,
+      "seasons_ahead": "4/4 majors",
+      "status": "Independently reconstructed (ACCEPT) in upstream SOTA01 audit; 4 event clusters. Clean pre-match Elo rebuild (0.5520 LL / 70.9% acc). Published 82.0% / 0.151 Brier reproduced with end-of-match Elo leakage (0.4504 LL / 0.147 Brier / 79.0% acc; 0.140 / 80.8% with ranger leaf size 10)."
+    }
+  ],
+  "screened_stats_only_with_market_gap": [
+    {
+      "id": "danield0304",
+      "label": "DanielD0304 LightGBM",
+      "repo": "DanielD0304/tennis-market-efficiency",
+      "url": "https://github.com/DanielD0304/tennis-market-efficiency",
+      "commit": "57acbf104dc0",
+      "last_commit_date": "2026-12-12",
+      "license": "NONE",
+      "stars": 0,
+      "model": "All-tier LightGBM (674k matches)",
+      "window": "ATP 2020-2026 (n = 16,494)",
+      "log_loss": 0.5998,
+      "market_log_loss": 0.5891,
+      "gap_log_loss": 0.0107,
+      "gap_brier": null,
+      "market_ref": "Pinnacle / Betfair Exchange (power de-vig)",
+      "source_citation": "docs/BASELINE.md",
+      "note": "Strongest clean stats-only newcomer. Trails Alcaraz V5 in every overlapping season (2020-2025 V5 is 0.5914 vs 0.5879 Pinnacle, +0.0035). Its own stack with the market lands at 0.5891 (+0.0000)."
+    },
+    {
+      "id": "francoisguan",
+      "label": "francoisguan LR",
+      "repo": "francoisguan-code/ATP-Tennis-Match-Prediction",
+      "url": "https://github.com/francoisguan-code/ATP-Tennis-Match-Prediction",
+      "commit": "95aa009a9860",
+      "last_commit_date": "2026-04-22",
+      "license": "NONE",
+      "stars": 3,
+      "model": "Logistic regression (best; XGB 0.635)",
+      "window": "ATP 2023-2024 (n = 2,727)",
+      "log_loss": 0.624,
+      "market_log_loss": 0.593,
+      "gap_log_loss": 0.031,
+      "brier": 0.215,
+      "market_brier": 0.205,
+      "gap_brier": 0.01,
+      "market_ref": "Pinnacle closing",
+      "source_citation": "README.md:17-20,92"
+    },
+    {
+      "id": "volodymyr4k_xgb",
+      "label": "Volodymyr4K XGBoost",
+      "repo": "Volodymyr4K/market-efficiency-lab",
+      "url": "https://github.com/Volodymyr4K/market-efficiency-lab",
+      "commit": "1901d4b3b1e8",
+      "last_commit_date": "2026-06-13",
+      "license": "NOASSERTION",
+      "stars": 2,
+      "model": "All-tier rolling-WF XGBoost",
+      "window": "ATP 2021-Jan 2026",
+      "gap_log_loss": null,
+      "brier": 0.2099,
+      "market_brier": 0.202,
+      "gap_brier": 0.0079,
+      "market_ref": "Pinnacle closing",
+      "source_citation": "sports/tennis/docs/RESULTS.md:141-143",
+      "note": "README badges code as MIT; GitHub reports NOASSERTION."
+    },
+    {
+      "id": "volodymyr4k_elo",
+      "label": "Volodymyr4K all-tier Elo",
+      "repo": "Volodymyr4K/market-efficiency-lab",
+      "url": "https://github.com/Volodymyr4K/market-efficiency-lab",
+      "commit": "1901d4b3b1e8",
+      "last_commit_date": "2026-06-13",
+      "license": "NOASSERTION",
+      "stars": 2,
+      "model": "Surface Elo + Challenger/ITF feed",
+      "window": "ATP 2010-Jan 2026",
+      "gap_log_loss": null,
+      "brier": 0.2032,
+      "market_brier": 0.1949,
+      "gap_brier": 0.0083,
+      "market_ref": "Pinnacle closing (de-vig)",
+      "source_citation": "README.md:109-115"
+    },
+    {
+      "id": "nickdatak",
+      "label": "nickdatak XGBoost",
+      "repo": "nickdatak/Tennis-Match-Predictions",
+      "url": "https://github.com/nickdatak/Tennis-Match-Predictions",
+      "commit": "3453a1034cf0",
+      "last_commit_date": "2026-06-17",
+      "license": "NONE",
+      "stars": 3,
+      "model": "Frozen XGBoost (train < 2023)",
+      "window": "ATP 2023+ (~8k priced)",
+      "gap_log_loss": null,
+      "brier": 0.2162,
+      "market_brier": 0.2037,
+      "gap_brier": 0.0125,
+      "market_ref": "Pinnacle closing (Betfair 0.1988 on n = 878)",
+      "source_citation": "README.md:145-169"
+    },
+    {
+      "id": "clegg_cartlidge_men",
+      "label": "Clegg & Cartlidge GNN (men)",
+      "repo": "Faxulous/intransitive-tennis-gnn",
+      "url": "https://github.com/Faxulous/intransitive-tennis-gnn",
+      "commit": "2574fc2888d3",
+      "last_commit_date": "2026-10-16",
+      "license": "MIT",
+      "stars": 0,
+      "model": "Intransitive GNN (IJF Dec 2026, arXiv:2510.20454v3)",
+      "window": "ATP 500/1000/Slams 2022-2025 (n = 6,055)",
+      "gap_log_loss": null,
+      "brier": 0.2115,
+      "market_brier": 0.1947,
+      "gap_brier": 0.0168,
+      "market_ref": "Pinnacle closing (Shin); ATP+WTA n = 12,052 is 0.214 vs 0.198 (+0.016)",
+      "source_citation": "outputs/performance_summary.tex (Table 4)"
+    }
+  ],
+  "screened_stats_only_no_market_ref": [
+    {
+      "repo": "urwishpatel2003/tennis-engine",
+      "url": "https://github.com/urwishpatel2003/tennis-engine",
+      "commit": "410901abb7f0",
+      "license": "NOASSERTION",
+      "stars": 0,
+      "window": "ATP+WTA 2015-2026 (>=20 prior, n = 47,492)",
+      "log_loss": 0.6069,
+      "brier": 0.2104,
+      "accuracy_pct": 66.2
+    },
+    {
+      "repo": "zimbakovtech/TennisPrediction",
+      "url": "https://github.com/zimbakovtech/TennisPrediction",
+      "commit": "8888531a936d",
+      "license": "MIT",
+      "stars": 4,
+      "window": "ATP 2015-2024 (XGBoost)",
+      "log_loss": 0.611,
+      "brier": 0.212,
+      "accuracy_pct": 65.8
+    },
+    {
+      "repo": "lianglonghuang007/tennis-predictor",
+      "url": "https://github.com/lianglonghuang007/tennis-predictor",
+      "commit": "4678180e7f56",
+      "license": "NONE",
+      "stars": 0,
+      "window": "Jul 2025-Jul 2026 (LightGBM, n = 2,952)",
+      "log_loss": 0.615,
+      "brier": 0.214,
+      "accuracy_pct": 65.9
+    },
+    {
+      "repo": "aditya0si/vibe-odds",
+      "url": "https://github.com/aditya0si/vibe-odds",
+      "commit": "de19002066fe",
+      "license": "MIT",
+      "stars": 0,
+      "window": "ATP 2024-2025 (GBM default)",
+      "log_loss": null,
+      "brier": 0.2141,
+      "accuracy_pct": 65.3,
+      "note": "Served full ensemble mixes ~19% market weight; stats-only GBM is reported above."
+    }
+  ],
+  "advaygupta_tier_mix": {
+    "repo": "Advaygupta/Tennis_project",
+    "url": "https://github.com/Advaygupta/Tennis_project",
+    "commit": "4e5c49883749",
+    "last_commit_date": "2026-11-24",
+    "license": "NONE",
+    "stars": 0,
+    "model": "V2.1 equal-weight CatBoost/LightGBM/XGBoost/SGD (10-day lag, no odds)",
+    "window": "2024-07-08 to 2026-06-01 (n = 51,666)",
+    "source_citation": "validation/paired_evaluation/results/summary.json & validation/scoring/historical/results/event_rule_inventory.csv.gz",
+    "leak_status": "No leakage found in the 154 audited historical features (36,960/36,960 sampled values verified within 4.55e-13 in-repo). Not labeled leaked.",
+    "headline": {
+      "n": 51666,
+      "log_loss": 0.581,
+      "brier": 0.1989,
+      "accuracy_pct": 69.05
+    },
+    "main_draw_atp_count": 4876,
+    "qualifying_atp_count": 2284,
+    "strata": [
+      {"label": "ITF M25 Futures", "code": "25", "n": 8897, "share_pct": 17.2, "log_loss": 0.5341, "brier": 0.1788, "accuracy_pct": 73.25},
+      {"label": "ITF M15 Futures", "code": "15", "n": 15330, "share_pct": 29.7, "log_loss": 0.5663, "brier": 0.192, "accuracy_pct": 70.89},
+      {"label": "All-tier headline", "code": "ALL", "n": 51666, "share_pct": 100.0, "log_loss": 0.581, "brier": 0.1989, "accuracy_pct": 69.05},
+      {"label": "Challengers", "code": "C", "n": 20114, "share_pct": 38.9, "log_loss": 0.6034, "brier": 0.2085, "accuracy_pct": 66.99},
+      {"label": "ATP Tour + qual", "code": "A+M+G+F", "n": 7160, "share_pct": 13.9, "log_loss": 0.6093, "brier": 0.2118, "accuracy_pct": 65.66},
+      {"label": "ATP 250/500 + qual", "code": "A", "n": 3677, "share_pct": 7.1, "log_loss": 0.6126, "brier": 0.213, "accuracy_pct": 65.84},
+      {"label": "Masters 1000 + qual", "code": "M", "n": 1994, "share_pct": 3.9, "log_loss": 0.6305, "brier": 0.2211, "accuracy_pct": 63.34},
+      {"label": "Grand Slams + qual", "code": "G", "n": 1429, "share_pct": 2.8, "log_loss": 0.5705, "brier": 0.1952, "accuracy_pct": 68.65},
+      {"label": "Tour Finals / Next Gen", "code": "F", "n": 60, "share_pct": 0.1, "log_loss": 0.6264, "brier": 0.2212, "accuracy_pct": 60.0}
+    ],
+    "itf_pooled": {"n": 24227, "share_pct": 46.9, "log_loss": 0.5545, "brier": 0.1872, "accuracy_pct": 71.75},
+    "alcaraz_reference_unaligned": {
+      "y2024_ll": 0.587,
+      "y2024_n": 2671,
+      "y2025_ll": 0.6042,
+      "y2025_n": 2479,
+      "y2026_t1_ll": 0.5824,
+      "y2026_t1_n": 1158
+    }
+  },
+  "excluded_leaks": [
+    {
+      "id": "levysimon",
+      "repo": "levysimon/tennis-elo-project",
+      "url": "https://github.com/levysimon/tennis-elo-project",
+      "commit": "0a054042c496",
+      "stars": 0,
+      "claimed": "0.5857 LL (2022-2026, n = 9,859)",
+      "short_reason": "Unflipped winner-oriented H2H (#5 & #10 XGB gain)",
+      "evidence": "scripts/7confrontation.py:82,87-89,105-106 writes h2h_smoothed_diff and h2h_surface_smoothed_diff as (w_wins+1)/(n_total+2)-0.5. scripts/8build_dataset.py:62,72,140-169 only flips winner_/loser_ and w_/l_ prefixes, placing both untouched in shared. scripts/9modeling.py:55-57,100-109 does not drop either column. README.md:109,114 shows them at #5 (41.1 gain) and #10 (25.9 gain)."
+    },
+    {
+      "id": "briahnloo",
+      "repo": "briahnloo/tennis-match-prediction",
+      "url": "https://github.com/briahnloo/tennis-match-prediction",
+      "commit": "7ad70e482b8e",
+      "stars": 1,
+      "claimed": "0.5688 LL / 0.773 AUC (9 features)",
+      "short_reason": "Unsorted same-event Elo updated row-by-row",
+      "evidence": "outputs/leak_free_results.json reports 0.5688 LL / 0.773 AUC (README.md:9 gives 0.770 AUC for 2-feature rank+Elo logistic). train_leak_free_model.py:58 calls unstable sort_values('tourney_date') with no round or match_num key and updates Elo after every row (lines 125-134), leaking later rounds into earlier rounds of the same event."
+    },
+    {
+      "id": "tennismatrix",
+      "repo": "Aitor-Quint-04/TennisMatrix",
+      "url": "https://github.com/Aitor-Quint-04/TennisMatrix",
+      "commit": "ce92bcda2624",
+      "stars": 4,
+      "claimed": "0.224 LL / 89.0% CV; 0.379 LL / 82.1% holdout",
+      "short_reason": "Future-year CV + tree-0 AUC 0.894 passthrough",
+      "evidence": "MODEL/model1.ipynb cell 10 runs leave-one-year-out CV (train_mask = ~val_mask), training on future seasons. Cells 6-9 pass all columns except match_result straight through (remainder='passthrough'); the 2023-2025 holdout prints valid-auc = 0.894 on tree 0 (0.946 after dropping id in cell 13) and 0.9878 AUC on 2023 Grand Slams."
+    },
+    {
+      "id": "buhamra_groll_pub",
+      "repo": "Buhamra & Groll (arXiv:2502.01613)",
+      "url": "https://arxiv.org/abs/2502.01613",
+      "commit": "EJASA Oct 2025",
+      "stars": null,
+      "claimed": "82.0% acc / 0.151 Brier (2022 majors)",
+      "short_reason": "Published Elo includes match outcome (+0.1015 LL leak)",
+      "evidence": "Upstream SOTA01 audit reproduced 79.0% acc / 0.147 Brier (80.8% / 0.140 with ranger leaf size 10) using end-of-match Elo vs 70.9% / 0.185 / 0.5520 LL with clean pre-match Elo; V1-era full_tier beats the clean rebuild by -0.0354 LL."
+    }
+  ],
+  "excluded_odds_or_offscope": [
+    {
+      "repo": "gmalbert/tennis-predictions",
+      "url": "https://github.com/gmalbert/tennis-predictions",
+      "commit": "38d59a8fe602",
+      "license": "GPL-3.0",
+      "stars": 15,
+      "category": "Opening odds input",
+      "reported": "0.6209 LL / 0.2149 Brier (live CI run 49686919992, 2025+, n = 5,233)",
+      "note": "Uses mkt_prob_diff (#1 RF feature, 9.6% importance). Its 0.5395 LL / 77.5% backlog note covers 613 completed winner-oriented rows with no odds or pre-match timestamp (docs/CURRENT_MODEL_BACKTEST_AUDIT_2026.md). Its own 2025 all-tier audit: Elo+Bet365 open 0.6283 vs Bet365 open alone 0.6224."
+    },
+    {
+      "repo": "pietroschiona/trading_alpha_tennis",
+      "url": "https://github.com/pietroschiona/trading_alpha_tennis",
+      "commit": "a835aae1e3d0",
+      "license": "Apache-2.0",
+      "stars": 8,
+      "category": "Opening odds input",
+      "reported": "0.2357 Brier vs 0.2167 market (1,789 bets, ROI -8.05%)",
+      "note": "Post-leak-fix walk-forward (2017-2025, 71% opening-odds coverage). Model is +0.0190 Brier worse than the market line it uses."
+    },
+    {
+      "repo": "SandroHub013/UnaBetting",
+      "url": "https://github.com/SandroHub013/UnaBetting",
+      "commit": "89197207f86a",
+      "license": "MIT",
+      "stars": 1,
+      "category": "Closing odds input",
+      "reported": "0.6006 LL routed (0.5818 real-odds subset, 2025+)",
+      "note": "Includes de-vigged closing odds (B365/PS/Avg) as input features; no paired market LL printed; author notes disagreements lose to vig ('no predictive edge')."
+    },
+    {
+      "repo": "gianmarcogandini/tennis_prediction",
+      "url": "https://github.com/gianmarcogandini/tennis_prediction",
+      "commit": "7372de2513bf",
+      "license": "NONE",
+      "stars": 0,
+      "category": "Closing odds input",
+      "reported": "0.5885 LL / 0.2024 Brier vs 0.5883 / 0.2023 market (n = 4,146)",
+      "note": "Uses closing tennis-data odds as input (Nov 2024-Jul 2026); scores +0.0003 LL worse than raw market alone."
+    },
+    {
+      "repo": "marcoreyess22/tennis-ml",
+      "url": "https://github.com/marcoreyess22/tennis-ml",
+      "commit": "b17e72dd76de",
+      "license": "NOASSERTION",
+      "stars": 0,
+      "category": "Odds input",
+      "reported": "0.606 LL / 0.210 Brier / 67.5% acc (ATP)",
+      "note": "Uses market probability as a feature ('mercado + residuo')."
+    },
+    {
+      "repo": "Ariana-Sauvan/Tennis-Match-Prediction",
+      "url": "https://github.com/Ariana-Sauvan/Tennis-Match-Prediction",
+      "commit": "58927646251e",
+      "license": "NONE",
+      "stars": 0,
+      "category": "Closing odds input",
+      "reported": "~70.7% acc vs 70.7% bookmaker favorite (2026, no LL/Brier)",
+      "note": "Uses closing implied probability (prob_diff); ties picking the favorite."
+    },
+    {
+      "repo": "Penn, Michael & Bhatt (arXiv:2508.15956)",
+      "url": "https://github.com/mpenn114/rss-wimbledon-2025",
+      "commit": "2025-08 preprint",
+      "license": "NONE",
+      "stars": 1,
+      "category": "Past odds graph",
+      "reported": "-0.71 pp acc vs bookmakers (1,684 Slams, 2024-2025)",
+      "note": "Forecasts pre-tournament odds from past bookmaker odds rather than box scores."
+    },
+    {
+      "repo": "mkosovic1981/beat-elo-tennis-ml",
+      "url": "https://github.com/mkosovic1981/beat-elo-tennis-ml",
+      "commit": "7f0c3a83ad7d",
+      "license": "NONE",
+      "stars": 0,
+      "category": "Non-ATP league",
+      "reported": "0.157 Brier / 76.5% acc (~18k matches)",
+      "note": "Evaluated on a recreational Croatian league (Tenis Liga Split), not ATP."
+    }
+  ]
+}

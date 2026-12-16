@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 446" width="880" height="446" role="img" aria-label="Frozen one-shot 2026 ATP evaluation (v5.0.0-prefreeze, 6df41b3): log loss across Tranche 1, Tranche 2A, Tranche 2B, and full year">
+  <title>Frozen one-shot 2026 ATP evaluation (v5.0.0-prefreeze, 6df41b3): log loss across Tranche 1, Tranche 2A, Tranche 2B, and full year</title>
+  <style>
+    text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .num { font-variant-numeric: tabular-nums; }
+    .halo { paint-order: stroke; stroke: #fcfcfb; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+  <rect x="0.75" y="0.75" width="878.50" height="444.50" rx="12" fill="#fcfcfb" stroke="#e5e3dc" stroke-width="1.25"/>
+  <text x="36.00" y="34.00" font-size="9.5" font-weight="700" fill="#1d4ed8" text-anchor="start" letter-spacing="0.09em">FROZEN 2026 OUT-OF-TIME TEST  ·  v5.0.0-prefreeze (6df41b3)  ·  RETROSPECTIVE</text>
+  <text x="36.00" y="60.00" font-size="20.5" font-weight="700" fill="#141413" text-anchor="start">Zero 2026 training or retuning — log loss by tranche</text>
+  <text x="36.00" y="79.00" font-size="11" font-weight="400" fill="#4f4e4a" text-anchor="start" class="num">Lower is better. Pooled Jan–Aug excl. 1 inverted-odds row (n = 1,628): 0.5871 (V5 D−2) vs. 0.5877 Betfair (dead heat).</text>
+  <circle cx="41.00" cy="104.00" r="4.8" fill="#2563eb" stroke="#fcfcfb" stroke-width="1.4"/>
+  <text x="51.00" y="107.50" font-size="9.8" font-weight="500" fill="#4f4e4a" text-anchor="start">V5 D−2 (no prec.)</text>
+  <polygon points="179.00,98.80 184.20,104.00 179.00,109.20 173.80,104.00" fill="#fcfcfb" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="189.00" y="107.50" font-size="9.8" font-weight="500" fill="#4f4e4a" text-anchor="start">V5 Option C</text>
+  <circle cx="281.00" cy="104.00" r="4.8" fill="#0f766e" stroke="#fcfcfb" stroke-width="1.4"/>
+  <text x="291.00" y="107.50" font-size="9.8" font-weight="500" fill="#4f4e4a" text-anchor="start">Alcaraz 4.0 (T1)</text>
+  <circle cx="413.00" cy="104.00" r="4.8" fill="#64748b" stroke="#fcfcfb" stroke-width="1.4"/>
+  <text x="423.00" y="107.50" font-size="9.8" font-weight="500" fill="#4f4e4a" text-anchor="start">Kalman V2.5</text>
+  <circle cx="515.00" cy="104.00" r="4.8" fill="#b8b5ac" stroke="#fcfcfb" stroke-width="1.4"/>
+  <text x="525.00" y="107.50" font-size="9.8" font-weight="500" fill="#4f4e4a" text-anchor="start">Elo only</text>
+  <rect x="594.50" y="99.00" width="9.00" height="10.00" fill="#dc5b32" rx="1.5"/>
+  <text x="609.00" y="107.50" font-size="9.8" font-weight="500" fill="#4f4e4a" text-anchor="start">Betfair closing</text>
+  <text x="688.00" y="132.00" font-size="8.8" font-weight="700" fill="#1d4ed8" text-anchor="end">V5 D−2</text>
+  <text x="742.00" y="132.00" font-size="8.8" font-weight="700" fill="#4f4e4a" text-anchor="end">V5 OptC</text>
+  <text x="796.00" y="132.00" font-size="8.8" font-weight="700" fill="#b84420" text-anchor="end">Betfair</text>
+  <text x="844.00" y="132.00" font-size="8.8" font-weight="700" fill="#7d7b74" text-anchor="end">Elo</text>
+  <line x1="36.00" y1="138.00" x2="844.00" y2="138.00" stroke="#eae8e1" stroke-width="1"/>
+  <line x1="232.00" y1="142.00" x2="232.00" y2="376.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="232.00" y="390.00" font-size="9" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.57</text>
+  <line x1="283.54" y1="142.00" x2="283.54" y2="376.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="283.54" y="390.00" font-size="9" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.58</text>
+  <line x1="335.08" y1="142.00" x2="335.08" y2="376.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="335.08" y="390.00" font-size="9" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.59</text>
+  <line x1="386.62" y1="142.00" x2="386.62" y2="376.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="386.62" y="390.00" font-size="9" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.60</text>
+  <line x1="438.15" y1="142.00" x2="438.15" y2="376.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="438.15" y="390.00" font-size="9" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.61</text>
+  <line x1="489.69" y1="142.00" x2="489.69" y2="376.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="489.69" y="390.00" font-size="9" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.62</text>
+  <line x1="541.23" y1="142.00" x2="541.23" y2="376.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="541.23" y="390.00" font-size="9" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.63</text>
+  <line x1="592.77" y1="142.00" x2="592.77" y2="376.00" stroke="#ebe9e3" stroke-width="0.9"/>
+  <text x="592.77" y="390.00" font-size="9" font-weight="400" fill="#7d7b74" text-anchor="middle" class="num">0.64</text>
+  <text x="433.00" y="404.00" font-size="9.2" font-weight="400" fill="#7d7b74" text-anchor="middle">Log loss (lower is better · coin flip = 0.693)</text>
+  <text x="36.00" y="167.00" font-size="11.3" font-weight="700" fill="#141413" text-anchor="start">Jan–Jun · Tranche 1</text>
+  <text x="36.00" y="182.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">n = 1,158 · Betfair priced · Sackmann</text>
+  <line x1="276.57" y1="171.00" x2="455.76" y2="171.00" stroke="#e5e3dc" stroke-width="2.5"/>
+  <line x1="296.13" y1="171.00" x2="455.76" y2="171.00" stroke="#c7dcfe" stroke-width="4"/>
+  <circle cx="455.76" cy="171.00" r="5.2" fill="#b8b5ac" stroke="#fcfcfb" stroke-width="1.4"/>
+  <circle cx="397.87" cy="171.00" r="5.2" fill="#64748b" stroke="#fcfcfb" stroke-width="1.4"/>
+  <rect x="272.07" y="165.50" width="9.00" height="11.00" fill="#dc5b32" rx="1.8" stroke="#fcfcfb" stroke-width="1.2"/>
+  <polygon points="307.87,165.20 313.67,171.00 307.87,176.80 302.07,171.00" fill="#fcfcfb" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="296.13" cy="171.00" r="6.2" fill="#2563eb" stroke="#fcfcfb" stroke-width="1.8"/>
+  <line x1="305.10" y1="175.00" x2="305.10" y2="183.00" stroke="#0f766e" stroke-width="1.2"/>
+  <circle cx="305.10" cy="183.00" r="3.8" fill="#0f766e" stroke="#fcfcfb" stroke-width="1.2"/>
+  <text x="312.10" y="186.00" font-size="8" font-weight="600" fill="#0f766e" text-anchor="start" class="num halo">V4 0.5842</text>
+  <text x="375.95" y="160.00" font-size="8.4" font-weight="600" fill="#1d4ed8" text-anchor="middle" class="num halo">−0.0310 vs Elo · 89.1% closed</text>
+  <text x="688.00" y="174.50" font-size="10.3" font-weight="700" fill="#1d4ed8" text-anchor="end" class="num">0.5824</text>
+  <text x="742.00" y="174.50" font-size="10" font-weight="500" fill="#141413" text-anchor="end" class="num">0.5847</text>
+  <text x="796.00" y="174.50" font-size="10" font-weight="600" fill="#b84420" text-anchor="end" class="num">0.5786</text>
+  <text x="844.00" y="174.50" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0.6134</text>
+  <rect x="32.00" y="202.00" width="816.00" height="54.00" fill="#f7f6f2" rx="5"/>
+  <text x="36.00" y="225.00" font-size="11.3" font-weight="700" fill="#141413" text-anchor="start">Jun–Aug · Tranche 2A</text>
+  <text x="36.00" y="240.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">n = 471 · Betfair priced · TML · 8-wk swing</text>
+  <line x1="374.03" y1="229.00" x2="591.67" y2="229.00" stroke="#e5e3dc" stroke-width="2.5"/>
+  <line x1="374.03" y1="229.00" x2="591.67" y2="229.00" stroke="#c7dcfe" stroke-width="4"/>
+  <circle cx="591.67" cy="229.00" r="5.2" fill="#b8b5ac" stroke="#fcfcfb" stroke-width="1.4"/>
+  <circle cx="385.03" cy="229.00" r="5.2" fill="#64748b" stroke="#fcfcfb" stroke-width="1.4"/>
+  <rect x="447.34" y="223.50" width="9.00" height="11.00" fill="#dc5b32" rx="1.8" stroke="#fcfcfb" stroke-width="1.2"/>
+  <polygon points="378.94,223.20 384.74,229.00 378.94,234.80 373.14,229.00" fill="#fcfcfb" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="374.03" cy="229.00" r="6.2" fill="#2563eb" stroke="#fcfcfb" stroke-width="1.8"/>
+  <text x="451.84" y="217.00" font-size="8.3" font-weight="600" fill="#b84420" text-anchor="middle" class="halo">8-wk swing</text>
+  <text x="374.03" y="217.00" font-size="8.6" font-weight="700" fill="#1d4ed8" text-anchor="middle" class="num halo">0.5976</text>
+  <text x="688.00" y="232.50" font-size="10.3" font-weight="700" fill="#1d4ed8" text-anchor="end" class="num">0.5976</text>
+  <text x="742.00" y="232.50" font-size="10" font-weight="500" fill="#141413" text-anchor="end" class="num">0.5985</text>
+  <text x="796.00" y="232.50" font-size="10" font-weight="600" fill="#b84420" text-anchor="end" class="num">0.6127</text>
+  <text x="844.00" y="232.50" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0.6398</text>
+  <text x="36.00" y="283.00" font-size="11.3" font-weight="700" fill="#141413" text-anchor="start">Aug–Nov · Tranche 2B</text>
+  <text x="36.00" y="298.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">n = 784 · unpriced · TML</text>
+  <line x1="440.38" y1="287.00" x2="549.92" y2="287.00" stroke="#e5e3dc" stroke-width="2.5"/>
+  <line x1="440.38" y1="287.00" x2="549.92" y2="287.00" stroke="#c7dcfe" stroke-width="4"/>
+  <circle cx="549.92" cy="287.00" r="5.2" fill="#b8b5ac" stroke="#fcfcfb" stroke-width="1.4"/>
+  <circle cx="471.51" cy="287.00" r="5.2" fill="#64748b" stroke="#fcfcfb" stroke-width="1.4"/>
+  <polygon points="444.93,281.20 450.73,287.00 444.93,292.80 439.13,287.00" fill="#fcfcfb" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="440.38" cy="287.00" r="6.2" fill="#2563eb" stroke="#fcfcfb" stroke-width="1.8"/>
+  <text x="495.15" y="276.00" font-size="8.4" font-weight="600" fill="#1d4ed8" text-anchor="middle" class="num halo">−0.0213 vs Elo</text>
+  <text x="688.00" y="290.50" font-size="10.3" font-weight="700" fill="#1d4ed8" text-anchor="end" class="num">0.6104</text>
+  <text x="742.00" y="290.50" font-size="10" font-weight="500" fill="#141413" text-anchor="end" class="num">0.6113</text>
+  <text x="796.00" y="290.50" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">—</text>
+  <text x="844.00" y="290.50" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0.6317</text>
+  <rect x="32.00" y="318.00" width="816.00" height="54.00" fill="#f7f6f2" rx="5"/>
+  <line x1="36.00" y1="316.00" x2="844.00" y2="316.00" stroke="#e5e3dc" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="36.00" y="341.00" font-size="11.3" font-weight="700" fill="#141413" text-anchor="start">Full year · Jan–Nov</text>
+  <text x="36.00" y="356.00" font-size="8.8" font-weight="400" fill="#7d7b74" text-anchor="start" class="num">n = 2,540 · all completed std</text>
+  <line x1="367.77" y1="345.00" x2="529.25" y2="345.00" stroke="#e5e3dc" stroke-width="2.5"/>
+  <line x1="367.77" y1="345.00" x2="529.25" y2="345.00" stroke="#c7dcfe" stroke-width="4"/>
+  <circle cx="529.25" cy="345.00" r="5.2" fill="#b8b5ac" stroke="#fcfcfb" stroke-width="1.4"/>
+  <circle cx="428.92" cy="345.00" r="5.2" fill="#64748b" stroke="#fcfcfb" stroke-width="1.4"/>
+  <polygon points="374.58,339.20 380.38,345.00 374.58,350.80 368.78,345.00" fill="#fcfcfb" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="367.77" cy="345.00" r="6.2" fill="#2563eb" stroke="#fcfcfb" stroke-width="1.8"/>
+  <text x="448.51" y="334.00" font-size="8.4" font-weight="600" fill="#1d4ed8" text-anchor="middle" class="num halo">−0.0313 vs Elo</text>
+  <text x="688.00" y="348.50" font-size="10.3" font-weight="700" fill="#1d4ed8" text-anchor="end" class="num">0.5963</text>
+  <text x="742.00" y="348.50" font-size="10" font-weight="500" fill="#141413" text-anchor="end" class="num">0.5977</text>
+  <text x="796.00" y="348.50" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">—</text>
+  <text x="844.00" y="348.50" font-size="10" font-weight="400" fill="#7d7b74" text-anchor="end" class="num">0.6277</text>
+  <line x1="36.00" y1="412.00" x2="844.00" y2="412.00" stroke="#eae8e1" stroke-width="1"/>
+  <text x="36.00" y="429.00" font-size="8.7" font-weight="400" fill="#7d7b74" text-anchor="start">Both V5 arms share frozen 2025-12-30 Option C weights (V4 T1 from 6efc649). T2B is unpriced; post-June uses TennisMyLife (non-commercial). Tables: docs/2026_EVALUATION.md.</text>
+</svg>

@@ -8,6 +8,24 @@ Companion to [README.md](../README.md) holding the detailed 2017–2025 contrast
 
 All intervals below are 95% calendar-week block bootstrap (8-week blocks; stratified match-level intervals are also recorded in JSON). Exact `D−2` parity (`v5_d2`) and `Option C` same-event precedence (`current`) are always reported separately.
 
+### Full step-by-step climb (`n = 21,361`, 2017–2025)
+
+Every rung uses a strict two-day lag (`D−2`) except `Option C` (which adds earlier completed rounds from the same tournament) and Pinnacle.
+
+| Model | Log loss | Winners |
+|---|---:|---:|
+| Elo ratings only | 0.6249 | 64.4% |
+| + boosted trees (results, rankings, workload) | 0.6142 | 65.3% |
+| + opponent-adjusted serve/return states | 0.6077 | 66.0% |
+| + qualifying, Challenger, and Futures | 0.6004 | 66.4% |
+| + entry status and level (V1) | 0.5993 | 66.6% |
+| + all-tier Kalman blend (V2) | 0.5961 | 66.9% |
+| + Kalman V2, three-family model (V3) | 0.5936 | 67.2% |
+| + CatBoost-offset + Tour-LR-v2 (V4) | 0.5924 | 67.2% |
+| Alcaraz 5.0 (`D−2` parity) | 0.5924 | 67.3% |
+| **Alcaraz 5.0 (`Option C` precedence)** | **0.5922** | **67.2%** |
+| Pinnacle closing, normalised | 0.5890 | 67.9% |
+
 ### Five-decimal top rungs
 
 V3 aggregates carry forward from [v4_2017_2025.json](benchmarks/v4_2017_2025.json) after verifying exact continuity across all shared models.
@@ -30,7 +48,7 @@ V3 aggregates carry forward from [v4_2017_2025.json](benchmarks/v4_2017_2025.jso
 
 ## Full public-model comparison table
 
-All rows are paired on identical matches (8-week block-bootstrap 95% CIs; negative favors Alcaraz). Exact `V5 (D−2)` parity rows against every rival are stored in [v5_2017_2025.json](benchmarks/v5_2017_2025.json).
+All rows are paired on identical matches (8-week block-bootstrap 95% CIs; negative favors Alcaraz). Exact `V5 (D−2)` parity rows against every rival are stored in [v5_2017_2025.json](benchmarks/v5_2017_2025.json). Screened (unaligned) newcomers and commit-pinned code-audit exclusions live separately in [BENCHMARK_SCREENING.md](BENCHMARK_SCREENING.md).
 
 | Public model | Matches | Alcaraz 5.0 minus rival [95% CI] |
 |---|---|---:|
