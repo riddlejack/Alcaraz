@@ -289,2093 +289,462 @@
         {
           "text": "0",
           "reason": "date-offset bucket label (0 days, TML minus tennis-data) and zero-count sentinel"
+        },
+        {
+          "text": "16.3%",
+          "reason": "synthetic demo match-card retirement rate from data/sample_v5/expected_v5.json (p_incomplete_ab = 0.163267)"
         }
       ],
       "bindings": [
         {
-          "context": "| + boosted trees on results, rankings, and workload |",
-          "text": "0.6142",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_atp_p0_match_weighted|f4}}"
-        },
-        {
-          "context": "| + boosted trees on results, rankings, and workload |",
-          "text": "65.3%",
-          "value": "{{v4:ladder_2017_2025/winner_accuracy/overall/atp_p0/accuracy|pct1}}"
-        },
-        {
-          "context": "| + player traits and opponent-adjusted serve/return states |",
-          "text": "0.6077",
-          "value": "{{ladder:tours/ATP/pooled/log_loss_atp_p1_match_weighted|f4}}"
-        },
-        {
-          "context": "| + player traits and opponent-adjusted serve/return states |",
-          "text": "66.0%",
-          "value": "{{acc:tours/ATP/overall/atp_p1/accuracy|pct1}}"
-        },
-        {
-          "context": "| + qualifying, Challenger, and Futures history |",
-          "text": "0.6004",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_atp_full_tier_match_weighted|f4}}"
-        },
-        {
-          "context": "| + qualifying, Challenger, and Futures history |",
-          "text": "66.4%",
-          "value": "{{v4:ladder_2017_2025/winner_accuracy/overall/atp_full_tier/accuracy|pct1}}"
-        },
-        {
-          "context": "| + draw entry status and tournament level (V1) |",
-          "text": "0.5993",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_previous_match_weighted|f4}}"
-        },
-        {
-          "context": "| + draw entry status and tournament level (V1) |",
-          "text": "66.6%",
-          "value": "{{v4:ladder_2017_2025/winner_accuracy/overall/previous/accuracy|pct1}}"
-        },
-        {
-          "context": "| + averaged with an all-tier Kalman model (V2) |",
-          "text": "0.5961",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_v2_match_weighted|f4}}"
-        },
-        {
-          "context": "| + averaged with an all-tier Kalman model (V2) |",
-          "text": "66.9%",
-          "value": "{{v4:ladder_2017_2025/winner_accuracy/overall/v2/accuracy|pct1}}"
-        },
-        {
-          "context": "| + Kalman V2 and three-family unified model (V3) |",
-          "text": "0.5936",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_v3_match_weighted|f4}}"
-        },
-        {
-          "context": "| + Kalman V2 and three-family unified model (V3) |",
-          "text": "67.2%",
-          "value": "{{v4:ladder_2017_2025/winner_accuracy/overall/v3/accuracy|pct1}}"
-        },
-        {
-          "context": "| Pinnacle closing price, normalised |",
-          "text": "0.5890",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
-        },
-        {
-          "context": "| Pinnacle closing price, normalised |",
-          "text": "67.9%",
-          "value": "{{v4:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
-        },
-        {
-          "context": "| Closing market price, normalised |",
-          "text": "0.5786",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/market/ll|f4}}"
-        },
-        {
-          "context": "| Closing market price, normalised |",
-          "text": "69.7%",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/market/accuracy|pct1}}"
-        },
-        {
-          "context": "| Closing market price, normalised |",
-          "text": "0.5772",
-          "value": "{{b26:cohorts/priced_market_avg/models/market/ll|f4}}"
-        },
-        {
-          "context": "| Closing market price, normalised |",
-          "text": "70.4%",
-          "value": "{{b26:cohorts/priced_market_avg/models/market/accuracy|pct1}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "0.5924",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "−0.0011",
-          "value": "{{v4:ladder_2017_2025/contrasts/[contrast=v3_minus_current]/match_weighted_delta|neg|s4}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "25%",
-          "value": "{{v4:v4_summary/v3_to_pinnacle_gap_closed_pct|f0}}%"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "52%",
-          "value": "{{v4:v4_summary/v2_to_pinnacle_gap_closed_pct|f0}}%"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "9",
-          "value": "{{v4:ladder_2017_2025/contrasts/[contrast=v3_minus_current]/years|d}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "11",
-          "value": "{{v4:grand_total_2015_2025/years_negative_vs_v3|d}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "−0.0004",
-          "value": "{{v4:lockbox_2015_2016/delta_current_minus_v3|s4}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "2",
-          "value": "{{v4:lockbox_2015_2016/years_negative_vs_v3|d}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "−0.0012",
-          "value": "{{v4:val_2022_2025/delta_current_minus_v3|s4}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "[−0.0019, −0.0005]",
-          "value": "{{v4:val_2022_2025/interval_95_vs_v3|ci4}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "4",
-          "value": "{{v4:val_2022_2025/years_negative_vs_v3|d}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "−0.0075",
-          "value": "{{v4:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "**Alcaraz 4.0 (December 2026) —",
-          "text": "[−0.0093, −0.0058]",
-          "value": "{{v4:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "**Alcaraz 3.0 (December 2026) —",
-          "text": "0.5936",
-          "value": "{{v3:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
-        },
-        {
-          "context": "**Alcaraz 3.0 (December 2026) —",
-          "text": "−0.0026",
-          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/match_weighted_delta|neg|s4}}"
-        },
-        {
-          "context": "**Alcaraz 3.0 (December 2026) —",
-          "text": "36%",
-          "value": "{{v3:v3_summary/v2_to_pinnacle_gap_closed_pct|f0}}%"
-        },
-        {
-          "context": "**Alcaraz 3.0 (December 2026) —",
-          "text": "9",
-          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/years|d}}"
-        },
-        {
-          "context": "**Alcaraz 3.0 (December 2026) —",
-          "text": "−0.0036",
-          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/interval_upper|neg|s4}}"
-        },
-        {
-          "context": "**Alcaraz 3.0 (December 2026) —",
-          "text": "−0.0015",
-          "value": "{{v3:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/interval_lower|neg|s4}}"
-        },
-        {
-          "context": "**Alcaraz 3.0 (December 2026) —",
-          "text": "−0.0064",
-          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "**Alcaraz 3.0 (December 2026) —",
-          "text": "[−0.0081, −0.0047]",
-          "value": "{{v3:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "**Alcaraz V1–V2 (2026) —",
-          "text": "0.5993",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_previous_match_weighted|f4}}"
-        },
-        {
-          "context": "**Alcaraz V1–V2 (2026) —",
-          "text": "0.5961",
-          "value": "{{v4:ladder_2017_2025/pooled/log_loss_v2_match_weighted|f4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
+          "context": "Across 21,361 matches (2017–2025),",
           "text": "21,361",
           "value": "{{v5:ladder_2017_2025/pooled/n|int}}"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "90.5%",
-          "value": "{{v5:v5_summary/elo_to_pinnacle_gap_closed_pct_d2|f1}}%"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5924",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v5_d2_match_weighted|f4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5890",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "67.3%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "−0.0074",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "[−0.0091, −0.0058]",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "9",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/years_negative|d}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
+          "context": "Across 21,361 matches (2017–2025),",
           "text": "91.2%",
           "value": "{{v5:v5_summary/elo_to_pinnacle_gap_closed_pct_optc|f1}}%"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5922",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
+          "context": "Across 21,361 matches (2017–2025),",
+          "text": "90.5%",
+          "value": "{{v5:v5_summary/elo_to_pinnacle_gap_closed_pct_d2|f1}}%"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "55%",
-          "value": "{{v5:v5_summary/v2_to_pinnacle_gap_closed_pct_optc|f0}}%"
+          "context": "*The 16.3% retirement rate above",
+          "text": "3.0%",
+          "value": "{{v5haz:oos_2022_2025_match_level/tour/match_rate_pct|f1}}%"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5842",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/v4/ll|f4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5786",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/market/ll|f4}}"
-        },
-        {
-          "context": "the charts, tables, and architecture below reflect the current V5 release",
-          "text": "0.5961",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v2_match_weighted|f4}}"
-        },
-        {
-          "context": "the charts, tables, and architecture below reflect the current V5 release",
-          "text": "21,361",
-          "value": "{{v5:ladder_2017_2025/pooled/n|int}}"
-        },
-        {
-          "context": "the charts, tables, and architecture below reflect the current V5 release",
-          "text": "0.6249",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
-        },
-        {
-          "context": "the charts, tables, and architecture below reflect the current V5 release",
-          "text": "0.5922",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
-        },
-        {
-          "context": "the charts, tables, and architecture below reflect the current V5 release",
-          "text": "0.5890",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
-        },
-        {
-          "context": "![Top: ATP log loss built block by block on",
-          "text": "21,361",
-          "value": "{{v5:ladder_2017_2025/pooled/n|int}}"
-        },
-        {
-          "context": "### Step-by-step climb (",
-          "text": "21,361",
-          "value": "{{v5:ladder_2017_2025/pooled/n|int}}"
-        },
-        {
-          "context": "| + CatBoost-offset + Tour-LR-v2 on Kalman V2.5 (V4) |",
-          "text": "0.5924",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v4_match_weighted|f4}}"
-        },
-        {
-          "context": "| + CatBoost-offset + Tour-LR-v2 on Kalman V2.5 (V4) |",
-          "text": "67.2%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v4/accuracy|pct1}}"
-        },
-        {
-          "context": "| Alcaraz 5.0 (frozen spec + hygiene fixes, parity) |",
-          "text": "0.5924",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v5_d2_match_weighted|f4}}"
-        },
-        {
-          "context": "| Alcaraz 5.0 (frozen spec + hygiene fixes, parity) |",
-          "text": "67.3%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 (`Option C` same-event precedence)** |",
-          "text": "0.5922",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 (`Option C` same-event precedence)** |",
-          "text": "67.2%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | `D−2` |",
-          "text": "0.6249",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | `D−2` |",
-          "text": "64.4%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/elo/accuracy|pct1}}"
-        },
-        {
-          "context": "*Five-decimal detail for the top rungs:",
-          "text": "0.59242",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v4_match_weighted|f5}}"
-        },
-        {
-          "context": "*Five-decimal detail for the top rungs:",
-          "text": "0.59245",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v5_d2_match_weighted|f5}}"
-        },
-        {
-          "context": "*Five-decimal detail for the top rungs:",
-          "text": "0.59219",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_current_match_weighted|f5}}"
-        },
-        {
-          "context": "*Five-decimal detail for the top rungs:",
-          "text": "0.58903",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f5}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "+0.0000",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v5_d2_minus_v4]/match_weighted_delta|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "[−0.0002, +0.0003]",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v5_d2_minus_v4]/interval_95_block8|ci4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "67.3%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "67.2%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v4/accuracy|pct1}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "48.8%",
-          "value": "{{v5:v5_summary/precedence_coverage_2017_2025/pct_with_any_precedence|f1}}%"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0002",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v4]/match_weighted_delta|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "[−0.0009, +0.0005]",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v4]/interval_95_block8|ci4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "7",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v4]/years_negative|d}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "9",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v4]/years|d}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "4",
-          "value": "{{v5:val_2022_2025/years_negative_vs_v4|d}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.00035",
-          "value": "{{v5:val_2022_2025/delta_current_minus_v4|s5}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "[−0.0012, +0.0005]",
-          "value": "{{v5:val_2022_2025/interval_95_block8_vs_v4|ci4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0003",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v5_d2]/match_weighted_delta|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "[−0.0009, +0.0004]",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v5_d2]/interval_95_block8|ci4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "6",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v5_d2]/years_negative|d}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0039",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/match_weighted_delta|neg|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0053",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/interval_95_block8/1|neg|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0026",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v2_minus_current]/interval_95_block8/0|neg|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0071",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/match_weighted_delta|neg|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0087",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/interval_95_block8/1|neg|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0055",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=previous_minus_current]/interval_95_block8/0|neg|s4}}"
-        },
-        {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0014",
-          "value": "{{v5:v5_summary/v5_optc_minus_v3|s4}}"
-        },
-        {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "68.3%",
-          "value": "{{v5:sprint3_parity/splits/dev_2012_2019/pct_rows_with_precedence|f1}}%"
-        },
-        {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "69.3%",
-          "value": "{{v5:sprint3_parity/splits/audit_2021_2024/pct_rows_with_precedence|f1}}%"
-        },
-        {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "+0.91",
-          "value": "{{v5:sprint3_parity/splits/dev_2012_2019/gain_mnats|s2}}"
-        },
-        {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "[+0.05, +1.77]",
-          "value": "{{v5:sprint3_parity/splits/dev_2012_2019/ci95_mnats|ci2}}"
-        },
-        {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "20,351",
-          "value": "{{v5:sprint3_parity/splits/dev_2012_2019/n|int}}"
-        },
-        {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "+1.16",
-          "value": "{{v5:sprint3_parity/splits/audit_2021_2024/gain_mnats|s2}}"
-        },
-        {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "[+0.02, +2.30]",
-          "value": "{{v5:sprint3_parity/splits/audit_2021_2024/ci95_mnats|ci2}}"
-        },
-        {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "10,361",
-          "value": "{{v5:sprint3_parity/splits/audit_2021_2024/n|int}}"
-        },
-        {
-          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files & `D−2` timing",
-          "text": "21,521",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/n|int}}"
-        },
-        {
-          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files & `D−2` timing",
-          "text": "−0.0074",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [BuildOak](https://github.com/buildoak/tennis-xgboost-autoresearch) XGBoost, same files & `D−2` timing",
-          "text": "[−0.0091, −0.0058]",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| BuildOak XGBoost, same files *(V5 `Option C`)* |",
-          "text": "21,521",
-          "value": "{{v5:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/n|int}}"
-        },
-        {
-          "context": "| BuildOak XGBoost, same files *(V5 `Option C`)* |",
-          "text": "−0.0076",
-          "value": "{{v5:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| BuildOak XGBoost, same files *(V5 `Option C`)* |",
-          "text": "[−0.0095, −0.0059]",
-          "value": "{{v5:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| BuildOak as released, its own data and setup",
-          "text": "21,521",
-          "value": "{{v5:buildoak_released/current/y2017_2025/n|int}}"
-        },
-        {
-          "context": "| BuildOak as released, its own data and setup",
-          "text": "−0.0121",
-          "value": "{{v5:buildoak_released/current/y2017_2025/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| BuildOak as released, its own data and setup",
-          "text": "[−0.0143, −0.0099]",
-          "value": "{{v5:buildoak_released/current/y2017_2025/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season",
-          "text": "18,888",
-          "value": "{{v5:catboost_walk_forward/current/n|int}}"
-        },
-        {
-          "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season",
-          "text": "−0.0160",
-          "value": "{{v5:catboost_walk_forward/current/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [tennis-ai](https://github.com/hikmatazimzade/tennis-ai) CatBoost, refitted each season",
-          "text": "[−0.0193, −0.0126]",
-          "value": "{{v5:catboost_walk_forward/current/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| tennis-ai CatBoost given our lower-tier files",
-          "text": "18,888",
-          "value": "{{v5:catboost_lower_tier/current/y2017_2024/n|int}}"
-        },
-        {
-          "context": "| tennis-ai CatBoost given our lower-tier files",
-          "text": "−0.0123",
-          "value": "{{v5:catboost_lower_tier/current/y2017_2024/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| tennis-ai CatBoost given our lower-tier files",
-          "text": "[−0.0148, −0.0097]",
-          "value": "{{v5:catboost_lower_tier/current/y2017_2024/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack",
-          "text": "13,883",
-          "value": "{{v5:stack/current/n|int}}"
-        },
-        {
-          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack",
-          "text": "−0.0118",
-          "value": "{{v5:stack/current/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [tennis_elo](https://github.com/yaobviously/tennis_elo) ridge and LightGBM stack",
-          "text": "[−0.0147, −0.0091]",
-          "value": "{{v5:stack/current/interval_95_block8/log_loss|ci4}}"
-        },
-        {
-          "context": "| Five Elo and ranking baselines (",
-          "text": "21,521",
-          "value": "{{v5:baselines/current/k32_pooled/n|int}}"
-        },
-        {
-          "context": "| Five Elo and ranking baselines (",
-          "text": "−0.0312",
-          "value": "{{v5:baselines/current/k32_pooled/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| Five Elo and ranking baselines (",
-          "text": "−0.0414",
-          "value": "{{v5:baselines/current/rank_logistic/difference/log_loss|s4}}"
-        },
-        {
-          "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula",
-          "text": "5,270",
-          "value": "{{v5:uts_ingram_derived/rows|int}}"
-        },
-        {
-          "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula",
-          "text": "−0.0336",
-          "value": "{{v5:uts_ingram_derived/current_minus_uts|s4}}"
-        },
-        {
-          "context": "| [Ultimate Tennis Statistics](https://github.com/mcekovic/tennis-crystal-ball) formula",
-          "text": "±0.0091",
-          "value": "±{{v5:uts_ingram_derived/current_minus_uts_bound|f4}}"
-        },
-        {
-          "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based)",
-          "text": "5,270",
-          "value": "{{v5:uts_ingram_derived/rows|int}}"
-        },
-        {
-          "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based)",
-          "text": "−0.0531",
-          "value": "{{v5:uts_ingram_derived/current_minus_ingram|s4}}"
-        },
-        {
-          "context": "| [Ingram's Bayesian point model](https://github.com/martiningram/tennis_bayes_point_based)",
-          "text": "±0.0107",
-          "value": "±{{v5:uts_ingram_derived/current_minus_ingram_bound|f4}}"
-        },
-        {
-          "context": "![Alcaraz 5.0 (D−2 parity) minus BuildOak on the same files",
-          "text": "21,521",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/n|int}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "9,068",
-          "value": "{{v5props:n_train_2017_2021|int}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "8,488",
-          "value": "{{v5props:n_oos_2022_2025|int}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "0.6446",
-          "value": "{{v5props:targets/BO3_any_tb/models_oos/PLATT_GH_FULL_OPTC/log_loss|f4}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "0.6450",
-          "value": "{{v5props:targets/BO3_any_tb/models_oos/PLATT_GH_FULL_D2/log_loss|f4}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "−0.0004",
-          "value": "{{v5props:targets/BO3_any_tb/optc_minus_d2_log_loss|s4}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "[−0.0007, −0.0001]",
-          "value": "{{v5props:targets/BO3_any_tb/optc_minus_d2_ci95_block8|ci4}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "0.6663",
-          "value": "{{v5props:targets/BO3_any_tb/models_oos/BASE_RATE/log_loss|f4}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "0.6718",
-          "value": "{{v5props:targets/BO3_o21.5/models_oos/PLATT_GH_FULL_OPTC/log_loss|f4}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "0.6797",
-          "value": "{{v5props:targets/BO3_o22.5/models_oos/PLATT_GH_FULL_OPTC/log_loss|f4}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "0.6688",
-          "value": "{{v5props:targets/BO3_o23.5/models_oos/PLATT_GH_FULL_OPTC/log_loss|f4}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "4.98",
-          "value": "{{v5props:e_games_oos/calibrated_mae|f2}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "23.7",
-          "value": "{{v5props:e_games_oos/calibrated_mean_pred|f1}}"
-        },
-        {
-          "context": "**BO3 props (`PLATT(GH_FULL)` + `Option C`,",
-          "text": "23.6",
-          "value": "{{v5props:e_games_oos/mean_actual|f1}}"
-        },
-        {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "54,017",
-          "value": "{{v5haz:oos_2022_2025_match_level/all/n_matches|int}}"
-        },
-        {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "108,034",
-          "value": "{{v5haz:oos_2022_2025_internal_side_level/all/n_sides|int}}"
-        },
-        {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "0.643",
-          "value": "{{v5haz:oos_2022_2025_internal_side_level/all/auc|f3}}"
-        },
-        {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "0.640",
-          "value": "{{v5haz:oos_2022_2025_internal_side_level/tour/auc|f3}}"
-        },
-        {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "1.007",
-          "value": "{{v5haz:oos_2022_2025_internal_side_level/tour/cal_slope|f3}}"
-        },
-        {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "0.607",
-          "value": "{{v5haz:oos_2022_2025_match_level/all/auc|f3}}"
-        },
-        {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "0.580",
-          "value": "{{v5haz:oos_2022_2025_match_level/tour/auc|f3}}"
-        },
-        {
-          "context": "**CatBoost-offset (`0.50`):**",
-          "text": "0.5925",
-          "value": "{{v5:v5_summary/standalone_legs_2017_2025_optc/catboost_offset|f4}}"
-        },
-        {
-          "context": "**Tour-LR-v2 (`0.25`):**",
-          "text": "0.5925",
-          "value": "{{v5:v5_summary/standalone_legs_2017_2025_optc/tour_lr_v2|f4}}"
-        },
-        {
-          "context": "**QualFreeHGB (`0.25`):**",
-          "text": "0.5948",
-          "value": "{{v5:v5_summary/standalone_legs_2017_2025_optc/hgb|f4}}"
-        },
-        {
-          "context": "Combines trailing-3-season calibrated logits",
-          "text": "1.007",
-          "value": "{{v5:ladder_2017_2025/calibration/current/slope|f3}}"
-        },
-        {
-          "context": "**Main-tour moneylines hit an information boundary:**",
-          "text": "55%",
-          "value": "{{v5:v5_summary/v2_to_pinnacle_gap_closed_pct_optc|f0}}%"
-        },
-        {
-          "context": "**Main-tour moneylines hit an information boundary:**",
-          "text": "+0.0032",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/match_weighted_delta|s4}}"
-        },
-        {
-          "context": "**Main-tour moneylines hit an information boundary:**",
-          "text": "[+0.0015, +0.0048]",
-          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_95_block8|ci4}}"
-        },
-        {
-          "context": "**Main-tour moneylines hit an information boundary:**",
-          "text": "67.2%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
-        },
-        {
-          "context": "**Main-tour moneylines hit an information boundary:**",
-          "text": "67.9%",
-          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
-        },
-        {
-          "context": "**Retirement-hazard rules:**",
-          "text": "18.4%",
-          "value": "{{v5haz:base_rates_2015_2025/tour_bo3/frac_before_set1|pct1}}"
-        },
-        {
-          "context": "**Alcaraz 5.0 (December 2026) —",
-          "text": "0.5924",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v5_d2_match_weighted|f4}}"
-        },
-        {
-          "context": "**Alcaraz 5.0 (December 2026) —",
-          "text": "0.5922",
-          "value": "{{v5:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
-        },
-        {
-          "context": "**Alcaraz 5.0 (December 2026) —",
+          "context": "Lower log loss is better (a coin flip is 0.693).",
           "text": "+0.0032",
           "value": "{{v5:v5_summary/v5_optc_minus_pinnacle|s4}}"
         },
         {
-          "context": "**Alcaraz 5.0 (December 2026) —",
-          "text": "+0.0034",
-          "value": "{{v5:v5_summary/v5_d2_minus_pinnacle|s4}}"
+          "context": "Lower log loss is better (a coin flip is 0.693).",
+          "text": "[+0.0015, +0.0048]",
+          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_pinnacle_normalised]/interval_95_block8|ci4}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "+0.0021",
-          "value": "{{cur:fair_buildoak/y2017_2024/current_vs_fair_buildoak/y2024/difference/log_loss|s4}}"
+          "context": "### Step-by-step climb (21,361 matches",
+          "text": "21,361",
+          "value": "{{v5:ladder_2017_2025/pooled/n|int}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "[−0.0016, +0.0060]",
-          "value": "{{cur:fair_buildoak/y2017_2024/current_vs_fair_buildoak/y2024/interval_95_block8/log_loss|ci4}}"
+          "context": "| Elo ratings only | 0.6249 |",
+          "text": "0.6249",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_elo_match_weighted|f4}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "−0.0050",
-          "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
+          "context": "| Elo ratings only | 0.6249 |",
+          "text": "64.4%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/elo/accuracy|pct1}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "[−0.0111, +0.0008]",
-          "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
+          "context": "| + boosted trees (results, rankings, workload) |",
+          "text": "0.6142",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_atp_p0_match_weighted|f4}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "−0.0062",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
+          "context": "| + boosted trees (results, rankings, workload) |",
+          "text": "65.3%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/atp_p0/accuracy|pct1}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "[−0.0110, −0.0018]",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
+          "context": "| + opponent-adjusted serve/return states |",
+          "text": "0.6077",
+          "value": "{{ladder:tours/ATP/pooled/log_loss_atp_p1_match_weighted|f4}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "2,559",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2025/n|int}}"
+          "context": "| + opponent-adjusted serve/return states |",
+          "text": "66.0%",
+          "value": "{{acc:tours/ATP/overall/atp_p1/accuracy|pct1}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "−0.0037",
-          "value": "{{cur:fair_buildoak/registered/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
+          "context": "| + qualifying, Challenger, and Futures |",
+          "text": "0.6004",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_atp_full_tier_match_weighted|f4}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "−0.0038",
-          "value": "{{cur:fair_buildoak/corrected/current_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
+          "context": "| + qualifying, Challenger, and Futures |",
+          "text": "66.4%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/atp_full_tier/accuracy|pct1}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "−0.0045",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/annual_log_loss/2024|s4}}"
+          "context": "| + entry status and level (V1) |",
+          "text": "0.5993",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_previous_match_weighted|f4}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "−0.0107",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2025/difference/log_loss|s4}}"
+          "context": "| + entry status and level (V1) |",
+          "text": "66.6%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/previous/accuracy|pct1}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "[−0.0162, −0.0060]",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2025/interval_95_block8/log_loss|ci4}}"
+          "context": "| + all-tier Kalman blend (V2) |",
+          "text": "0.5961",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v2_match_weighted|f4}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
-          "text": "−0.0074",
-          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
+          "context": "| + all-tier Kalman blend (V2) |",
+          "text": "66.9%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v2/accuracy|pct1}}"
         },
         {
-          "context": "Earlier 2024–2025 BuildOak corrections",
+          "context": "| + Kalman V2, three-family model (V3) |",
+          "text": "0.5936",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v3_match_weighted|f4}}"
+        },
+        {
+          "context": "| + Kalman V2, three-family model (V3) |",
+          "text": "67.2%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v3/accuracy|pct1}}"
+        },
+        {
+          "context": "| + CatBoost-offset + Tour-LR-v2 (V4) |",
+          "text": "0.5924",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v4_match_weighted|f4}}"
+        },
+        {
+          "context": "| + CatBoost-offset + Tour-LR-v2 (V4) |",
+          "text": "67.2%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v4/accuracy|pct1}}"
+        },
+        {
+          "context": "| Alcaraz 5.0 (`D−2` parity) |",
+          "text": "0.5924",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_v5_d2_match_weighted|f4}}"
+        },
+        {
+          "context": "| Alcaraz 5.0 (`D−2` parity) |",
+          "text": "67.3%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/v5_d2/accuracy|pct1}}"
+        },
+        {
+          "context": "| **Alcaraz 5.0 (`Option C` precedence)** |",
+          "text": "0.5922",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_current_match_weighted|f4}}"
+        },
+        {
+          "context": "| **Alcaraz 5.0 (`Option C` precedence)** |",
+          "text": "67.2%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/current/accuracy|pct1}}"
+        },
+        {
+          "context": "| Pinnacle closing, normalised |",
+          "text": "0.5890",
+          "value": "{{v5:ladder_2017_2025/pooled/log_loss_pinnacle_normalised_match_weighted|f4}}"
+        },
+        {
+          "context": "| Pinnacle closing, normalised |",
+          "text": "67.9%",
+          "value": "{{v5:ladder_2017_2025/winner_accuracy/overall/pinnacle_normalised/accuracy|pct1}}"
+        },
+        {
+          "context": "On `D−2` parity, V5 ties V4 within noise",
+          "text": "+0.0000",
+          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v5_d2_minus_v4]/match_weighted_delta|s4}}"
+        },
+        {
+          "context": "On `D−2` parity, V5 ties V4 within noise",
+          "text": "[−0.0002, +0.0003]",
+          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=v5_d2_minus_v4]/interval_95_block8|ci4}}"
+        },
+        {
+          "context": "On `D−2` parity, V5 ties V4 within noise",
+          "text": "−0.0003",
+          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v5_d2]/match_weighted_delta|s4}}"
+        },
+        {
+          "context": "On `D−2` parity, V5 ties V4 within noise",
+          "text": "[−0.0009, +0.0004]",
+          "value": "{{v5:ladder_2017_2025/contrasts/[contrast=current_minus_v5_d2]/interval_95_block8|ci4}}"
+        },
+        {
+          "context": "Paired on identical matches (negative favors Alcaraz).",
           "text": "9",
           "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/years_negative|d}}"
         },
         {
-          "context": "**What did not work:**",
-          "text": "110",
-          "value": "{{tune:systems/tune01/menu/candidates|d}}"
+          "context": "| [BuildOak](",
+          "text": "21,521",
+          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/n|int}}"
         },
         {
-          "context": "**What did not work:**",
-          "text": "−0.0000",
-          "value": "{{tune:contrast_tune01_minus_arm0/difference/match_weighted/log_loss|s4}}"
+          "context": "| [BuildOak](",
+          "text": "−0.0074",
+          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/difference/log_loss|s4}}"
         },
         {
-          "context": "**What did not work:**",
-          "text": "[−0.0004, +0.0003]",
-          "value": "{{tune:contrast_tune01_minus_arm0/intervals_95/log_loss/8|ci4}}"
+          "context": "| [BuildOak](",
+          "text": "[−0.0091, −0.0058]",
+          "value": "{{v5:fair_buildoak/corrected/v5_d2_vs_fair_buildoak/y2017_2025/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "**What did not work:**",
-          "text": "145",
-          "value": "{{ladder:research_degrees_of_freedom/leaderboard_entries|d}}"
+          "context": "| [tennis-ai](",
+          "text": "18,888",
+          "value": "{{v5:catboost_lower_tier/current/y2017_2024/n|int}}"
         },
         {
-          "context": "**What did not work:**",
-          "text": "133",
-          "value": "{{ladder:research_degrees_of_freedom/experiment_ledger_entries|d}}"
+          "context": "| [tennis-ai](",
+          "text": "−0.0123",
+          "value": "{{v5:catboost_lower_tier/current/y2017_2024/difference/log_loss|s4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "4,799",
-          "value": "{{v5:lockbox_2015_2016/n|int}}"
+          "context": "| [tennis-ai](",
+          "text": "[−0.0148, −0.0097]",
+          "value": "{{v5:catboost_lower_tier/current/y2017_2024/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "+0.0004",
-          "value": "{{v5:lockbox_2015_2016/delta_v5_d2_minus_v4|s4}}"
+          "context": "| [tennis_elo](",
+          "text": "13,883",
+          "value": "{{v5:stack/current/n|int}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "[+0.0001, +0.0007]",
-          "value": "{{v5:lockbox_2015_2016/interval_95_block8_d2_vs_v4|ci4}}"
+          "context": "| [tennis_elo](",
+          "text": "−0.0118",
+          "value": "{{v5:stack/current/difference/log_loss|s4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "0",
-          "value": "{{v5:lockbox_2015_2016/years_negative_d2_vs_v4|d}}"
+          "context": "| [tennis_elo](",
+          "text": "[−0.0147, −0.0091]",
+          "value": "{{v5:stack/current/interval_95_block8/log_loss|ci4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "+0.0002",
-          "value": "{{v5:lockbox_2015_2016/delta_current_minus_v4|s4}}"
+          "context": "| Five Elo and ranking",
+          "text": "21,521",
+          "value": "{{v5:baselines/current/k32_pooled/n|int}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "[−0.0010, +0.0014]",
-          "value": "{{v5:lockbox_2015_2016/interval_95_block8_vs_v4|ci4}}"
+          "context": "| Five Elo and ranking",
+          "text": "−0.0312",
+          "value": "{{v5:baselines/current/k32_pooled/difference/log_loss|s4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "11",
-          "value": "{{v5:grand_total_2015_2025/years|len|d}}"
+          "context": "| Five Elo and ranking",
+          "text": "−0.0414",
+          "value": "{{v5:baselines/current/rank_logistic/difference/log_loss|s4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "26,160",
-          "value": "{{v5:grand_total_2015_2025/n|int}}"
+          "context": "| [UTS](",
+          "text": "5,270",
+          "value": "{{v5:uts_ingram_derived/rows|int}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "3",
-          "value": "{{v5:grand_total_2015_2025/years_negative_d2_vs_v4|d}}"
+          "context": "| [UTS](",
+          "text": "−0.0336",
+          "value": "{{v5:uts_ingram_derived/current_minus_uts|s4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "+0.0001",
-          "value": "{{v5:grand_total_2015_2025/delta_v5_d2_minus_v4|s4}}"
+          "context": "| [UTS](",
+          "text": "−0.0531",
+          "value": "{{v5:uts_ingram_derived/current_minus_ingram|s4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "−0.0001",
-          "value": "{{v5:grand_total_2015_2025/delta_current_minus_v4|s4}}"
+          "context": "On 2022–2025 out-of-sample tests,",
+          "text": "0.6446",
+          "value": "{{v5props:targets/BO3_any_tb/models_oos/PLATT_GH_FULL_OPTC/log_loss|f4}}"
         },
         {
-          "context": "**Honest `D−2` vs `Option C` readout:**",
-          "text": "[−0.0008, +0.0005]",
-          "value": "{{v5:grand_total_2015_2025/interval_95_block8_vs_v4|ci4}}"
+          "context": "On 2022–2025 out-of-sample tests,",
+          "text": "0.6663",
+          "value": "{{v5props:targets/BO3_any_tb/models_oos/BASE_RATE/log_loss|f4}}"
         },
         {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "2.08",
-          "value": "{{v5:sprint3_parity/splits/dev_2012_2019/t|f2}}"
+          "context": "On 2022–2025 out-of-sample tests,",
+          "text": "4.98",
+          "value": "{{v5props:e_games_oos/calibrated_mae|f2}}"
         },
         {
-          "context": "**Where `Option C` helps (tournament-end clock;",
-          "text": "2.01",
-          "value": "{{v5:sprint3_parity/splits/audit_2021_2024/t|f2}}"
+          "context": "On 2022–2025 out-of-sample tests,",
+          "text": "8,488",
+          "value": "{{v5props:n_oos_2022_2025|int}}"
         },
         {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "0.881",
-          "value": "{{v5haz:oos_2022_2025_match_level/all/cal_slope|f3}}"
+          "context": "On 2022–2025 out-of-sample tests,",
+          "text": "0.607",
+          "value": "{{v5haz:oos_2022_2025_match_level/all/auc|f3}}"
         },
         {
-          "context": "**Match completion / settlement risk (`I20`,",
-          "text": "0.748",
-          "value": "{{v5haz:oos_2022_2025_match_level/tour/cal_slope|f3}}"
+          "context": "On 2022–2025 out-of-sample tests,",
+          "text": "0.580",
+          "value": "{{v5haz:oos_2022_2025_match_level/tour/auc|f3}}"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
+          "context": "On 2022–2025 out-of-sample tests,",
+          "text": "54,017",
+          "value": "{{v5haz:oos_2022_2025_match_level/all/n_matches|int}}"
+        },
+        {
+          "context": "| Model (frozen weights) |",
           "text": "1,158",
           "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/n|int}}"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5824",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/ll|f4}}"
+          "context": "| Model (frozen weights) |",
+          "text": "471",
+          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/n|int}}"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "89.1%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/pct_elo_to_mkt_closed|f1}}%"
+          "context": "| Model (frozen weights) |",
+          "text": "784",
+          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/n|int}}"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "69.9%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5847",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "82.5%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/pct_elo_to_mkt_closed|f1}}%"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "69.8%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/accuracy|pct1}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
+          "context": "| Model (frozen weights) |",
           "text": "2,540",
           "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/n|int}}"
         },
         {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5963",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.5977",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.6277",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/elo/ll|f4}}"
-        },
-        {
-          "context": "| Model (frozen prior to 2026) |",
-          "text": "1,158",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/n|int}}"
-        },
-        {
-          "context": "| Model (frozen prior to 2026) |",
-          "text": "1,252",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/n|int}}"
-        },
-        {
-          "context": "| Model (frozen prior to 2026) |",
-          "text": "1,278",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/all_completed_sackmann/n|int}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | 0.6134",
+          "context": "| Elo ratings only | 0.6134 |",
           "text": "0.6134",
           "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/elo/ll|f4}}"
         },
         {
-          "context": "| Elo ratings only, no fitting | 0.6134",
-          "text": "67.1%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/elo/accuracy|pct1}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | 0.6134",
-          "text": "0.6140",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/elo/ll|f4}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | 0.6134",
-          "text": "66.9%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/elo/accuracy|pct1}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | 0.6134",
-          "text": "0.6176",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/all_completed_sackmann/models/elo/ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.6022",
-          "text": "0.6022",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.6022",
-          "text": "66.8%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/k25_bo/accuracy|pct1}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.6022",
-          "text": "0.6005",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.6022",
-          "text": "67.0%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/k25_bo/accuracy|pct1}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.6022",
-          "text": "0.6053",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/all_completed_sackmann/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Alcaraz 3.0 (frozen, `blind_2026.json`) |",
-          "text": "0.5843",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/v3/ll|f4}}"
-        },
-        {
-          "context": "| Alcaraz 3.0 (frozen, `blind_2026.json`) |",
-          "text": "69.6%",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/v3/accuracy|pct1}}"
-        },
-        {
-          "context": "| Alcaraz 3.0 (frozen, `blind_2026.json`) |",
-          "text": "0.5823",
-          "value": "{{b26:cohorts/priced_market_avg/models/v3/ll|f4}}"
-        },
-        {
-          "context": "| Alcaraz 3.0 (frozen, `blind_2026.json`) |",
-          "text": "69.9%",
-          "value": "{{b26:cohorts/priced_market_avg/models/v3/accuracy|pct1}}"
-        },
-        {
-          "context": "| Alcaraz 3.0 (frozen, `blind_2026.json`) |",
-          "text": "0.5873",
-          "value": "{{b26:cohorts/all_completed_sackmann/models/v3/ll|f4}}"
-        },
-        {
-          "context": "| Alcaraz 4.0 (frozen, `blind_2026.json`) |",
-          "text": "0.5842",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/v4/ll|f4}}"
-        },
-        {
-          "context": "| Alcaraz 4.0 (frozen, `blind_2026.json`) |",
-          "text": "69.7%",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/v4/accuracy|pct1}}"
-        },
-        {
-          "context": "| Alcaraz 4.0 (frozen, `blind_2026.json`) |",
-          "text": "0.5825",
-          "value": "{{b26:cohorts/priced_market_avg/models/v4/ll|f4}}"
-        },
-        {
-          "context": "| Alcaraz 4.0 (frozen, `blind_2026.json`) |",
-          "text": "70.0%",
-          "value": "{{b26:cohorts/priced_market_avg/models/v4/accuracy|pct1}}"
-        },
-        {
-          "context": "| Alcaraz 4.0 (frozen, `blind_2026.json`) |",
-          "text": "0.5872",
-          "value": "{{b26:cohorts/all_completed_sackmann/models/v4/ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2` (`6df41b3`, `OptC` weights, no prec.)** |",
-          "text": "0.5824",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2` (`6df41b3`, `OptC` weights, no prec.)** |",
-          "text": "69.9%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2` (`6df41b3`, `OptC` weights, no prec.)** |",
-          "text": "0.5811",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2` (`6df41b3`, `OptC` weights, no prec.)** |",
-          "text": "70.1%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2` (`6df41b3`, `OptC` weights, no prec.)** |",
-          "text": "0.5859",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/all_completed_sackmann/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C` (`6df41b3`)** |",
-          "text": "0.5847",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C` (`6df41b3`)** |",
-          "text": "69.8%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C` (`6df41b3`)** |",
-          "text": "0.5828",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C` (`6df41b3`)** |",
-          "text": "70.1%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/v5_optc/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C` (`6df41b3`)** |",
-          "text": "0.5876",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/all_completed_sackmann/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "*Exact same `tennis-data` closing rows",
-          "text": "0.6132",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/elo/ll|f4}}"
-        },
-        {
-          "context": "*Exact same `tennis-data` closing rows",
-          "text": "0.6026",
-          "value": "{{b26:cohorts/priced_betfair_exchange/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Model (same frozen `2025-12-30` weights) |",
-          "text": "471",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/n|int}}"
-        },
-        {
-          "context": "| Model (same frozen `2025-12-30` weights) |",
-          "text": "470",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/n|int}}"
-        },
-        {
-          "context": "| Model (same frozen `2025-12-30` weights) |",
-          "text": "784",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/n|int}}"
-        },
-        {
-          "context": "| Model (same frozen `2025-12-30` weights) |",
-          "text": "1,262",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/n|int}}"
-        },
-        {
-          "context": "| Model (same frozen `2025-12-30` weights) |",
-          "text": "2,540",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/n|int}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | 0.6398",
+          "context": "| Elo ratings only | 0.6134 |",
           "text": "0.6398",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/elo/ll|f4}}"
         },
         {
-          "context": "| Elo ratings only, no fitting | 0.6398",
-          "text": "0.6409",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/elo_ll|f4}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | 0.6398",
+          "context": "| Elo ratings only | 0.6134 |",
           "text": "0.6317",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/models/elo/ll|f4}}"
         },
         {
-          "context": "| Elo ratings only, no fitting | 0.6398",
-          "text": "0.6378",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/models/elo/ll|f4}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | 0.6398",
-          "text": "63.9%",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/models/elo/accuracy|pct1}}"
-        },
-        {
-          "context": "| Elo ratings only, no fitting | 0.6398",
+          "context": "| Elo ratings only | 0.6134 |",
           "text": "0.6277",
           "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/elo/ll|f4}}"
         },
         {
-          "context": "| Elo ratings only, no fitting | 0.6398",
-          "text": "65.2%",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/elo/accuracy|pct1}}"
+          "context": "| Kalman V2.5 standalone |",
+          "text": "0.6022",
+          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/k25_bo/ll|f4}}"
         },
         {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.5997",
+          "context": "| Kalman V2.5 standalone |",
           "text": "0.5997",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/k25_bo/ll|f4}}"
         },
         {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.5997",
-          "text": "0.6006",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/k25_bo_ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.5997",
+          "context": "| Kalman V2.5 standalone |",
           "text": "0.6165",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/models/k25_bo/ll|f4}}"
         },
         {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.5997",
-          "text": "0.6112",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.5997",
-          "text": "65.5%",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/models/k25_bo/accuracy|pct1}}"
-        },
-        {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.5997",
+          "context": "| Kalman V2.5 standalone |",
           "text": "0.6082",
           "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/k25_bo/ll|f4}}"
         },
         {
-          "context": "| Kalman V2.5 standalone (BO3/BO5) | 0.5997",
-          "text": "66.0%",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/k25_bo/accuracy|pct1}}"
+          "context": "| Alcaraz 4.0 (`6efc649`) |",
+          "text": "0.5842",
+          "value": "{{b26:cohorts/priced_betfair_exchange/models/v4/ll|f4}}"
         },
         {
-          "context": "| **Alcaraz 5.0 `D−2`** |",
+          "context": "| **V5 `v5_d2` (no prec.)** |",
+          "text": "0.5824",
+          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/ll|f4}}"
+        },
+        {
+          "context": "| **V5 `v5_d2` (no prec.)** |",
           "text": "0.5976",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/v5_d2/ll|f4}}"
         },
         {
-          "context": "| **Alcaraz 5.0 `D−2`** |",
-          "text": "66.9%",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2`** |",
-          "text": "0.5985",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/v5_d2_ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2`** |",
+          "context": "| **V5 `v5_d2` (no prec.)** |",
           "text": "0.6104",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/models/v5_d2/ll|f4}}"
         },
         {
-          "context": "| **Alcaraz 5.0 `D−2`** |",
-          "text": "0.6069",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2`** |",
-          "text": "65.8%",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/models/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `D−2`** |",
+          "context": "| **V5 `v5_d2` (no prec.)** |",
           "text": "0.5963",
           "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_d2/ll|f4}}"
         },
         {
-          "context": "| **Alcaraz 5.0 `D−2`** |",
-          "text": "67.7%",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_d2/accuracy|pct1}}"
+          "context": "| **V5 `v5_optc`** |",
+          "text": "0.5847",
+          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/ll|f4}}"
         },
         {
-          "context": "| **Alcaraz 5.0 `Option C`** |",
+          "context": "| **V5 `v5_optc`** |",
           "text": "0.5985",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/v5_optc/ll|f4}}"
         },
         {
-          "context": "| **Alcaraz 5.0 `Option C`** |",
-          "text": "67.5%",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/v5_optc/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C`** |",
-          "text": "0.5994",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/v5_optc_ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C`** |",
+          "context": "| **V5 `v5_optc`** |",
           "text": "0.6113",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/models/v5_optc/ll|f4}}"
         },
         {
-          "context": "| **Alcaraz 5.0 `Option C`** |",
-          "text": "0.6078",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C`** |",
-          "text": "65.9%",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/models/v5_optc/accuracy|pct1}}"
-        },
-        {
-          "context": "| **Alcaraz 5.0 `Option C`** |",
+          "context": "| **V5 `v5_optc`** |",
           "text": "0.5977",
           "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_optc/ll|f4}}"
         },
         {
-          "context": "| **Alcaraz 5.0 `Option C`** |",
-          "text": "67.8%",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_optc/accuracy|pct1}}"
+          "context": "| Betfair Exchange closing |",
+          "text": "0.5786",
+          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/market/ll|f4}}"
         },
         {
-          "context": "| Betfair Exchange closing, normalised |",
+          "context": "| Betfair Exchange closing |",
           "text": "0.6127",
           "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/market/ll|f4}}"
         },
         {
-          "context": "| Betfair Exchange closing, normalised |",
-          "text": "65.6%",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/market/accuracy|pct1}}"
-        },
-        {
-          "context": "| Betfair Exchange closing, normalised |",
-          "text": "0.6100",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/mkt_ll|f4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "1,158",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/n|int}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "21",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/weeks|d}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "−0.0310",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/contrasts/v5_d2_minus_elo/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "[−0.0490, −0.0135]",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/contrasts/v5_d2_minus_elo/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "89.1%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/pct_elo_to_mkt_closed|f1}}%"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
+          "context": "- **No win over the closing line.**",
           "text": "+0.0038",
           "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/contrasts/v5_d2_minus_mkt/delta|s4}}"
         },
         {
-          "context": "**Tranche 1 vs closing line and V4:**",
+          "context": "- **No win over the closing line.**",
           "text": "[−0.0048, +0.0128]",
           "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/contrasts/v5_d2_minus_mkt/ci95|ci4}}"
         },
         {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "−0.0017",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/reference_v4_v3_aggregate_from_blind_2026/v5_d2_minus_v4_agg|s4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "82.5%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/pct_elo_to_mkt_closed|f1}}%"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "+0.0061",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/contrasts/v5_optc_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "[−0.0023, +0.0140]",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/contrasts/v5_optc_minus_mkt/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "+0.0005",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/reference_v4_v3_aggregate_from_blind_2026/v5_optc_minus_v4_agg|s4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "1,252",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/n|int}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "23",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/weeks|d}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "89.5%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/v5_d2/pct_elo_to_mkt_closed|f1}}%"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "+0.0039",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/contrasts/v5_d2_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "[−0.0040, +0.0118]",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/contrasts/v5_d2_minus_mkt/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "−0.0014",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/reference_v4_v3_aggregate_from_blind_2026/v5_d2_minus_v4_agg|s4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "84.7%",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/models/v5_optc/pct_elo_to_mkt_closed|f1}}%"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "+0.0056",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/contrasts/v5_optc_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "[−0.0019, +0.0126]",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/contrasts/v5_optc_minus_mkt/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 1 vs closing line and V4:**",
-          "text": "+0.0004",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_market_avg/reference_v4_v3_aggregate_from_blind_2026/v5_optc_minus_v4_agg|s4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "+0.0017",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/all_completed_sackmann/contrasts/v5_optc_minus_v5_d2/delta|s4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "[−0.0013, +0.0046]",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/all_completed_sackmann/contrasts/v5_optc_minus_v5_d2/ci95|ci4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "1,278",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/all_completed_sackmann/n|int}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "+0.0009",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/contrasts/v5_optc_minus_v5_d2/delta|s4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "[−0.0016, +0.0032]",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/contrasts/v5_optc_minus_v5_d2/ci95|ci4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "1,262",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/n|int}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "+0.0013",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_optc_minus_v5_d2/delta|s4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "[−0.0006, +0.0032]",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_optc_minus_v5_d2/ci95|ci4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "2,540",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/n|int}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "46",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/weeks|d}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "67.8%",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_optc/accuracy|pct1}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "67.7%",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_d2/accuracy|pct1}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "−0.0313",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_d2_minus_elo/delta|s4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "[−0.0433, −0.0193]",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_d2_minus_elo/ci95|ci4}}"
-        },
-        {
-          "context": "**Honest `Option C` vs `D−2` readout on 2026:**",
-          "text": "−0.0300",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_optc_minus_elo/delta|s4}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "2,055",
-          "value": "{{b26v5:props_2026/full_year_2026/n|int}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.6526",
-          "value": "{{b26v5:props_2026/full_year_2026/targets/BO3_any_tb/platt_gh_full_optc/log_loss|f4}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.6528",
-          "value": "{{b26v5:props_2026/full_year_2026/targets/BO3_any_tb/platt_gh_full_d2/log_loss|f4}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.6767",
-          "value": "{{b26v5:props_2026/full_year_2026/targets/BO3_any_tb/base_rate_prior/log_loss|f4}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.6716",
-          "value": "{{b26v5:props_2026/full_year_2026/targets/BO3_o21.5/platt_gh_full_optc/log_loss|f4}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.6780",
-          "value": "{{b26v5:props_2026/full_year_2026/targets/BO3_o22.5/platt_gh_full_optc/log_loss|f4}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.6694",
-          "value": "{{b26v5:props_2026/full_year_2026/targets/BO3_o23.5/platt_gh_full_optc/log_loss|f4}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "5.13",
-          "value": "{{b26v5:props_2026/full_year_2026/e_games/optc_mae|f2}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "23.9",
-          "value": "{{b26v5:props_2026/full_year_2026/e_games/optc_mean_pred|f1}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "23.8",
-          "value": "{{b26v5:props_2026/full_year_2026/e_games/mean_actual|f1}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "13,479",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/all/n|int}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "488",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/all/n_ret|int}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.620",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/all/auc|f3}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "1.064",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/all/cal_slope|f3}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "−3.51",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/all/delta_ll_vs_prior_mnats|s2}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.646",
-          "value": "{{b26v5:hazard_2026/full_year_2026/internal_side_level_summary_only/all/auc|f3}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "2,581",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/tour/n|int}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "65",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/tour/n_ret|int}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.605",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/tour/auc|f3}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.939",
-          "value": "{{b26v5:hazard_2026/full_year_2026/match_level_aggregate/tour/cal_slope|f3}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.539",
-          "value": "{{b26v5:hazard_2026/tranche_1_jan_jun/match_level_aggregate/tour/auc|f3}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.667",
-          "value": "{{b26v5:hazard_2026/tranche_2_jun_nov/match_level_aggregate/tour/auc|f3}}"
-        },
-        {
-          "context": "**Two decoupled heads on full-year 2026:**",
-          "text": "0.633",
-          "value": "{{b26v5:hazard_2026/full_year_2026/internal_side_level_summary_only/tour/auc|f3}}"
-        },
-        {
-          "context": "**Alcaraz 5.0 (December 2026) —",
+          "context": "- **No win over the closing line.**",
           "text": "89.1%",
           "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_d2/pct_elo_to_mkt_closed|f1}}%"
         },
         {
-          "context": "**Alcaraz 5.0 (December 2026) —",
+          "context": "- **No win over the closing line.**",
           "text": "82.5%",
           "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/models/v5_optc/pct_elo_to_mkt_closed|f1}}%"
         },
         {
-          "context": "**Alcaraz 5.0 (December 2026) —",
-          "text": "0.5963",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "**Alcaraz 5.0 (December 2026) —",
-          "text": "0.5977",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "**Alcaraz 5.0 (December 2026) —",
-          "text": "2,540",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/n|int}}"
-        },
-        {
-          "context": "**Alcaraz 5.0 (December 2026) —",
-          "text": "0.6277",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/elo/ll|f4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "+0.0038",
-          "value": "{{b26v5:tranche_1_jan_jun/cohorts/priced_betfair_exchange/contrasts/v5_d2_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "Across 21,361 priced ATP matches from 2017 to 2025, **Alcaraz 5.0**",
-          "text": "0.6082",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "- **Tag &amp; bundle weight hashes:**",
-          "text": "13",
-          "value": "{{b26v5:frozen_bundle_sha256|len|d}}"
-        },
-        {
-          "context": "- **Canaries &amp; post-prediction checks:**",
-          "text": "57",
-          "value": "{{b26v5:canaries/tranche_1/optc_rollback_checked_rows|d}}"
-        },
-        {
-          "context": "- **Canaries &amp; post-prediction checks:**",
-          "text": "60",
-          "value": "{{b26v5:canaries/tranche_2_and_full_year/optc_rollback_uso_checked_rows|d}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "1,262",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/n|int}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "−0.0043",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/contrasts/v5_d2_minus_k25_bo/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "[−0.0124, +0.0043]",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/contrasts/v5_d2_minus_k25_bo/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "−0.0034",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/contrasts/v5_optc_minus_k25_bo/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "[−0.0113, +0.0047]",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/all_completed_standard/contrasts/v5_optc_minus_k25_bo/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "784",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/n|int}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "−0.0060",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/contrasts/v5_d2_minus_k25_bo/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "[−0.0153, +0.0026]",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/contrasts/v5_d2_minus_k25_bo/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "2,540",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/n|int}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "−0.0119",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_d2_minus_k25_bo/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "[−0.0186, −0.0051]",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_d2_minus_k25_bo/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "−0.0105",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_optc_minus_k25_bo/delta|s4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "[−0.0171, −0.0041]",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_optc_minus_k25_bo/ci95|ci4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "471",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/n|int}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "0.5997",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/k25_bo/ll|f4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "0.6127",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/models/market/ll|f4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "0.6006",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/k25_bo_ll|f4}}"
-        },
-        {
-          "context": "**Tranche 2 null result vs Kalman V2.5:**",
-          "text": "0.6100",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/mkt_ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "8",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/weeks|d}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "477",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_market_avg/n|int}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "471",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_betfair_exchange/n|int}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "784",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/t2b_aug_nov_unpriced/n|int}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "6",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/counts/t2a_market_avg_missing_bfe|d}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "94",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/counts/t1_market_avg_missing_bfe|d}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "0.6012",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_market_avg/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "0.6021",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_market_avg/models/v5_optc/ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "0.6215",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/priced_t2a_market_avg/models/market/ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "470",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/n|int}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "−0.0115",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/v5_d2_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "−0.0105",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/t2a_bfe_excl_inverted/v5_optc_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "1,629",
-          "value": "{{b26v5:full_year_2026/cohorts/priced_jan_aug_betfair_exchange/n|int}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "0.5868",
-          "value": "{{b26v5:full_year_2026/cohorts/priced_jan_aug_betfair_exchange/models/v5_d2/ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "0.5887",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_avg_excl_inverted_only/mkt_ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "0.5885",
-          "value": "{{b26v5:full_year_2026/cohorts/priced_jan_aug_betfair_exchange/models/market/ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
+          "context": "- **No win over the closing line.**",
           "text": "1,628",
           "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/n|int}}"
         },
         {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "29",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/weeks|d}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
+          "context": "- **No win over the closing line.**",
           "text": "0.5871",
           "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/v5_d2_ll|f4}}"
         },
         {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
+          "context": "- **No win over the closing line.**",
           "text": "0.5890",
           "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/v5_optc_ll|f4}}"
         },
         {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
+          "context": "- **No win over the closing line.**",
           "text": "0.5877",
           "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/mkt_ll|f4}}"
         },
         {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "−0.0006",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/v5_d2_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "[−0.0079, +0.0069]",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/v5_d2_minus_mkt/ci95|ci4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
+          "context": "- **Precedence trailed slightly.**",
           "text": "+0.0013",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/v5_optc_minus_mkt/delta|s4}}"
+          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_optc_minus_v5_d2/delta|s4}}"
         },
         {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "[−0.0060, +0.0085]",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_bfe_excl_inverted/v5_optc_minus_mkt/ci95|ci4}}"
+          "context": "- **Precedence trailed slightly.**",
+          "text": "[−0.0006, +0.0032]",
+          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/contrasts/v5_optc_minus_v5_d2/ci95|ci4}}"
         },
         {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "1,728",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_avg_excl_inverted_only/n|int}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "0.5869",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_avg_excl_inverted_only/v5_d2_ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "0.5884",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_avg_excl_inverted_only/v5_optc_ll|f4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "−0.0018",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_avg_excl_inverted_only/v5_d2_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "[−0.0091, +0.0058]",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_avg_excl_inverted_only/v5_d2_minus_mkt/ci95|ci4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "−0.0013",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_avg_symmetric_bfe_present_excl_inverted/v5_d2_minus_mkt/delta|s4}}"
-        },
-        {
-          "context": "**Odds coverage, post-scoring sensitivity, and pooled Jan–Aug closing line:**",
-          "text": "[−0.0079, +0.0061]",
-          "value": "{{b26v5:post_scoring_addenda/odds_quality_sensitivity/jan_aug_avg_symmetric_bfe_present_excl_inverted/v5_d2_minus_mkt/ci95|ci4}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "1,784",
-          "value": "{{b26v5:data_provenance_tranche_2/date_reconciliation/tml_minus_td_jan_aug_days/'-1' + b26v5:data_provenance_tranche_2/date_reconciliation/tml_minus_td_jan_aug_days/'0' + b26v5:data_provenance_tranche_2/date_reconciliation/tml_minus_td_jan_aug_days/'1' + b26v5:data_provenance_tranche_2/date_reconciliation/tml_minus_td_jan_aug_days/'2'|int}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "1,538",
-          "value": "{{b26v5:data_provenance_tranche_2/date_reconciliation/tml_minus_td_jan_aug_days/'0'|int}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "243",
-          "value": "{{b26v5:data_provenance_tranche_2/date_reconciliation/tml_minus_td_jan_aug_days/'1'|d}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "14%",
-          "value": "{{b26v5:data_provenance_tranche_2/date_reconciliation/tml_minus_td_jan_aug_days/'1' / 1784|pct0}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "1,310",
-          "value": "{{b26v5:data_provenance_tranche_2/serve_stat_completeness_jun_dec_played/tour_non_team/stats_ok|int}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "1,311",
-          "value": "{{b26v5:data_provenance_tranche_2/serve_stat_completeness_jun_dec_played/tour_non_team/played|int}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "99.92%",
-          "value": "{{b26v5:data_provenance_tranche_2/serve_stat_completeness_jun_dec_played/tour_non_team/pct_stats_ok|f2}}%"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "4,559",
-          "value": "{{b26v5:data_provenance_tranche_2/serve_stat_completeness_jun_dec_played/challenger/played|int}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "623",
-          "value": "{{b26v5:data_provenance_tranche_2/serve_stat_completeness_jun_dec_played/qualifying/played|int}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "15",
-          "value": "{{b26v5:tranche_2_jun_nov/cohorts/nextgen_finals_fast4_dec/n|int}}"
-        },
-        {
-          "context": "**Source boundary, TML clock uncertainty, and caveats:**",
-          "text": "3",
-          "value": "{{b26v5:data_provenance_tranche_2/quarantined_rows_count|d}}"
-        },
-        {
-          "context": "**Alcaraz 5.0 (December 2026) —",
-          "text": "0.6082",
-          "value": "{{b26v5:full_year_2026/cohorts/all_completed_standard/models/k25_bo/ll|f4}}"
+          "context": "- **Retirements are too rare:**",
+          "text": "18.4%",
+          "value": "{{v5haz:base_rates_2015_2025/tour_bo3/frac_before_set1|pct1}}"
         }
       ]
     },
