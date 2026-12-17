@@ -745,12 +745,13 @@ def matrix_arrays(text: str, groups: Mapping[str, Sequence[str]]) -> dict[str, n
         level = r["level"] if r["level"] in LEVELS else "O"
         context.append([_parse(r[c]) for c in context_cols] + [float(level == v) for v in LEVELS])
         targets.append([_parse(r[c]) for c in MATRIX_TARGETS])
+    full_context_cols = context_cols + [f"level_{v}" for v in LEVELS]
     return {
-        "signed": np.array(signed),
-        "context": np.array(context),
-        "targets": np.array(targets),
+        "signed": np.array(signed, dtype=float).reshape(len(signed), len(signed_cols)),
+        "context": np.array(context, dtype=float).reshape(len(context), len(full_context_cols)),
+        "targets": np.array(targets, dtype=float).reshape(len(targets), len(MATRIX_TARGETS)),
         "signed_cols": np.array(signed_cols),
-        "context_cols": np.array(context_cols + [f"level_{v}" for v in LEVELS]),
+        "context_cols": np.array(full_context_cols),
         "target_cols": np.array(MATRIX_TARGETS),
         **{k: np.array(v) for k, v in meta.items()},
     }

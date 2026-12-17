@@ -56,7 +56,7 @@ def sha256_bytes(payload: bytes) -> str:
 
 
 def canonical_json(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
 def canonical_hash(value: Any) -> str:
@@ -171,7 +171,9 @@ def atomic_csv(path: Path, fields: Sequence[str], rows: Iterable[Mapping[str, An
     descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.tmp.", dir=path.parent)
     temporary = Path(name)
     try:
-        with os.fdopen(descriptor, "w", newline="", encoding="utf-8") as handle:
+        handle = os.fdopen(descriptor, "w", newline="", encoding="utf-8")
+        descriptor = -1
+        with handle:
             writer = csv.DictWriter(handle, fieldnames=list(fields), extrasaction="raise")
             writer.writeheader()
             for row in rows:
@@ -180,10 +182,11 @@ def atomic_csv(path: Path, fields: Sequence[str], rows: Iterable[Mapping[str, An
             os.fsync(handle.fileno())
         os.replace(temporary, path)
     except BaseException:
-        try:
-            os.close(descriptor)
-        except OSError:
-            pass
+        if descriptor >= 0:
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
         temporary.unlink(missing_ok=True)
         raise
     return sha256(path)
@@ -197,17 +200,20 @@ def atomic_json(path: Path, value: Any) -> str:
     descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.tmp.", dir=path.parent)
     temporary = Path(name)
     try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            json.dump(value, handle, indent=2, sort_keys=True)
+        handle = os.fdopen(descriptor, "w", encoding="utf-8")
+        descriptor = -1
+        with handle:
+            json.dump(value, handle, indent=2, sort_keys=True, allow_nan=False)
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary, path)
     except BaseException:
-        try:
-            os.close(descriptor)
-        except OSError:
-            pass
+        if descriptor >= 0:
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
         temporary.unlink(missing_ok=True)
         raise
     return sha256(path)

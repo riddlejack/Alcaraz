@@ -166,6 +166,19 @@ class _PlayerHazardState:
         self.cb_count: int = 999
         self.cb_layoff: int = 0
 
+    def clone(self) -> _PlayerHazardState:
+        copy = _PlayerHazardState()
+        copy.recent = list(self.recent)
+        copy.last_played_rec = self.last_played_rec
+        copy.last_any_rec = self.last_any_rec
+        copy.last_ret_day = self.last_ret_day
+        copy.career_started = self.career_started
+        copy.career_ret = self.career_ret
+        copy.career_wo = self.career_wo
+        copy.cb_count = self.cb_count
+        copy.cb_layoff = self.cb_layoff
+        return copy
+
 
 def _rec_is_causal(
     rec: _HazardRec,
@@ -230,6 +243,27 @@ class HazardStreamV5:
             self._states[pid] = st
         return st
 
+    def clone_players(self, pids: Sequence[int]) -> dict[int, _PlayerHazardState | None]:
+        """Save shallow snapshots for ``pids`` and swap in mutable clones for scratch replay."""
+        saved: dict[int, _PlayerHazardState | None] = {}
+        for raw_pid in pids:
+            pid = int(raw_pid)
+            if pid in saved:
+                continue
+            prev = self._states.get(pid)
+            saved[pid] = prev
+            if prev is not None:
+                self._states[pid] = prev.clone()
+        return saved
+
+    def restore_players(self, saved: Mapping[int, _PlayerHazardState | None]) -> None:
+        """Restore player snapshots captured by :meth:`clone_players`."""
+        for pid, prev in saved.items():
+            if prev is None:
+                self._states.pop(pid, None)
+            else:
+                self._states[pid] = prev
+
     def _causal_career_rate(
         self,
         pid: int,
@@ -271,10 +305,11 @@ class HazardStreamV5:
         minutes: float,
         est_mins: float | None = None,
         is_team: bool = False,
+        is_united_cup: bool = False,
     ) -> None:
         """Update per-player hazard histories after a completed/retired/defaulted/WO match."""
         st_code = int(status)
-        if is_team or tier not in HAZARD_TIERS or st_code in _SKIP_STATUSES:
+        if is_team or is_united_cup or tier not in HAZARD_TIERS or st_code in _SKIP_STATUSES:
             return
 
         d_int = int(day)
@@ -827,12 +862,22 @@ class StandardizedL2LogReg:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> StandardizedL2LogReg:
-        return cls(
-            mean=tuple(float(v) for v in data["mean"]),
-            std=tuple(float(v) for v in data["std"]),
-            coef=tuple(float(v) for v in data["coef"]),
-            l2=float(data.get("l2", 0.001)),
-        )
+        mean = tuple(float(v) for v in data["mean"])
+        std = tuple(float(v) for v in data["std"])
+        coef = tuple(float(v) for v in data["coef"])
+        l2 = float(data.get("l2", 0.001))
+        if len(mean) != len(std) or len(coef) != len(mean) + 1:
+            raise ValueError(
+                f"StandardizedL2LogReg shape mismatch: mean={len(mean)}, std={len(std)}, "
+                f"coef={len(coef)}"
+            )
+        if not (all(math.isfinite(v) for v in mean) and all(math.isfinite(v) for v in coef)):
+            raise ValueError("StandardizedL2LogReg mean/coef must be finite")
+        if any(not math.isfinite(v) or v <= 0.0 for v in std):
+            raise ValueError("StandardizedL2LogReg std must be finite and strictly positive")
+        if not math.isfinite(l2) or l2 < 0.0:
+            raise ValueError("StandardizedL2LogReg l2 must be finite and nonnegative")
+        return cls(mean=mean, std=std, coef=coef, l2=l2)
 
 
 def build_hazard_dataset(
@@ -948,6 +993,7 @@ def build_hazard_dataset(
                 minutes=r.minutes,
                 est_mins=r.est_mins,
                 is_team=False,
+                is_united_cup=bool(r.is_united_cup),
             )
 
         i = j

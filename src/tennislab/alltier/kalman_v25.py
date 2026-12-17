@@ -266,6 +266,7 @@ def run_filter_v25(
     use_ind = v_ind > 0.0 or v_ind_r > 0.0
     use_ven = v_ven > 0.0
     use_ou = alpha_ou > 0.0
+    use_ou_surf = alpha_surf > 0.0
 
     players: dict[int, list[float]] = {}
     surf_dev: dict[tuple[int, str], list[float]] = {}
@@ -336,7 +337,7 @@ def run_filter_v25(
         if e is None:
             return 0.0, 0.0, vs, vs_r
         dt_days = dd - e[4]
-        if use_ou:
+        if use_ou_surf:
             a = exp_(-alpha_surf * dt_days)
             a2 = a * a
             vu = min(vs, a2 * e[2] + (qs * dt_days if qs > 0.0 else vs * (1.0 - a2)))
@@ -361,7 +362,7 @@ def run_filter_v25(
         if e is None:
             return 0.0, 0.0, v_ind, v_ind_r
         dt_days = dd - e[4]
-        if use_ou:
+        if use_ou_surf:
             a = exp_(-alpha_surf * dt_days)
             a2 = a * a
             vz = min(v_ind, a2 * e[2] + (q_ind * dt_days if q_ind > 0.0 else v_ind * (1.0 - a2)))
@@ -421,8 +422,8 @@ def run_filter_v25(
 
                 eta1 = m_val + vv_m + (sw + sh_sw) + uw + zsw - (rl + sh_rl) - wl - zrl
                 eta2 = m_val + vv_m + (sl_ + sh_sl) + ul + zsl - (rw + sh_rw) - ww - zrw
-                p1 = 1.0 / (1.0 + exp_(-eta1))
-                p2 = 1.0 / (1.0 + exp_(-eta2))
+                p1 = 1.0 / (1.0 + exp_(-eta1)) if eta1 >= -700.0 else 0.0
+                p2 = 1.0 / (1.0 + exp_(-eta2)) if eta2 >= -700.0 else 0.0
                 n1 = winner_serve_points[rk]
                 k1 = winner_serve_won[rk]
                 n2 = loser_serve_points[rk]
@@ -566,14 +567,17 @@ def run_filter_v25(
                         winner_serve_points[k],
                         winner_serve_won[k],
                     )
-                pa = 1.0 / (1.0 + exp_(-eta_a))
-                pb = 1.0 / (1.0 + exp_(-eta_b))
-                ll_bin -= (
-                    k1 * log_(pa)
-                    + (n1 - k1) * log_(1.0 - pa)
-                    + k2 * log_(pb)
-                    + (n2 - k2) * log_(1.0 - pb)
-                )
+                for ev, nv, kv in ((eta_a, n1, k1), (eta_b, n2, k2)):
+                    if -700.0 <= ev <= 36.0:
+                        pv = 1.0 / (1.0 + exp_(-ev))
+                        ll_bin -= kv * log_(pv) + (nv - kv) * log_(1.0 - pv)
+                    else:
+                        sp = (
+                            ev + log1p_(exp_(-ev))
+                            if ev > 0.0
+                            else (log1p_(exp_(ev)) if ev >= -745.0 else 0.0)
+                        )
+                        ll_bin -= kv * ev - nv * sp
                 ll_marg -= kalman_v2.logistic_normal_point_loglik(
                     eta_a, var_ea + sigma_m2, n1, k1
                 ) + kalman_v2.logistic_normal_point_loglik(eta_b, var_eb + sigma_m2, n2, k2)

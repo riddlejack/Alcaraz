@@ -25,6 +25,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import os
+import tempfile
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -61,6 +62,13 @@ def is_aligned_primary_label(row: Mapping[str, str]) -> bool:
     )
 
 
+def _safe_segment(value: object, *, label: str) -> str:
+    text = str(value)
+    if not text or text in (".", "..") or "/" in text or "\\" in text or "\x00" in text:
+        raise AllTierModelError(f"invalid {label}: {value!r}")
+    return text
+
+
 @dataclass
 class PreviousRun:
     """The completed run of the previous version: its labels, memberships and forecasts."""
@@ -70,15 +78,21 @@ class PreviousRun:
     bundle: str
 
     def __post_init__(self) -> None:
+        self.learner = _safe_segment(self.learner, label="learner")
+        self.bundle = _safe_segment(self.bundle, label="bundle")
         self.read: dict[str, str] = {}
         self._labels: dict[Key, dict[str, str]] | None = None
         self._targets: dict[int, tuple[Key, ...]] = {}
 
     def _record(self, path: Path) -> Path:
-        if not path.is_file():
+        root_real = self.root.resolve()
+        resolved = path.resolve()
+        if not resolved.is_relative_to(root_real):
+            raise AllTierModelError(f"previous run path escapes root: {path}")
+        if not resolved.is_file():
             raise AllTierModelError(f"previous run lacks {path}")
-        self.read[path.relative_to(self.root).as_posix()] = sha256(path)
-        return path
+        self.read[resolved.relative_to(root_real).as_posix()] = sha256(resolved)
+        return resolved
 
     def labels(self) -> dict[Key, dict[str, str]]:
         if self._labels is None:
@@ -234,12 +248,13 @@ class ModelSettings:
             raise AllTierModelError("candidates must be a nonempty ordered list")
         candidates: dict[str, dict[str, Any]] = {}
         for entry in menu:
-            if entry["id"] in candidates:
-                raise AllTierModelError(f"duplicate candidate {entry['id']}")
-            candidates[entry["id"]] = {**base, **entry["params"]}
+            cid = _safe_segment(entry["id"], label="candidate id")
+            if cid in candidates:
+                raise AllTierModelError(f"duplicate candidate {cid}")
+            candidates[cid] = {**base, **entry["params"]}
         windows = tuple(int(k) for k in section["windows"])
-        if len(set(windows)) != len(windows) or min(windows) < 1:
-            raise AllTierModelError("windows must be distinct positive season counts")
+        if not windows or len(set(windows)) != len(windows) or min(windows) < 1:
+            raise AllTierModelError("windows must be a nonempty list of distinct positive counts")
         return cls(
             windows=windows,
             training_tiers=tuple(section["training_tiers"]),
@@ -276,6 +291,9 @@ def fit_raw(
         raise AllTierModelError(f"empty training window: {year}, {window} seasons")
     test = table.rows_of(keys)
     found = test >= 0
+    out = np.full(len(test), np.nan)
+    if not found.any():
+        return out
     signed, context = table.signed[train], table.context[train]
     signed_test, context_test = table.signed[test[found]], table.context[test[found]]
     # A column with no value in the training rows carries nothing and cannot be binned; it
@@ -285,7 +303,6 @@ def fit_raw(
     if not keep_signed.all() or not keep_context.all():
         signed, signed_test = signed[:, keep_signed], signed_test[:, keep_signed]
         context, context_test = context[:, keep_context], context_test[:, keep_context]
-    out = np.full(len(test), np.nan)
     out[found] = fit_symmetric(
         signed, context, table.y[train], np.ones(len(train)), signed_test, context_test, params
     )
@@ -299,20 +316,40 @@ def _fit_task(task: tuple) -> tuple[int, int, str, np.ndarray]:
 
 
 def raw_path(output_dir: Path, year: int, window: int, candidate: str) -> Path:
-    return output_dir / "raw" / str(year) / f"window{window:02d}" / f"{candidate}.csv"
+    return (
+        output_dir
+        / "raw"
+        / str(year)
+        / f"window{window:02d}"
+        / f"{_safe_segment(candidate, label='candidate id')}.csv"
+    )
 
 
 def write_forecasts(path: Path, keys: Sequence[Key], values: np.ndarray) -> str:
     """``season,match_id,p_a_wins`` rows (``repr`` floats); NaN rows are left out."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".csv.tmp")
-    with temporary.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(("season", "match_id", "p_a_wins"))
-        for key, value in zip(keys, values, strict=True):
-            if np.isfinite(value):
-                writer.writerow((*key, repr(float(value))))
-    temporary.replace(path)
+    if path.is_symlink():
+        raise AllTierModelError(f"forecast destination is a symbolic link: {path}")
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.tmp.", dir=path.parent)
+    temporary = Path(tmp_name)
+    try:
+        handle = os.fdopen(fd, "w", newline="", encoding="utf-8")
+        fd = -1
+        with handle:
+            writer = csv.writer(handle, lineterminator="\n")
+            writer.writerow(("season", "match_id", "p_a_wins"))
+            for key, value in zip(keys, values, strict=True):
+                if np.isfinite(value):
+                    writer.writerow((*key, repr(float(value))))
+        temporary.replace(path)
+    except BaseException:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        temporary.unlink(missing_ok=True)
+        raise
     return sha256(path)
 
 

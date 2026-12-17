@@ -15,7 +15,13 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from tennislab.chain.common import ChainError, atomic_json, resolve_under_root, sha256
+from tennislab.chain.common import (
+    ChainError,
+    atomic_json,
+    require_hash,
+    resolve_under_root,
+    sha256,
+)
 from tennislab.live import fixtures as fx
 from tennislab.live import readiness, sources, versions
 from tennislab.live import settle as st
@@ -23,6 +29,7 @@ from tennislab.live.common import (
     LiveConfig,
     LiveError,
     iso_utc,
+    parse_utc,
     read_json,
     safe_output_id,
     utc_now,
@@ -43,6 +50,9 @@ def _identity(config: LiveConfig) -> IdentityTable:
     )
     if not players.is_file():
         raise LiveError(f"player master not found: {players}")
+    expected_sha = section.get("players_sha256")
+    if expected_sha not in (None, "", "PENDING"):
+        require_hash(players, str(expected_sha), label="players_csv")
     return IdentityTable(players, aliases)
 
 
@@ -195,9 +205,14 @@ def cmd_update(args: argparse.Namespace) -> int:
         attempt = begin_attempt(
             config, "tennisabstract_serve", purpose="serve-state ingestion", transport_name="local"
         )
-        feed_rows = sources.ingest_serve_feed(
-            config, attempt, resolve_under_root(args.serve_feed, label="serve feed")
-        )
+        try:
+            feed_rows = sources.ingest_serve_feed(
+                config, attempt, resolve_under_root(args.serve_feed, label="serve feed")
+            )
+        except Exception as error:
+            attempt.finish("interrupted", note=f"{type(error).__name__}: {error}")
+            write_receipt(attempt)
+            raise
         attempt.finish("complete")
         write_receipt(attempt)
         advance_latest(config, "tennisabstract_serve", attempt)
@@ -264,15 +279,23 @@ def cmd_update(args: argparse.Namespace) -> int:
             config, "rankings_feed", purpose="rankings ingestion", transport_name="local"
         )
         ranking_rows = []
-        for item in args.rankings:
-            tour, _, path = item.partition("=")
-            if tour.upper() not in {"ATP", "WTA"} or not path:
-                raise LiveError(f"--rankings expects TOUR=PATH, got {item!r}")
-            ranking_rows.extend(
-                sources.ingest_rankings(
-                    config, attempt, resolve_under_root(path, label="rankings"), tour=tour.upper()
+        try:
+            for item in args.rankings:
+                tour, _, path = item.partition("=")
+                if tour.upper() not in {"ATP", "WTA"} or not path:
+                    raise LiveError(f"--rankings expects TOUR=PATH, got {item!r}")
+                ranking_rows.extend(
+                    sources.ingest_rankings(
+                        config,
+                        attempt,
+                        resolve_under_root(path, label="rankings"),
+                        tour=tour.upper(),
+                    )
                 )
-            )
+        except Exception as error:
+            attempt.finish("interrupted", note=f"{type(error).__name__}: {error}")
+            write_receipt(attempt)
+            raise
         attempt.finish("complete")
         write_receipt(attempt)
         advance_latest(config, "rankings_feed", attempt)
@@ -280,6 +303,16 @@ def cmd_update(args: argparse.Namespace) -> int:
         for row in ranking_rows:
             row["source_id"] = "rankings_feed"
             row["receipt_id"] = f"rankings_feed/{attempt.attempt_id}"
+    if args.events and (serve_rows is None or ranking_rows is None):
+        previous_dir = versions.latest_version(config)
+        if previous_dir is not None:
+            previous_attempts = read_json(previous_dir / "manifest.json").get("attempts", {})
+            if serve_rows is None and "tennisabstract_serve" in previous_attempts:
+                attempts.setdefault(
+                    "tennisabstract_serve", previous_attempts["tennisabstract_serve"]
+                )
+            if ranking_rows is None and "rankings_feed" in previous_attempts:
+                attempts.setdefault("rankings_feed", previous_attempts["rankings_feed"])
     directory = versions.write_version(
         config,
         results=results,
@@ -516,7 +549,9 @@ def cmd_forecast(args: argparse.Namespace) -> int:
     for fixture in fixtures:
         if fixture["fixture_status"] != "qualified":
             continue
-        if fixture["scheduled_start_utc"] and iso_utc(issue_time) >= fixture["scheduled_start_utc"]:
+        if fixture["scheduled_start_utc"] and issue_time >= parse_utc(
+            fixture["scheduled_start_utc"], label="scheduled_start_utc"
+        ):
             issued.append(
                 {
                     "fixture_id": fixture["fixture_id"],
@@ -614,6 +649,8 @@ def cmd_ledger(args: argparse.Namespace) -> int:
             st.verify_start_payload(args.actual_start, args.source, args.evidence),
         )
     elif args.ledger_command == "proof-verify":
+        if not args.attestation:
+            raise LiveError("--attestation <path> is required for proof-verify")
         forecast = _forecast_record(ledger, subject, args.forecast_record)
         adapter = OfflineProofAdapter(config)
         verification = adapter.verify(
@@ -766,7 +803,9 @@ def build_parser() -> argparse.ArgumentParser:
     update.add_argument("--events", help="JSON list of declared events to refresh from Wikipedia")
     update.add_argument("--replay", help="directory of retained or synthetic responses (rehearsal)")
     update.add_argument(
-        "--network", action="store_true", help="explicit live requests to api.wikimedia.org"
+        "--network",
+        action="store_true",
+        help="explicit live requests to api.wikimedia.org (and www.tennisabstract.com when --ta-players is passed)",
     )
     update.add_argument("--fail-after", type=int, default=None, help=argparse.SUPPRESS)
     update.add_argument(

@@ -74,9 +74,9 @@ class IdentityTable:
         candidates = tuple(sorted(set(self.by_name.get(key, ()))))
         if len(candidates) == 1:
             return Resolution(candidates[0], "resolved", candidates, "master")
-        if len(candidates) > 1:
-            return Resolution("", "ambiguous", candidates, "master")
         alias = self.aliases.get((tour.upper(), key)) or self.aliases.get(("", key))
         if alias:
             return Resolution(alias, "resolved", (alias,), "alias")
+        if len(candidates) > 1:
+            return Resolution("", "ambiguous", candidates, "master")
         return Resolution("", "unresolved", (), "none")

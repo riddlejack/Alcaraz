@@ -260,6 +260,10 @@ def current_headline(workspace: Path, scenario: Scenario) -> dict[str, Any]:
             with (pool_dir / name / f"{year}.csv").open(newline="", encoding="utf-8") as handle:
                 values = [float(row["p_a_wins"]) for row in csv.DictReader(handle)]
             entry["n"] = len(values)
+            if not values:
+                raise ReproductionError(
+                    f"empty pool forecast CSV: {pool_dir / name / f'{year}.csv'}"
+                )
             entry[f"mean_{name}"] = sum(values) / len(values)
         means[year] = entry
     return {
@@ -331,8 +335,16 @@ def compare_nested(
             if field_tolerances is not None and name in field_tolerances
             else tolerance
         )
+        tol_ok = _finite_float(tol)
+        exp_ok = _finite_float(expected)
         numeric = _finite_float(observed)
-        if numeric is None or abs(numeric - expected) > tol:
+        if (
+            tol_ok is None
+            or tol_ok < 0.0
+            or exp_ok is None
+            or numeric is None
+            or abs(numeric - exp_ok) > tol_ok
+        ):
             return [f"{name}: observed {observed!r}, pinned {expected!r} (tolerance {tol})"]
         return []
     return [] if observed == expected else [f"{name}: observed {observed!r}, pinned {expected!r}"]
@@ -361,13 +373,17 @@ def headline(workspace: Path, scenario: Scenario) -> dict[str, Any]:
 
 def compare(observed: dict[str, Any], expected: dict[str, Any]) -> list[str]:
     """Every pinned value that the observed headline does not reproduce."""
-    tolerance = float(expected.get("tolerance", DEFAULT_TOLERANCE))
+    raw_tol = expected.get("tolerance", DEFAULT_TOLERANCE)
+    tolerance = _finite_float(raw_tol)
+    if tolerance is None or tolerance < 0.0:
+        raise ReproductionError(f"invalid tolerance in expected file: {raw_tol!r}")
     problems: list[str] = []
 
     def check(name: str, got: Any, want: Any) -> None:
         if isinstance(want, float):
+            want_ok = _finite_float(want)
             numeric = _finite_float(got)
-            if numeric is None or abs(numeric - want) > tolerance:
+            if want_ok is None or numeric is None or abs(numeric - want_ok) > tolerance:
                 problems.append(
                     f"{name}: observed {got!r}, pinned {want!r} (tolerance {tolerance})"
                 )
@@ -556,10 +572,14 @@ def main(argv: list[str] | None = None) -> int:
                 if scenario.is_v5
                 else None
             )
+            raw_tol = expected.get("tolerance", DEFAULT_TOLERANCE)
+            tol_val = _finite_float(raw_tol)
+            if tol_val is None or tol_val < 0.0:
+                raise ReproductionError(f"invalid tolerance in expected file: {raw_tol!r}")
             problems = compare_nested(
                 observed,
                 pinned,
-                float(expected.get("tolerance", DEFAULT_TOLERANCE)),
+                tol_val,
                 field_tolerances=field_tolerances,
             )
         else:

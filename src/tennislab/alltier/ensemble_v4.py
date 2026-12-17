@@ -144,7 +144,10 @@ def fit_bo_margin_slopes(
     def _fit_one(zm: np.ndarray, ym: np.ndarray, wm: np.ndarray) -> float:
         if len(zm) < 50:
             return 1.0
-        wn = wm / wm.sum()
+        w_tot = float(wm.sum())
+        if not np.isfinite(w_tot) or w_tot <= 0.0:
+            return 1.0
+        wn = wm / w_tot
 
         def deriv(s: float) -> float:
             return float(np.sum(wn * zm * (pipeline.sigmoid(s * zm) - ym)))
@@ -154,6 +157,8 @@ def fit_bo_margin_slopes(
         hi = 1.0
         while deriv(hi) <= 0.0 and hi < 1e4:
             hi *= 2.0
+        if deriv(hi) <= 0.0:
+            return float(hi)
         return float(optimize.brentq(deriv, 0.0, hi, xtol=1e-11, rtol=1e-13))
 
     m5 = bo == 5.0
@@ -322,7 +327,10 @@ def pool_v4_logits(
     """Combine the three calibrated Alcaraz 4.0 family probabilities in log-odds."""
     if set(weights) != {"catboost_offset", "tour_lr_v2", "hgb"}:
         raise pool.PoolError("V4 pool weights must name 'catboost_offset', 'tour_lr_v2', and 'hgb'")
-    w_sum = sum(float(v) for v in weights.values())
+    w_vals = [float(v) for v in weights.values()]
+    if any(not np.isfinite(v) or v < 0.0 for v in w_vals):
+        raise pool.PoolError(f"V4 pool weights must be finite and nonnegative, got {dict(weights)}")
+    w_sum = sum(w_vals)
     if not np.isclose(w_sum, 1.0, atol=1e-9):
         raise pool.PoolError(f"V4 pool weights must sum to 1.0, got {w_sum}")
     z = (

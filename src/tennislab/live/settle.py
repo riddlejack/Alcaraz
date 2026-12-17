@@ -184,7 +184,18 @@ def score(config: LiveConfig, ledger: Ledger, *, settlement_id: str | None = Non
     scores: list[dict[str, Any]] = []
     coverage: list[dict[str, Any]] = []
     for subject, records in ledger.subjects().items():
-        for forecast in [r for r in records if r["kind"] == "forecast_issued"]:
+        superseded_forecasts = {
+            r["payload"].get("supersedes")
+            for r in records
+            if r["kind"] in {"forecast_issued", "forecast_unavailable"}
+            and isinstance(r.get("payload"), dict)
+            and r["payload"].get("supersedes")
+        }
+        for forecast in [
+            r
+            for r in records
+            if r["kind"] == "forecast_issued" and r["record_sha256"] not in superseded_forecasts
+        ]:
             rung = forecast["payload"]["rung"]
             ok, reason, evidence = barrier(records, forecast)
             if not ok:
@@ -227,6 +238,7 @@ def score(config: LiveConfig, ledger: Ledger, *, settlement_id: str | None = Non
                 for r in records
                 if r["kind"] == "score_reported"
                 and r["payload"].get("result_record_sha256") == result["record_sha256"]
+                and r["payload"].get("forecast_record_sha256") == forecast["record_sha256"]
                 and r["payload"].get("rung") == rung
             ]
             y_a = 1 if result["payload"]["winner_side"] == "a" else 0
@@ -266,7 +278,8 @@ def score(config: LiveConfig, ledger: Ledger, *, settlement_id: str | None = Non
                 payload["forecast_record_sha256"] = forecast["record_sha256"]
                 if superseded:
                     payload["supersedes_score"] = superseded[-1]["record_sha256"]
-                ledger.append("score_reported", subject, payload)
+                reported = ledger.append("score_reported", subject, payload)
+                records.append(reported)
     directory.mkdir(parents=True)
     files = {
         "scores.csv": atomic_csv(directory / "scores.csv", SCORE_COLUMNS, scores),

@@ -409,6 +409,8 @@ def _date_parts(day: int) -> tuple[int, int, int]:
 
 
 def _assert_year_allowed(year: int, *, max_year: int, allow_post_2025: bool, label: str) -> None:
+    if year > max_year:
+        raise V5CustodyError(f"{label} requests year {year} beyond configured max_year={max_year}.")
     if not allow_post_2025 and (year > MAX_SEALED_YEAR or max_year > MAX_SEALED_YEAR):
         raise V5CustodyError(
             f"2026+ custody seal active: {label} requests year {year} (max_year={max_year}). "
@@ -429,7 +431,7 @@ def _safe_float(text: str | None) -> float:
 
 def _safe_int(text: str | None, default: int = -1) -> int:
     val = _safe_float(text)
-    if math.isnan(val):
+    if not math.isfinite(val):
         return default
     return int(val)
 
@@ -638,7 +640,7 @@ class PlayerDirectory:
         raw = str(query).strip()
         if not raw:
             raise PlayerResolutionError(query, ())
-        if raw.isdigit() and int(raw) in self.by_id:
+        if raw.isascii() and raw.isdigit() and int(raw) in self.by_id:
             return self.by_id[int(raw)]
         norm = _normalize_name(raw)
         if not norm:
@@ -649,7 +651,9 @@ class PlayerDirectory:
         if len(full_hits) == 1:
             return self.by_id[full_hits[0]]
         if len(full_hits) > 1:
-            raise PlayerResolutionError(raw, self._top_names(full_hits), ambiguous=True)
+            ordered = sorted(set(full_hits), key=self._sort_key)[:5]
+            labels = [f"{self.by_id[p].name} ({self.by_id[p].ioc or '?'}, id {p})" for p in ordered]
+            raise PlayerResolutionError(raw, labels, ambiguous=True)
 
         # 2. Exact surname match (auto-disambiguate only if exactly 1 is recently active on tour).
         sur_hits = self._by_surname.get(norm, [])
@@ -811,7 +815,11 @@ def _open_archive_members(
 
         with tarfile.open(archive_path, "r:gz") as tf:
             members = [m for m in tf.getmembers() if m.isfile()]
+            wanted_by_base = {Path(rel).name: rel for rel in wanted_set}
+            ranking_by_base = {Path(rel).name: rel for rel in ranking_set}
+            players_base = Path(PLAYERS_MEMBER).name
             prefix = ""
+            flat_prefix: str | None = None
             for m in members:
                 if "/atp/atp_matches_" in m.name:
                     prefix = m.name.split("atp/atp_matches_", 1)[0]
@@ -819,21 +827,43 @@ def _open_archive_members(
                 if m.name.startswith("atp/atp_matches_"):
                     prefix = ""
                     break
+            else:
+                for m in members:
+                    base = Path(m.name).name
+                    if base.startswith("atp_matches_") and base.endswith(".csv"):
+                        flat_prefix = m.name[: len(m.name) - len(base)]
+                        break
             for m in members:
-                rel = m.name[len(prefix) :] if prefix and m.name.startswith(prefix) else m.name
-                if rel in wanted_set or rel == PLAYERS_MEMBER or rel in ranking_set:
-                    if not allow_post_2025 and ("2026" in rel or rel.endswith("_current.csv")):
-                        raise V5CustodyError(f"Refusing to extract sealed member: {rel}")
-                    fh = tf.extractfile(m)
-                    if fh is None:
+                if flat_prefix is not None:
+                    if not m.name.startswith(flat_prefix):
                         continue
-                    data = fh.read()
-                    if rel == PLAYERS_MEMBER:
-                        players_bytes = data
-                    elif rel in ranking_set:
-                        rankings_bytes[rel] = data
+                    rel_raw = m.name[len(flat_prefix) :]
+                    if "/" in rel_raw:
+                        continue
+                    if rel_raw == players_base:
+                        rel = PLAYERS_MEMBER
+                    elif rel_raw in ranking_by_base:
+                        rel = ranking_by_base[rel_raw]
+                    elif rel_raw in wanted_by_base:
+                        rel = wanted_by_base[rel_raw]
                     else:
-                        payloads[rel] = data
+                        continue
+                else:
+                    rel = m.name[len(prefix) :] if prefix and m.name.startswith(prefix) else m.name
+                    if rel not in wanted_set and rel != PLAYERS_MEMBER and rel not in ranking_set:
+                        continue
+                if not allow_post_2025 and ("2026" in rel or rel.endswith("_current.csv")):
+                    raise V5CustodyError(f"Refusing to extract sealed member: {rel}")
+                fh = tf.extractfile(m)
+                if fh is None:
+                    continue
+                data = fh.read()
+                if rel == PLAYERS_MEMBER:
+                    players_bytes = data
+                elif rel in ranking_set:
+                    rankings_bytes[rel] = data
+                else:
+                    payloads[rel] = data
         return payloads, players_bytes, rankings_bytes, archive_sha
 
     if not archive_path.is_dir():
@@ -907,16 +937,19 @@ def _apply_latest_rankings(
         )
         for row in reader:
             rd_s = (row.get("ranking_date") or "").strip()
-            if len(rd_s) != 8 or not rd_s.isdigit():
+            if len(rd_s) != 8 or not (rd_s.isascii() and rd_s.isdigit()):
                 continue
             rd_int = int(rd_s)
             if rd_int > max_date_int:
+                continue
+            rday_f = compact_date(rd_s)
+            if not math.isfinite(rday_f):
                 continue
             pid = _safe_int(row.get("player"), -1)
             entry = directory.get(pid)
             if entry is None:
                 continue
-            rday = int(compact_date(rd_s))
+            rday = int(rday_f)
             if rday < entry.last_rank_day:
                 continue
             rnk = _safe_float(row.get("rank"))
@@ -986,11 +1019,13 @@ def load_archive_records_v5(
     indoor_map = _read_format_indoor(Path(format_panel_path), max_year) if format_panel_path else {}
 
     cutoff_day_limit: int | None = None
+    cutoff_iso: str | None = None
     if cutoff_date is not None:
-        cutoff_day_limit = iso_day(cutoff_date)
-        cd_year = dt.date.fromisoformat(cutoff_date).year
+        cutoff_obj = dt.date.fromisoformat(cutoff_date)
+        cutoff_iso = cutoff_obj.isoformat()
+        cutoff_day_limit = iso_day(cutoff_iso)
         _assert_year_allowed(
-            cd_year, max_year=max_year, allow_post_2025=allow_post_2025, label="cutoff_date"
+            cutoff_obj.year, max_year=max_year, allow_post_2025=allow_post_2025, label="cutoff_date"
         )
 
     raw_rows: list[tuple[str, int, dict[str, str]]] = []
@@ -1008,7 +1043,7 @@ def load_archive_records_v5(
             raise ChainError(f"{rel} lacks required columns: {missing}")
         for row in reader:
             tdate_s = (row.get("tourney_date") or "").strip()
-            if len(tdate_s) != 8 or not tdate_s.isdigit():
+            if len(tdate_s) != 8 or not (tdate_s.isascii() and tdate_s.isdigit()):
                 continue
             tyr = int(tdate_s[:4])
             if tyr > max_year:
@@ -1024,15 +1059,92 @@ def load_archive_records_v5(
                     wtc_tids.add((row.get("tourney_id") or "").strip())
             raw_rows.append((fam, yr, row))
 
+    records = build_records_from_rows(
+        raw_rows,
+        directory,
+        wtc_tids=wtc_tids,
+        panel=panel,
+        tier_dates=tier_dates,
+        indoor_map=indoor_map,
+        clock_mode=clock_mode,
+        cutoff_day_limit=cutoff_day_limit,
+        clear_stale_rank_pts=clear_stale_rank_pts,
+        allow_partial_df=allow_partial_df,
+        mutate_directory=True,
+    )
+
+    rankings_applied = 0
+    if include_rankings and rankings_bytes:
+        if cutoff_iso is not None:
+            max_rd = int(cutoff_iso.replace("-", ""))
+        else:
+            max_rd = int(
+                f"{min(max_year, MAX_SEALED_YEAR if not allow_post_2025 else max_year)}1230"
+            )
+        rankings_applied = _apply_latest_rankings(
+            rankings_bytes,
+            directory,
+            max_date_int=max_rd,
+            clear_stale_rank_pts=clear_stale_rank_pts,
+        )
+
+    meta = {
+        "min_year": int(min_year),
+        "max_year": int(max_year),
+        "allow_post_2025": bool(allow_post_2025),
+        "clock_mode": clock_mode,
+        "archive_sha256": archive_sha,
+        "opened_members_count": len(opened_members),
+        "rows_loaded": len(records),
+        "players_indexed": len(directory),
+        "rankings_rows_applied": rankings_applied,
+        "cutoff_date": cutoff_iso,
+    }
+    return records, directory, meta
+
+
+def build_records_from_rows(
+    raw_rows: Sequence[tuple[str, int, Mapping[str, str]]],
+    directory: dict[int, PlayerEntry],
+    *,
+    wtc_tids: set[str] | frozenset[str] | None = None,
+    panel: Mapping[str, tuple[str, int, int, int]] | None = None,
+    tier_dates: Mapping[tuple[str, str], tuple[int, str]] | None = None,
+    indoor_map: Mapping[str, int] | None = None,
+    clock_mode: str = "match_date",
+    cutoff_day_limit: int | None = None,
+    clear_stale_rank_pts: bool = False,
+    allow_partial_df: bool = False,
+    mutate_directory: bool = True,
+    use_match_date_col: bool = False,
+    date_lag_days: int = 0,
+) -> list[MatchRecord]:
+    """Convert raw Sackmann ``(family, season, row_dict)`` tuples into :class:`MatchRecord`s.
+
+    Shared by :func:`load_archive_records_v5` and incremental ``update-v5`` so dating,
+    indoor filling, and serve-stat validation stay identical. Pass ``mutate_directory=False``
+    to read existing static traits without updating ``directory`` counters or entries.
+    """
+    wtc = set(wtc_tids) if wtc_tids is not None else set()
+    if wtc_tids is None:
+        for fam, _, row in raw_rows:
+            if fam == "atp_tour" and (row.get("tourney_name") or "").strip() == "Dusseldorf":
+                if (row.get("round") or "").strip() == "RR":
+                    wtc.add((row.get("tourney_id") or "").strip())
+    panel_m = panel or {}
+    tier_dates_m = tier_dates or {}
+    indoor_m = indoor_map or {}
+    lag_shift = int(date_lag_days)
+
     # First pass for lower-tier edition max dates from tier_results.
     edition_last: dict[tuple[str, str], int] = {}
-    if tier_dates:
+    if tier_dates_m:
         for fam, _, row in raw_rows:
             if fam == "atp_tour":
                 continue
             tid = (row.get("tourney_id") or "").strip()
             mnum = _safe_int(row.get("match_num"), 0)
-            hit = tier_dates.get((fam, f"{tid}/{mnum}"))
+            hit = tier_dates_m.get((fam, f"{tid}/{mnum}"))
             if hit is not None:
                 ek = (fam, tid)
                 edition_last[ek] = max(edition_last.get(ek, -(10**9)), hit[0])
@@ -1052,17 +1164,13 @@ def load_archive_records_v5(
         if fam == "atp_tour" and clock_mode == "match_date":
             tid = (row.get("tourney_id") or "").strip()
             mnum = _safe_int(row.get("match_num"), 0)
-            iv = indoor_map.get(f"{tid}/{mnum}")
+            iv = indoor_m.get(f"{tid}/{mnum}")
             if iv is not None:
                 indoor_init[i] = iv
         if (
             indoor_init[i] == -1
             and "indoor" in row
-            and (row.get("indoor") or "").strip()
-            in (
-                "0",
-                "1",
-            )
+            and (row.get("indoor") or "").strip() in ("0", "1")
         ):
             indoor_init[i] = int(row["indoor"].strip())
     indoor_filled = fill_indoor_static_v5(indoor_init, tnames, surfs, seasons_l)
@@ -1079,14 +1187,20 @@ def load_archive_records_v5(
         rid = f"{fam}:{key}"
         wid = _safe_int(row.get("winner_id"))
         lid = _safe_int(row.get("loser_id"))
-        tday = int(compact_date((row.get("tourney_date") or "").strip()))
+        tdate_s = (row.get("tourney_date") or "").strip()
+        if len(tdate_s) != 8 or not (tdate_s.isascii() and tdate_s.isdigit()):
+            continue
+        tday_f = compact_date(tdate_s)
+        if not math.isfinite(tday_f):
+            continue
+        tday = int(tday_f)
         draw = _safe_float(row.get("draw_size"))
         draw_nz = 0.0 if math.isnan(draw) else draw
         bo_raw = _safe_float(row.get("best_of"))
         bo = 5 if (math.isfinite(bo_raw) and int(bo_raw) == 5) else 3
         is_uc = tid.endswith(f"-{UNITED_CUP_CODE}") or tname == "United Cup"
         is_team = (fam == "atp_tour") and (
-            lvl == "D" or tname in ("Atp Cup", "Laver Cup") or tid in wtc_tids
+            lvl == "D" or tname in ("Atp Cup", "Laver Cup") or tid in wtc
         )
         if clock_mode == "event_end_quote" and is_uc:
             is_team = True
@@ -1095,28 +1209,45 @@ def load_archive_records_v5(
         pb = lid if wid < lid else wid
         lab_mid = ""
 
+        explicit_md: int | None = None
+        if use_match_date_col and clock_mode == "match_date":
+            md_raw = (row.get("match_date") or "").strip()
+            if md_raw:
+                try:
+                    explicit_md = (
+                        int(compact_date(md_raw))
+                        if (len(md_raw) == 8 and md_raw.isascii() and md_raw.isdigit())
+                        else iso_day(dt.date.fromisoformat(md_raw).isoformat())
+                    )
+                except ValueError:
+                    explicit_md = None
+
         if fam == "atp_tour":
             tier = "tour"
             if clock_mode == "event_end_quote":
                 q_day = tday
                 a_day = tday + _quote_clock_span(tier, lvl, draw_nz)
+            elif explicit_md is not None:
+                q_day = explicit_md + lag_shift
+                a_day = q_day
             elif is_team:
                 if lvl == "D" or tname == "Laver Cup":
                     off = 2
                 elif tname == "Atp Cup":
                     off = TEAM_OFFSET_ATPCUP.get(rnd, 6)
-                elif tid in wtc_tids:
+                elif tid in wtc:
                     off = TEAM_OFFSET_WTC.get(rnd, 6)
                 else:
                     off = 6
-                q_day = tday + off
+                q_day = tday + off + lag_shift
                 a_day = q_day
             else:
-                hit = panel.get(key)
+                hit = panel_m.get(key)
                 if hit is not None and {hit[2], hit[3]} == {wid, lid}:
                     lab_mid, q_day, pa, pb = hit
                 else:
                     q_day = tday + tour_offset(lvl, draw_nz, rnd)
+                q_day += lag_shift
                 a_day = q_day
         else:
             expected_tier = tier_of_lower(fam, lvl, rnd)
@@ -1124,14 +1255,19 @@ def load_archive_records_v5(
                 tier = expected_tier
                 q_day = tday
                 a_day = tday + _quote_clock_span(tier, lvl, draw_nz)
+            elif explicit_md is not None:
+                tier = expected_tier
+                a_day = explicit_md + lag_shift
+                q_day = a_day
             else:
-                thit = tier_dates.get((fam, key))
+                thit = tier_dates_m.get((fam, key))
                 if thit is not None:
                     a_day, tier = thit
                 else:
                     tier = expected_tier
                     ek = (fam, tid)
                     a_day = edition_last.get(ek, tday + UNKNOWN_EDITION_OFFSET)
+                a_day += lag_shift
                 q_day = a_day
 
         if cutoff_day_limit is not None and a_day > cutoff_day_limit and q_day > cutoff_day_limit:
@@ -1227,19 +1363,21 @@ def load_archive_records_v5(
         a_yr, a_mo, _ = _date_parts(a_day)
         ind_f = int(indoor_filled[i])
 
-        # Complete static traits from atp_players.csv and keep directory up to date.
+        # Complete static traits from atp_players.csv and optionally keep directory up to date.
         w_ent_p = directory.get(wid)
         if w_ent_p is None:
             w_ent_p = PlayerEntry(player_id=wid, name=(row.get("winner_name") or "").strip())
-            directory[wid] = w_ent_p
-        elif not w_ent_p.name and row.get("winner_name"):
+            if mutate_directory:
+                directory[wid] = w_ent_p
+        elif mutate_directory and not w_ent_p.name and row.get("winner_name"):
             w_ent_p.name = str(row["winner_name"]).strip()
 
         l_ent_p = directory.get(lid)
         if l_ent_p is None:
             l_ent_p = PlayerEntry(player_id=lid, name=(row.get("loser_name") or "").strip())
-            directory[lid] = l_ent_p
-        elif not l_ent_p.name and row.get("loser_name"):
+            if mutate_directory:
+                directory[lid] = l_ent_p
+        elif mutate_directory and not l_ent_p.name and row.get("loser_name"):
             l_ent_p.name = str(row["loser_name"]).strip()
 
         traits_pair: list[tuple[float, float, str, str, float, float, str, float]] = []
@@ -1263,7 +1401,7 @@ def load_archive_records_v5(
             entry_c = (row.get(f"{side}_entry") or "").strip().upper()
             seed = _safe_float(row.get(f"{side}_seed"))
             # Update directory traits strictly using non-outcome metadata at <= cutoff.
-            if cutoff_day_limit is None or a_day <= cutoff_day_limit:
+            if mutate_directory and (cutoff_day_limit is None or a_day <= cutoff_day_limit):
                 if not ent_p.hand and hand in HANDS:
                     ent_p.hand = hand
                 if math.isnan(ent_p.height) and math.isfinite(ht):
@@ -1273,13 +1411,14 @@ def load_archive_records_v5(
                 if math.isfinite(age) and tday >= ent_p.age_ref_day:
                     ent_p.age_ref = age
                     ent_p.age_ref_day = tday
-                if math.isfinite(rnk) and rnk > 0 and a_day >= ent_p.last_rank_day:
+                rank_day = tday if clear_stale_rank_pts else a_day
+                if math.isfinite(rnk) and rnk > 0 and rank_day >= ent_p.last_rank_day:
                     ent_p.last_rank = rnk
                     if math.isfinite(pts):
                         ent_p.last_rank_pts = pts
-                    elif clear_stale_rank_pts and a_day > ent_p.last_rank_day:
+                    elif clear_stale_rank_pts and rank_day > ent_p.last_rank_day:
                         ent_p.last_rank_pts = math.nan
-                    ent_p.last_rank_day = a_day
+                    ent_p.last_rank_day = rank_day
                 if played:
                     if a_day > ent_p.last_match_day:
                         ent_p.last_match_day = a_day
@@ -1380,35 +1519,7 @@ def load_archive_records_v5(
                 l_seed=l_seed,
             )
         )
-
-    rankings_applied = 0
-    if include_rankings and rankings_bytes:
-        if cutoff_date is not None:
-            max_rd = int(cutoff_date.replace("-", ""))
-        else:
-            max_rd = int(
-                f"{min(max_year, MAX_SEALED_YEAR if not allow_post_2025 else max_year)}1230"
-            )
-        rankings_applied = _apply_latest_rankings(
-            rankings_bytes,
-            directory,
-            max_date_int=max_rd,
-            clear_stale_rank_pts=clear_stale_rank_pts,
-        )
-
-    meta = {
-        "min_year": int(min_year),
-        "max_year": int(max_year),
-        "allow_post_2025": bool(allow_post_2025),
-        "clock_mode": clock_mode,
-        "archive_sha256": archive_sha,
-        "opened_members_count": len(opened_members),
-        "rows_loaded": len(records),
-        "players_indexed": len(directory),
-        "rankings_rows_applied": rankings_applied,
-        "cutoff_date": cutoff_date,
-    }
-    return records, directory, meta
+    return records
 
 
 # ------------------------------------------------------------------ streaming state classes
@@ -3342,8 +3453,16 @@ class V5StreamBundle:
         if rec.tier == "tour" and not rec.is_team and rec.venue_code is not None:
             key = _normalize_name(strip_tourney_suffix(rec.tourney_name))
             if key:
-                ds = rec.draw_size if math.isfinite(rec.draw_size) else 32.0
-                self.venue_by_name[key] = (rec.venue_code, rec.tourney_level, float(ds))
+                is_canon = rec.venue_code.isascii() and rec.venue_code.isdigit()
+                prev = self.venue_by_name.get(key)
+                prev_canon = prev is not None and prev[0].isascii() and prev[0].isdigit()
+                if is_canon or not prev_canon:
+                    ds = (
+                        float(rec.draw_size)
+                        if math.isfinite(rec.draw_size)
+                        else (prev[2] if prev is not None else 32.0)
+                    )
+                    self.venue_by_name[key] = (rec.venue_code, rec.tourney_level, ds)
 
     def extract_raw(
         self, q: QuerySpec, *, compute_logits: bool = True
@@ -3514,7 +3633,7 @@ class V5StreamBundle:
         ]
 
         # P2B (Kalman V2: 11 signed, 4 context).
-        fk2 = self.k2.query(pa, pb, dd, mo, tier, sf, ind_f, vc)
+        fk2 = self.k2.query(pa, pb, dd, mo, tier, sf, ind_f, evk)
         p2b_s = [
             fk2[0] - fk2[2],
             fk2[1] - fk2[3],
@@ -3535,7 +3654,7 @@ class V5StreamBundle:
         hb_flag = q.host_ioc is not None and q.ioc_b.upper() == q.host_ioc
         p4a = self.p4.side(pa, tier, dd, yr, sf, ind_f, ha_flag, ea_s)
         p4b = self.p4.side(pb, tier, dd, yr, sf, ind_f, hb_flag, eb_s)
-        fk25 = self.k25.query(pa, pb, dd, mo, tier, sf, ind_f, vc)
+        fk25 = self.k25.query(pa, pb, dd, mo, tier, sf, ind_f, evk)
         p4_s = [
             *(p4a[k] - p4b[k] for k in range(11)),
             0.0,  # p4b_k25_match_logit_att
@@ -3856,9 +3975,10 @@ def apply_precedence_and_extract(
             raise V5PrecedenceError(
                 f"Cross-event Option C leak: target={q.tourney_id}, prec={pm.tourney_id}"
             )
-        if q.round_sort is not None and pm.round_sort >= q.round_sort:
+        target_rs = q.round_sort if q.round_sort is not None else ROUND_SORT[q.round_name]
+        if pm.round_sort >= target_rs:
             raise V5PrecedenceError(
-                f"Same/future-round Option C leak: target_rs={q.round_sort}, prec_rs={pm.round_sort}"
+                f"Same/future-round Option C leak: target_rs={target_rs}, prec_rs={pm.round_sort}"
             )
         if cut_loc is not None and pm.avail_day <= cut_loc:
             raise V5PrecedenceError(
@@ -4243,6 +4363,34 @@ def build_v5_feature_dataset(
     return dataset, snapshot
 
 
+_INFERENCE_TOURNEY_ALIASES: dict[str, str] = {
+    "french open": "roland garros",
+    "paris bercy": "paris masters",
+    "atp finals": "tour finals",
+    "nitto atp finals": "tour finals",
+    "atp next gen finals": "next gen finals",
+    "next gen atp finals": "next gen finals",
+}
+_INFERENCE_INDOOR_NORM: frozenset[str] = frozenset(
+    {_normalize_name(n) for n in KNOWN_INDOOR_NAMES_V5} | {"davis cup finals", "laver cup"}
+)
+_HOST_IOC_NORM: dict[str, str] = {
+    _normalize_name(k): v for k, v in features_v4.TOURNEY_HOST_IOC.items()
+}
+
+
+def _strip_tourney_suffix_ci(name: str) -> str:
+    out = str(name).strip()
+    while True:
+        low = out.lower()
+        if low.endswith(" ch"):
+            out = out[:-3].strip()
+        elif low.endswith(" q"):
+            out = out[:-2].strip()
+        else:
+            return out
+
+
 def infer_tournament_defaults(
     tournament: str | None,
     *,
@@ -4252,17 +4400,35 @@ def infer_tournament_defaults(
     venue_by_name: Mapping[str, tuple[str, str, float]] | None = None,
 ) -> tuple[str | None, str | None, str, float, int]:
     """Infer ``(venue_code, host_ioc, tourney_level, draw_size, static_indoor)`` from name."""
-    if not tournament:
+    if not tournament or not str(tournament).strip():
         lvl = "G" if best_of == 5 else "A"
         ds = 128.0 if best_of == 5 else 32.0
         ind = 1 if surface == "Carpet" else 0
         return None, None, lvl, ds, ind
-    clean = strip_tourney_suffix(tournament)
-    norm = _normalize_name(clean)
+    clean = _strip_tourney_suffix_ci(tournament)
+    norm = _INFERENCE_TOURNEY_ALIASES.get(_normalize_name(clean), _normalize_name(clean))
     vinfo = venue_by_name.get(norm) if venue_by_name else None
     vc = vinfo[0] if vinfo is not None else None
     lvl = vinfo[1] if vinfo is not None else ("G" if best_of == 5 else "A")
     ds = float(vinfo[2]) if vinfo is not None else (128.0 if best_of == 5 else 32.0)
     host = resolve_host_ioc_v5(clean, year)
-    filled = int(fill_indoor_static_v5([-1], [clean], [surface], [year])[0])
-    return vc, host, lvl, ds, (1 if filled == 1 else 0)
+    if host is None:
+        if norm in ("tour finals", "masters cup"):
+            host = features_v4.resolve_host_ioc("Tour Finals", int(year))
+        elif norm in ("next gen finals", "nextgen finals"):
+            host = features_v4.resolve_host_ioc("Next Gen Finals", int(year))
+        else:
+            host = _HOST_IOC_NORM.get(norm)
+    sf = str(surface).strip()
+    if sf == "Carpet":
+        ind = 1
+    elif sf == "Hard":
+        if norm in ("masters cup", "tour finals") and int(year) in (2003, 2004):
+            ind = 0
+        elif norm in _INFERENCE_INDOOR_NORM or "indoor" in norm:
+            ind = 1
+        else:
+            ind = 0
+    else:
+        ind = 0
+    return vc, host, lvl, ds, ind

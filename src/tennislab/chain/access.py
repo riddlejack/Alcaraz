@@ -29,7 +29,7 @@ from typing import Any
 
 LOG_ENVIRONMENT_VARIABLE = "TENNISLAB_ACCESS_LOG"
 SCHEMA_VERSION = 2
-_state: dict[str, Any] = {"installed": False, "log": None, "root": None}
+_state: dict[str, Any] = {"installed": False, "log": None, "root": None, "real_root": None}
 _opens: Counter[tuple[str, str, str]] = Counter()
 _receipts: list[dict[str, Any]] = []
 
@@ -54,11 +54,11 @@ def _relative(path: Any) -> str | None:
         path = os.fsdecode(path)
     if not isinstance(path, str):
         return None
-    root = _state["root"]
     absolute = os.path.normpath(os.path.abspath(path))
-    if absolute == root or not absolute.startswith(root + os.sep):
-        return None
-    return os.path.relpath(absolute, root).replace(os.sep, "/")
+    for base in (_state["root"], _state["real_root"]):
+        if base and absolute != base and absolute.startswith(base + os.sep):
+            return os.path.relpath(absolute, base).replace(os.sep, "/")
+    return None
 
 
 def _hook(event: str, args: tuple[Any, ...]) -> None:
@@ -67,9 +67,11 @@ def _hook(event: str, args: tuple[Any, ...]) -> None:
     try:
         path, mode, flags = args
         if mode is None:
-            if int(flags or 0) & os.O_ACCMODE == os.O_WRONLY:
+            accmode = getattr(os, "O_ACCMODE", 3)
+            acc = int(flags or 0) & accmode
+            if acc == os.O_WRONLY:
                 return
-            mode = "r+" if int(flags or 0) & os.O_ACCMODE == os.O_RDWR else "r"
+            mode = "r+" if acc == os.O_RDWR else "r"
         if "r" not in str(mode) and "+" not in str(mode):
             return
         relative = _relative(path)
@@ -148,8 +150,15 @@ def install() -> bool:
     if not log or _state["installed"]:
         return False
     workspace = os.environ.get("TENNISLAB_WORKSPACE") or os.getcwd()
+    abs_root = os.path.normpath(os.path.abspath(workspace))
+    real_root = os.path.normpath(os.path.realpath(abs_root))
     _state.update(
-        {"installed": True, "log": log, "root": os.path.normpath(os.path.abspath(workspace))}
+        {
+            "installed": True,
+            "log": os.path.abspath(log),
+            "root": abs_root,
+            "real_root": real_root if real_root != abs_root else None,
+        }
     )
     sys.addaudithook(_hook)
     atexit.register(_flush)

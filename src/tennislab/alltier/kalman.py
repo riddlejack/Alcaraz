@@ -137,13 +137,16 @@ def run_filter(
         ul, wl, vul, vwl = deviation(loser[k], surface, d)
         key, m = intercept(tiers[k], surface)
         # Side 1: the winner serves against the loser's return; side 2 the reverse.
-        p1 = 1.0 / (1.0 + exp_(-(m + sw + uw - rl - wl)))
-        p2 = 1.0 / (1.0 + exp_(-(m + sl + ul - rw - ww)))
+        e1 = m + sw + uw - rl - wl
+        e2 = m + sl + ul - rw - ww
+        p1 = 1.0 / (1.0 + exp_(-e1)) if e1 >= -700.0 else 0.0
+        p2 = 1.0 / (1.0 + exp_(-e2)) if e2 >= -700.0 else 0.0
         n1, k1 = winner_serve_points[k], winner_serve_won[k]
         n2, k2 = loser_serve_points[k], loser_serve_won[k]
         g1, i1 = k1 - n1 * p1, n1 * p1 * (1.0 - p1)
         g2, i2 = k2 - n2 * p2, n2 * p2 * (1.0 - p2)
-        mu[key] = m + lam * (g1 / i1 + g2 / i2)
+        if i1 > 0.0 and i2 > 0.0:
+            mu[key] = m + lam * (g1 / i1 + g2 / i2)
         g1, i1, g2, i2 = temper * g1, temper * i1, temper * g2, temper * i2
         den1 = 1.0 + i1 * (vsw + vuw + vrl + vwl)
         den2 = 1.0 + i2 * (vsl + vul + vrw + vww)
@@ -204,8 +207,18 @@ def run_filter(
                     (eta_w, winner_serve_points[k], winner_serve_won[k]),
                     (eta_l, loser_serve_points[k], loser_serve_won[k]),
                 ):
-                    p = 1.0 / (1.0 + exp_(-eta))
-                    loglik += kk * log_(p) + (nn - kk) * log_(1.0 - p)
+                    if -700.0 <= eta <= 36.0:
+                        p = 1.0 / (1.0 + exp_(-eta))
+                        loglik += kk * log_(p) + (nn - kk) * log_(1.0 - p)
+                    else:
+                        softplus = (
+                            eta + math.log1p(exp_(-eta))
+                            if eta > 0.0
+                            else math.log1p(exp_(eta))
+                            if eta >= -745.0
+                            else 0.0
+                        )
+                        loglik += kk * eta - nn * softplus
                     points += nn
                 rows += 1
         i = j
@@ -258,7 +271,7 @@ def tune(
             "loglik": loglik,
             "points": points,
             "rows": scored,
-            "logloss_per_point": -loglik / points,
+            "logloss_per_point": (-loglik / points) if points > 0.0 else float("nan"),
         }
         results.append(result)
         return result

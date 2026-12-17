@@ -77,7 +77,10 @@ def pinned_input(entry: Mapping[str, Any], label: str) -> tuple[Path, dict[str, 
 
 def workers(section: Mapping[str, Any]) -> int:
     text = os.environ.get(WORKERS_ENVIRONMENT_VARIABLE, str(section.get("workers", 1)))
-    count = int(text)
+    try:
+        count = int(text)
+    except ValueError as error:
+        raise ChainError(f"{WORKERS_ENVIRONMENT_VARIABLE} must be an integer: {text!r}") from error
     if count < 1:
         raise ChainError(f"{WORKERS_ENVIRONMENT_VARIABLE} must be positive: {count}")
     return count
@@ -110,7 +113,7 @@ def run_table(config: Mapping[str, Any]) -> dict[str, Any]:
         "rows": len(built),
         "rows_by_tier": {str(t): int(c) for t, c in zip(tiers, counts, strict=True)},
         "columns": len(built.columns),
-        "max_season": int(built.columns["season"].max()),
+        "max_season": int(built.columns["season"].max()) if len(built) else None,
         "outputs": {
             "table.csv.gz": sha256(output_dir / "table.csv.gz"),
             "table.csv (decompressed)": sha256_bytes(text.encode("utf-8")),
@@ -171,7 +174,7 @@ def run_tuning(config: Mapping[str, Any]) -> dict[str, Any]:
         "both sides' serve points, p = sigmoid(eta) from the two-day state",
         **record,
         "inputs": {k: rows.manifest[k] for k in ("custody", "members", "previous_run")},
-        "max_season_loaded": int(rows["season"].max()),
+        "max_season_loaded": int(rows["season"].max()) if len(rows) else None,
         "code": code(),
         "seconds": round(time.monotonic() - started, 1),
     }
@@ -288,9 +291,10 @@ def run_pool(config: Mapping[str, Any]) -> dict[str, Any]:
         keys = previous.targets(year)
         member_files = [member_path(members_dir, year, w) for w in windows]
         for path in member_files:
-            expected = fit_summary["outputs"]["members"].get(
-                path.relative_to(members_dir).as_posix()
-            )
+            rel_member = path.relative_to(members_dir).as_posix()
+            expected = fit_summary["outputs"]["members"].get(rel_member)
+            if expected is None:
+                raise ChainError(f"member forecast missing from fit summary: {rel_member}")
             require_hash(path, expected, label="member forecast")
         alltier, current, absent = pool.combine(
             [model.read_forecasts(path, keys) for path in member_files],

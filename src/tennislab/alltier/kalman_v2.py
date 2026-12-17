@@ -148,8 +148,12 @@ class KalmanV2Settings:
 def logistic_normal_point_loglik(eta: float, total_var: float, n: float, k: float) -> float:
     """Marginal Binomial log-likelihood under ``logit(p) ~ N(eta, total_var)`` via 11-pt GH."""
     if total_var <= 1e-12:
-        p = 1.0 / (1.0 + math.exp(-eta))
-        return k * math.log(p) + (n - k) * math.log(1.0 - p)
+        softplus = (
+            eta + math.log1p(math.exp(-eta))
+            if eta > 0.0
+            else (math.log1p(math.exp(eta)) if eta >= -745.0 else 0.0)
+        )
+        return k * eta - n * softplus
     sd = math.sqrt(total_var)
     terms: list[float] = []
     mx = -1e300
@@ -184,11 +188,12 @@ def gh5_match_win_prob(
     sda = np.sqrt(np.maximum(0.0, np.asarray(var_eta_a, dtype=np.float64) + sigma_m2))
     sdb = np.sqrt(np.maximum(0.0, np.asarray(var_eta_b, dtype=np.float64) + sigma_m2))
     bo = np.asarray(best_of)
-    acc = np.zeros_like(ea)
+    ea, eb, sda, sdb, bo = np.broadcast_arrays(ea, eb, sda, sdb, bo)
+    acc = np.zeros_like(ea, dtype=np.float64)
     for zi, wi in zip(GH5_Z, GH5_W, strict=True):
-        pa = 1.0 / (1.0 + np.exp(-(ea + sda * zi)))
+        pa = 1.0 / (1.0 + np.exp(-np.clip(ea + sda * zi, -700.0, 700.0)))
         for zj, wj in zip(GH5_Z, GH5_W, strict=True):
-            pb = 1.0 / (1.0 + np.exp(-(eb + sdb * zj)))
+            pb = 1.0 / (1.0 + np.exp(-np.clip(eb + sdb * zj, -700.0, 700.0)))
             acc += (wi * wj) * pointmodel.match_win_prob(pa, pb, bo)
     return np.clip(acc, 1e-12, 1.0 - 1e-12)
 
@@ -261,6 +266,7 @@ def run_filter_v2(
     use_surf = vs > 0.0 or vs_r > 0.0
     use_ven = v_ven > 0.0
     use_ou = alpha_ou > 0.0
+    use_ou_surf = alpha_surf > 0.0
 
     players: dict[int, list[float]] = {}  # pid -> [s, r, var_s, var_r, last_stat_day]
     surf_dev: dict[tuple[int, str], list[float]] = {}  # (pid, sf) -> [u, w, var_u, var_w, day]
@@ -328,7 +334,7 @@ def run_filter_v2(
         if entry is None:
             return 0.0, 0.0, vs, vs_r
         dt = dd - entry[4]
-        if use_ou:
+        if use_ou_surf:
             a = exp_(-alpha_surf * dt)
             a2 = a * a
             var_u = min(vs, a2 * entry[2] + (qs * dt if qs > 0.0 else vs * (1.0 - a2)))
@@ -376,8 +382,8 @@ def run_filter_v2(
 
                 eta1 = m + vv_m + (sw + sh_sw) + uw - (rl + sh_rl) - wl
                 eta2 = m + vv_m + (sl + sh_sl) + ul - (rw + sh_rw) - ww
-                p1 = 1.0 / (1.0 + exp_(-eta1))
-                p2 = 1.0 / (1.0 + exp_(-eta2))
+                p1 = 1.0 / (1.0 + exp_(-eta1)) if eta1 >= -700.0 else 0.0
+                p2 = 1.0 / (1.0 + exp_(-eta2)) if eta2 >= -700.0 else 0.0
                 n1, k1 = winner_serve_points[rk], winner_serve_won[rk]
                 n2, k2 = loser_serve_points[rk], loser_serve_won[rk]
                 g1, i1 = k1 - n1 * p1, n1 * p1 * (1.0 - p1)
@@ -493,8 +499,16 @@ def run_filter_v2(
                     (ew, vew, winner_serve_points[k], winner_serve_won[k]),
                     (el, vel, loser_serve_points[k], loser_serve_won[k]),
                 ):
-                    p = 1.0 / (1.0 + exp_(-e))
-                    ll_bin += kk * log_(p) + (nn - kk) * log_(1.0 - p)
+                    if -700.0 <= e <= 36.0:
+                        p = 1.0 / (1.0 + exp_(-e))
+                        ll_bin += kk * log_(p) + (nn - kk) * log_(1.0 - p)
+                    else:
+                        sp = (
+                            e + log1p_(exp_(-e))
+                            if e > 0.0
+                            else (log1p_(exp_(e)) if e >= -745.0 else 0.0)
+                        )
+                        ll_bin += kk * e - nn * sp
                     ll_marg += logistic_normal_point_loglik(e, ve + sigma_m2, nn, kk)
                 pts += winner_serve_points[k] + loser_serve_points[k]
                 rows += 1

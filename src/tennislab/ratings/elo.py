@@ -77,13 +77,15 @@ import datetime as dt
 import hashlib
 import json
 import math
+import os
+import tempfile
 import unicodedata
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from tennislab.chain.common import resolve_under_root
+from tennislab.chain.common import ChainError, resolve_output_under_root, resolve_under_root
 
 MODEL_ID = "CONFIRM2026-pooled-elo-v1"
 
@@ -490,8 +492,9 @@ def replay(
     table (a self-replay from 2005); pass a different table to price matches
     from a history that is not itself the target set. ``lag_days`` is the
     eligibility rule: state uses only rows dated <= target date - lag_days
-    (2 reproduces the MULTI01/JOINT04 retrospective contract; 0 is the natural
-    prospective rule, where yesterday's results are known).
+    (2 reproduces the MULTI01/JOINT04 retrospective contract; 1 is the natural
+    prospective rule where yesterday's results are known; 0 includes same-day
+    rows dated on the target date itself).
     """
     engine = engine or PooledElo()
     sources = list(results) if sources is None else list(sources)
@@ -546,6 +549,24 @@ def probability_function(engine: PooledElo, surface: str, best_of: int | None = 
     return probability
 
 
+def _atomic_write_lines(path: Path, lines: Iterable[str]) -> None:
+    if path.is_symlink():
+        raise ChainError(f"output destination is a symbolic link: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.tmp.", dir=path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            for line in lines:
+                handle.write(line)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
 def _cli(argv: Sequence[str] | None = None) -> int:
     import argparse
 
@@ -560,21 +581,25 @@ def _cli(argv: Sequence[str] | None = None) -> int:
 
     results = read_results_csv(resolve_under_root(args.results, label="results"))
     engine = PooledElo()
-    out_path = resolve_under_root(args.out, label="out") if args.out else None
-    handle = open(out_path, "w", encoding="utf-8") if out_path else None
+    out_path = resolve_output_under_root(args.out, label="out") if args.out else None
+    state_path = (
+        resolve_output_under_root(args.state_out, label="state_out") if args.state_out else None
+    )
     count = 0
-    try:
+
+    def _emit_predictions() -> Iterator[str]:
+        nonlocal count
         for prediction in replay(results, lag_days=args.lag_days, engine=engine):
             count += 1
-            if handle:
-                handle.write(json.dumps(prediction.as_dict(), sort_keys=True) + "\n")
-    finally:
-        if handle:
-            handle.close()
-    if args.state_out:
-        resolve_under_root(args.state_out, label="state_out").write_text(
-            engine.serialize() + "\n", encoding="utf-8"
-        )
+            yield json.dumps(prediction.as_dict(), sort_keys=True) + "\n"
+
+    if out_path is not None:
+        _atomic_write_lines(out_path, _emit_predictions())
+    else:
+        for _ in _emit_predictions():
+            pass
+    if state_path is not None:
+        _atomic_write_lines(state_path, (engine.serialize() + "\n",))
     print(
         json.dumps(
             {

@@ -10,6 +10,7 @@ can never be named by the pointer.
 from __future__ import annotations
 
 import hashlib
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -62,11 +63,48 @@ class Attempt:
             if key in response.headers:
                 record.setdefault("source_headers", {})[key] = response.headers[key]
         if response.status is not None and 200 <= response.status < 300 and response.body:
+            if (
+                not isinstance(name, str)
+                or not name
+                or name in {".", ".."}
+                or "/" in name
+                or "\\" in name
+                or "\x00" in name
+                or Path(name).name != name
+            ):
+                raise LiveError(f"retained file name must be a single safe filename: {name!r}")
             self.raw_dir.mkdir(parents=True, exist_ok=True)
+            if self.raw_dir.is_symlink():
+                raise LiveError(f"retained raw directory is a symbolic link: {self.raw_dir}")
+            raw_root = self.raw_dir.resolve()
             target = self.raw_dir / name
-            if target.exists():
-                raise LiveError(f"retained file already exists in this attempt: {target}")
-            target.write_bytes(response.body)
+            if target.is_symlink():
+                raise LiveError(f"retained file destination is a symbolic link: {target}")
+            try:
+                target.resolve(strict=False).relative_to(raw_root)
+            except ValueError as error:
+                raise LiveError(f"retained file path escapes raw directory: {name!r}") from error
+            flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
+            if hasattr(os, "O_NOFOLLOW"):
+                flags |= os.O_NOFOLLOW
+            if hasattr(os, "O_BINARY"):
+                flags |= os.O_BINARY
+            try:
+                descriptor = os.open(target, flags, 0o600)
+            except FileExistsError as error:
+                raise LiveError(
+                    f"retained file already exists in this attempt: {target}"
+                ) from error
+            except OSError as error:
+                raise LiveError(f"cannot write retained file {target}: {error}") from error
+            try:
+                with os.fdopen(descriptor, "wb") as handle:
+                    handle.write(response.body)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+            except BaseException:
+                target.unlink(missing_ok=True)
+                raise
             record["retained_path"] = relative_in(self.directory, target)
         self.requests.append(record)
         return record

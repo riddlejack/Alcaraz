@@ -17,6 +17,7 @@ happens elsewhere.
 
 from __future__ import annotations
 
+import itertools
 import re
 from dataclasses import dataclass, field
 
@@ -52,6 +53,8 @@ _LINK = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]*))?\]\]")
 _TAG = re.compile(r"<[^>]+>")
 _SUP = re.compile(r"<sup>(.*?)</sup>", re.IGNORECASE)
 _HEADING = re.compile(r"^(=+)\s*(.*?)\s*=+\s*$")
+_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_IGNORED_LINK_PREFIXES = ("file:", "image:", "category:")
 
 
 @dataclass(frozen=True)
@@ -107,6 +110,7 @@ class DrawStructure:
 
 
 def strip_markup(text: str) -> str:
+    text = _COMMENT.sub("", text)
     text = _SUP.sub("", text)
     text = _TAG.sub("", text)
     text = text.replace("'''", "").replace("''", "")
@@ -120,19 +124,23 @@ def _clean_title(title: str) -> str:
     return title.replace("_", " ")
 
 
+def _is_ignored_link(target: str) -> bool:
+    return target.strip().lstrip(":").lower().startswith(_IGNORED_LINK_PREFIXES)
+
+
 def parse_team_cell(raw: str) -> tuple[str, str, bool, bool]:
     """Return (article title, display, bold, bye)."""
-    text = raw.strip()
+    text = _COMMENT.sub("", raw).strip()
     bold = "'''" in text
-    match = _LINK.search(text)
-    if match:
-        title = _clean_title(match.group(1))
-        display = strip_markup(match.group(2) or match.group(1))
+    for match in _LINK.finditer(text):
+        target = match.group(1)
+        if _is_ignored_link(target):
+            continue
+        title = _clean_title(target)
+        display = strip_markup(match.group(2) or target)
         return title, display, bold, False
-    plain = strip_markup(text)
-    # Parameter extraction removes the template-closing braces when an otherwise-empty
-    # team cell contains only ``{{flagicon|}}``. Treat that remnant as empty, not as an
-    # invented player title.
+    cleaned = _LINK.sub(lambda m: "" if _is_ignored_link(m.group(1)) else m.group(0), text)
+    plain = strip_markup(cleaned)
     plain = re.sub(r"\{\{[^{}]*$", "", plain).strip()
     if plain.lower() in {"bye", "—", "-", ""}:
         return "", plain, False, plain.lower() == "bye"
@@ -184,6 +192,7 @@ def _draw_section(source: str, draw_scope: str) -> str:
     """Select one explicitly scoped draw section and reject absent or ambiguous structure."""
     if draw_scope not in DRAW_SCOPES:
         raise LiveError(f"unsupported draw scope {draw_scope!r}")
+    source = _COMMENT.sub("", source)
     if draw_scope == "main":
         sections = _named_sections(source, "draw")
         label = "Draw"
@@ -206,21 +215,38 @@ def _draw_section(source: str, draw_scope: str) -> str:
     return sections[0]
 
 
+def _extract_template_body(chunk: str) -> str:
+    depth = 0
+    pos = 0
+    while pos < len(chunk):
+        nxt_open = chunk.find("{{", pos)
+        nxt_close = chunk.find("}}", pos)
+        if nxt_open != -1 and (nxt_close == -1 or nxt_open < nxt_close):
+            depth += 1
+            pos = nxt_open + 2
+        elif nxt_close != -1:
+            depth -= 1
+            if depth == 0:
+                return chunk[:nxt_close]
+            pos = nxt_close + 2
+        else:
+            break
+    return chunk
+
+
 def _templates(section: str) -> list[tuple[str, dict[str, str]]]:
     """Every bracket template in the section with its raw parameters."""
+    section = _COMMENT.sub("", section)
     found: list[tuple[str, dict[str, str]]] = []
     positions = [(m.start(), m.group(1).strip()) for m in _TEMPLATE.finditer(section)]
     for index, (start, name) in enumerate(positions):
         end = positions[index + 1][0] if index + 1 < len(positions) else len(section)
+        body = _extract_template_body(section[start:end])
         params: dict[str, str] = {}
-        for line in section[start:end].splitlines():
+        for line in body.splitlines():
             match = _PARAM.match(line)
             if match:
-                key = match.group(1)
-                value = match.group(2)
-                # a template closes on the same line as its last parameter
-                value = re.split(r"\}\}\s*(?:<section end=[^>]*/>)?\s*$", value)[0]
-                params[key] = value
+                params[match.group(1)] = match.group(2)
         found.append((name, params))
     return found
 
@@ -317,12 +343,18 @@ def _slots(
     return rounds
 
 
-def _set_cell(cell: str) -> tuple[str, str, bool, bool]:
-    """(games, tiebreak, retired marker, walkover marker) from one score cell."""
-    text = cell.strip()
+def _set_cell(cell: str) -> tuple[str, str, bool, bool, bool]:
+    """(games, tiebreak, retired, walkover, default) from one score cell."""
+    text = _COMMENT.sub("", cell).strip()
     lower = strip_markup(text).lower()
     if "w/o" in lower or lower in {"wo", "walkover"}:
-        return "", "", False, True
+        return "", "", False, True, False
+    defaulted = bool(re.search(r"<sup>\s*(?:d|def\.?)\s*</sup>", text, re.IGNORECASE)) or lower in {
+        "d",
+        "def",
+        "def.",
+        "default",
+    }
     retired = bool(re.search(r"<sup>\s*(r|ret\.?)\s*</sup>", text, re.IGNORECASE)) or lower in {
         "r",
         "ret",
@@ -332,7 +364,7 @@ def _set_cell(cell: str) -> tuple[str, str, bool, bool]:
     tiebreak = sup.group(1).strip() if sup and sup.group(1).strip().isdigit() else ""
     games = strip_markup(text)
     games = re.sub(r"[^0-9]", "", games)
-    return games, tiebreak, retired, False
+    return games, tiebreak, retired, False, defaulted
 
 
 def _complete_set(a: int, b: int) -> bool:
@@ -357,13 +389,14 @@ def _pair(slot_a: Slot, slot_b: Slot, template_index: int) -> BracketMatch:
         if a_won and b_won
         else ""
     )
-    retired = walkover = False
+    retired = walkover = defaulted = False
     sets: list[str] = []
     complete_all = True
-    for cell_a, cell_b in zip(slot_a.scores, slot_b.scores, strict=False):
-        games_a, tb_a, ret_a, wo_a = _set_cell(cell_a)
-        games_b, tb_b, ret_b, wo_b = _set_cell(cell_b)
+    for cell_a, cell_b in itertools.zip_longest(slot_a.scores, slot_b.scores, fillvalue=""):
+        games_a, tb_a, ret_a, wo_a, def_a = _set_cell(cell_a)
+        games_b, tb_b, ret_b, wo_b, def_b = _set_cell(cell_b)
         walkover = walkover or wo_a or wo_b
+        defaulted = defaulted or def_a or def_b
         retired = retired or ret_a or ret_b
         if not games_a and not games_b:
             continue
@@ -389,6 +422,8 @@ def _pair(slot_a: Slot, slot_b: Slot, template_index: int) -> BracketMatch:
         sets = []
     elif winner == "":
         status = "pending"
+    elif defaulted:
+        status = "default"
     elif retired or not complete_all:
         status = "retired"
     else:

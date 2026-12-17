@@ -27,14 +27,15 @@ import gzip
 import json
 import math
 import os
+import tempfile
+import zlib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
-import joblib
 import numpy as np
-from catboost import CatBoostClassifier, Pool
+from catboost import CatBoostClassifier, CatBoostError, Pool
 from sklearn.ensemble import HistGradientBoostingClassifier
 
 from tennislab.alltier import ensemble_v3, ensemble_v4, hazard_v5, pool, props_v5, state_v5
@@ -56,6 +57,74 @@ DEFAULT_CB_CANDIDATE: str = "cb_d6_i1100"
 DEFAULT_LR_LAMBDA: float = 0.040
 DEFAULT_HGB_CANDIDATE: str = "m_l63_i650"
 LOGIT_CLIP: float = 1e-6
+_MAX_STATE_JSON_BYTES: int = 256 * 1024 * 1024
+_MAX_MEMBER_JSON_BYTES: int = 64 * 1024 * 1024
+
+
+def _reject_json_constant(token: str) -> Any:
+    raise ChainError(f"Non-finite JSON constant not allowed in V5 bundle: {token!r}")
+
+
+def _safe_bundle_path(
+    root_real: Path, rel: object, *, suffixes: tuple[str, ...], field: str
+) -> Path:
+    if not isinstance(rel, str) or not rel or "\x00" in rel:
+        raise ChainError(f"V5 bundle {field} must be a non-empty relative path")
+    if "\\" in rel or PureWindowsPath(rel).drive:
+        raise ChainError(f"V5 bundle {field} must use POSIX relative paths: {rel!r}")
+    p_rel = Path(rel)
+    if p_rel.is_absolute() or p_rel.anchor or ".." in p_rel.parts:
+        raise ChainError(f"V5 bundle {field} escapes bundle root: {rel!r}")
+    if not rel.endswith(suffixes):
+        raise ChainError(f"V5 bundle {field} has unsupported file type: {rel!r}")
+    cur = root_real
+    for part in p_rel.parts:
+        cur = cur / part
+        if cur.is_symlink():
+            raise ChainError(f"V5 bundle {field} traverses a symbolic link: {rel!r}")
+    if not cur.exists():
+        raise FileNotFoundError(f"V5 bundle missing {field}: {cur}")
+    resolved = cur.resolve(strict=True)
+    if not resolved.is_relative_to(root_real) or not resolved.is_file():
+        raise ChainError(f"V5 bundle {field} escapes bundle root or is not a file: {rel!r}")
+    return resolved
+
+
+def _read_bounded_json(path: Path, *, max_bytes: int, allow_non_finite: bool = False) -> Any:
+    if path.suffix == ".gz":
+        with gzip.open(path, "rb") as fh:
+            raw = fh.read(max_bytes + 1)
+    else:
+        with path.open("rb") as fh:
+            raw = fh.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ChainError(f"V5 bundle file exceeds {max_bytes}-byte safety limit: {path.name}")
+    parse_constant = None if allow_non_finite else _reject_json_constant
+    return json.loads(raw.decode("utf-8"), parse_constant=parse_constant)
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_symlink():
+        raise ChainError(f"Refusing to overwrite symbolic link: {path}")
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.tmp.", dir=path.parent)
+    tmp = Path(tmp_name)
+    try:
+        handle = os.fdopen(fd, "wb")
+        fd = -1
+        with handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 # ------------------------------------------------------------------ Tour-LR-v2 matrix
@@ -269,19 +338,48 @@ class TourLRv2Model:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> TourLRv2Model:
+        if not isinstance(data, Mapping):
+            raise ChainError("TourLRv2Model entry must be an object")
+        kept = tuple(str(x) for x in data["kept_names"])
+        inter = tuple(str(x) for x in data["inter_names"])
+        pidx = tuple(int(x) for x in data["parent_idx"])
+        rms_s = tuple(float(x) for x in data["rms_s"])
+        rms_i = tuple(float(x) for x in data["rms_i"])
+        coef = tuple(float(x) for x in data["coef"])
+        s_bo3 = float(data["s_bo3"])
+        s_bo5 = float(data["s_bo5"])
+        lam = float(data["lam"])
+        clip_z = float(data.get("clip_z", 8.0))
+        cal_slope = float(data.get("cal_slope", 1.0))
+        window_seasons = int(data.get("window_seasons", 8))
+        if (
+            len(rms_s) != len(kept)
+            or len(rms_i) != len(inter)
+            or len(pidx) != len(inter)
+            or len(coef) != len(kept) + len(inter)
+        ):
+            raise ChainError("TourLRv2Model feature/coefficient length mismatch")
+        if any(not math.isfinite(v) or v <= 0.0 for v in (*rms_s, *rms_i)):
+            raise ChainError("TourLRv2Model rms_s/rms_i must be finite and strictly positive")
+        if any(not math.isfinite(v) for v in (*coef, s_bo3, s_bo5, lam, clip_z, cal_slope)):
+            raise ChainError("TourLRv2Model parameters must be finite")
+        if clip_z <= 0.0 or lam < 0.0:
+            raise ChainError("TourLRv2Model clip_z must be positive and lam nonnegative")
+        if any(i < 0 or i >= len(kept) for i in pidx):
+            raise ChainError("TourLRv2Model parent_idx out of bounds")
         return cls(
-            kept_names=tuple(str(x) for x in data["kept_names"]),
-            inter_names=tuple(str(x) for x in data["inter_names"]),
-            parent_idx=tuple(int(x) for x in data["parent_idx"]),
-            rms_s=tuple(float(x) for x in data["rms_s"]),
-            rms_i=tuple(float(x) for x in data["rms_i"]),
-            coef=tuple(float(x) for x in data["coef"]),
-            s_bo3=float(data["s_bo3"]),
-            s_bo5=float(data["s_bo5"]),
-            lam=float(data["lam"]),
-            clip_z=float(data.get("clip_z", 8.0)),
-            cal_slope=float(data.get("cal_slope", 1.0)),
-            window_seasons=int(data.get("window_seasons", 8)),
+            kept_names=kept,
+            inter_names=inter,
+            parent_idx=pidx,
+            rms_s=rms_s,
+            rms_i=rms_i,
+            coef=coef,
+            s_bo3=s_bo3,
+            s_bo5=s_bo5,
+            lam=lam,
+            clip_z=clip_z,
+            cal_slope=cal_slope,
+            window_seasons=window_seasons,
         )
 
 
@@ -413,29 +511,98 @@ class PureJSONHGB:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> PureJSONHGB:
-        if data.get("format") != "hgb-json-1":
-            raise ChainError(f"Unsupported HGB JSON format: {data.get('format')!r}")
-        trees = [
-            (
-                np.asarray(t[0], dtype=np.int32),
-                np.asarray(
-                    [
-                        math.inf if v == "inf" else (-math.inf if v == "-inf" else float(v))
-                        for v in t[1]
-                    ],
-                    dtype=np.float64,
-                ),
-                np.asarray(t[2], dtype=bool),
-                np.asarray(t[3], dtype=np.int32),
-                np.asarray(t[4], dtype=np.int32),
-                np.asarray(t[5], dtype=np.float64),
-            )
-            for t in data["trees"]
-        ]
-        return cls(float(data["baseline"]), int(data["n_features"]), trees)
+        if not isinstance(data, Mapping) or data.get("format") != "hgb-json-1":
+            fmt = data.get("format") if isinstance(data, Mapping) else type(data).__name__
+            raise ChainError(f"Unsupported HGB JSON format: {fmt!r}")
+        raw_base = data["baseline"]
+        raw_nf = data["n_features"]
+        if isinstance(raw_base, bool) or not isinstance(raw_base, (int, float)):
+            raise ChainError("PureJSONHGB baseline must be numeric")
+        if isinstance(raw_nf, bool) or not isinstance(raw_nf, int) or raw_nf < 0:
+            raise ChainError("PureJSONHGB n_features must be a nonnegative integer")
+        baseline = float(raw_base)
+        if not math.isfinite(baseline):
+            raise ChainError("PureJSONHGB baseline must be finite")
+        n_features = int(raw_nf)
+        raw_trees = data["trees"]
+        if not isinstance(raw_trees, list):
+            raise ChainError("PureJSONHGB trees must be a list")
+
+        def _parse_thresh(val: Any) -> float:
+            if val == "inf":
+                return math.inf
+            if val == "-inf":
+                return -math.inf
+            if isinstance(val, bool) or not isinstance(val, (int, float)):
+                raise ChainError(f"PureJSONHGB invalid threshold literal: {val!r}")
+            fv = float(val)
+            if math.isnan(fv):
+                raise ChainError("PureJSONHGB threshold cannot be NaN")
+            return fv
+
+        trees = []
+        for t in raw_trees:
+            if (
+                not isinstance(t, list)
+                or len(t) != 6
+                or not all(isinstance(col, list) for col in t)
+            ):
+                raise ChainError("PureJSONHGB tree must contain 6 equal-length lists")
+            m = len(t[0])
+            if m < 1 or any(len(col) != m for col in t):
+                raise ChainError("PureJSONHGB tree node arrays must be nonempty and equal length")
+            if any(isinstance(v, bool) or not isinstance(v, int) for v in (*t[0], *t[3], *t[4])):
+                raise ChainError("PureJSONHGB feature/child indices must be integers")
+            if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in t[5]):
+                raise ChainError("PureJSONHGB node values must be numeric")
+            fi = np.asarray(t[0], dtype=np.int32)
+            th = np.asarray([_parse_thresh(v) for v in t[1]], dtype=np.float64)
+            mg = np.asarray(t[2], dtype=bool)
+            lf = np.asarray(t[3], dtype=np.int32)
+            rt = np.asarray(t[4], dtype=np.int32)
+            vl = np.asarray(t[5], dtype=np.float64)
+            if not np.isfinite(vl).all():
+                raise ChainError("PureJSONHGB node values must be finite")
+            internal = fi >= 0
+            if internal.any():
+                if int(fi[internal].max()) >= n_features:
+                    raise ChainError("PureJSONHGB feature index out of range")
+                if (
+                    int(lf[internal].min()) < 0
+                    or int(lf[internal].max()) >= m
+                    or int(rt[internal].min()) < 0
+                    or int(rt[internal].max()) >= m
+                ):
+                    raise ChainError("PureJSONHGB child node index out of range")
+                if np.isnan(th[internal]).any():
+                    raise ChainError("PureJSONHGB internal threshold cannot be NaN")
+            # Iterative 3-color DFS from root 0 to guarantee acyclicity (prevents hang on predict).
+            color = bytearray(m)
+            stack: list[tuple[int, bool]] = [(0, False)]
+            while stack:
+                node, expanded = stack.pop()
+                if expanded:
+                    color[node] = 2
+                    continue
+                c = color[node]
+                if c == 1:
+                    raise ChainError("PureJSONHGB tree contains a cycle")
+                if c == 2:
+                    continue
+                color[node] = 1
+                stack.append((node, True))
+                if int(fi[node]) >= 0:
+                    stack.append((int(lf[node]), False))
+                    stack.append((int(rt[node]), False))
+            trees.append((fi, th, mg, lf, rt, vl))
+        return cls(baseline, n_features, trees)
 
     def predict_proba(self, x: np.ndarray) -> np.ndarray:
         arr = np.asarray(x, dtype=np.float64)
+        if arr.ndim != 2 or arr.shape[1] != self.n_features:
+            raise ValueError(
+                f"PureJSONHGB expected shape (n, {self.n_features}), got {arr.shape!r}"
+            )
         n = arr.shape[0]
         raw = np.full(n, self.baseline, dtype=np.float64)
         if n == 1:
@@ -659,7 +826,7 @@ def _summarize_drivers(
     out: list[dict[str, Any]] = []
     for label, raw_val in ranked:
         val = sign * raw_val
-        if abs(val) < 1e-4:
+        if not math.isfinite(val) or abs(val) < 1e-4:
             continue
         fav_sign = 1.0 if val >= 0.0 else -1.0
         favors = name_a if val >= 0.0 else name_b
@@ -777,13 +944,28 @@ class V5Bundle:
 
     def save(self, output_dir: str | Path, *, compress_state: bool = True) -> Path:
         root = Path(output_dir)
+        if root.is_symlink():
+            raise ChainError(f"Refusing to write bundle into symbolic link: {root}")
         models_dir = root / "models"
         models_dir.mkdir(parents=True, exist_ok=True)
+        if models_dir.is_symlink():
+            raise ChainError(f"Refusing to write models into symbolic link: {models_dir}")
 
         cb_meta: list[dict[str, Any]] = []
         for idx, m in enumerate(self.cb_models):
             fname = f"cb_w{m.window_seasons}_{idx}.cbm"
-            m.estimator.save_model(str(models_dir / fname))
+            cb_dst = models_dir / fname
+            if cb_dst.is_symlink():
+                raise ChainError(f"Refusing to overwrite symbolic link: {cb_dst}")
+            fd, tmp_name = tempfile.mkstemp(prefix=f".{fname}.tmp.", dir=models_dir)
+            os.close(fd)
+            tmp_cb = Path(tmp_name)
+            try:
+                m.estimator.save_model(str(tmp_cb))
+                os.replace(tmp_cb, cb_dst)
+            except BaseException:
+                tmp_cb.unlink(missing_ok=True)
+                raise
             cb_meta.append(
                 {
                     "file": f"models/{fname}",
@@ -807,10 +989,10 @@ class V5Bundle:
             )
             if compress_state:
                 fname = f"hgb_w{m.window_seasons}_{idx}.json.gz"
-                (models_dir / fname).write_bytes(gzip.compress(raw_hgb, mtime=0))
+                _atomic_write_bytes(models_dir / fname, gzip.compress(raw_hgb, mtime=0))
             else:
                 fname = f"hgb_w{m.window_seasons}_{idx}.json"
-                (models_dir / fname).write_bytes(raw_hgb)
+                _atomic_write_bytes(models_dir / fname, raw_hgb)
             hgb_meta.append(
                 {
                     "file": f"models/{fname}",
@@ -821,52 +1003,32 @@ class V5Bundle:
                 }
             )
 
-        (models_dir / "tour_lr_v2.json").write_text(
-            json.dumps([m.to_dict() for m in self.lr_models], indent=2) + "\n",
-            encoding="utf-8",
+        _atomic_write_bytes(
+            models_dir / "tour_lr_v2.json",
+            (
+                json.dumps([m.to_dict() for m in self.lr_models], indent=2, allow_nan=False) + "\n"
+            ).encode("utf-8"),
         )
-        (root / "props.json").write_text(
-            json.dumps(self.props_head.to_dict(), indent=2) + "\n", encoding="utf-8"
+        _atomic_write_bytes(
+            root / "props.json",
+            (json.dumps(self.props_head.to_dict(), indent=2, allow_nan=False) + "\n").encode(
+                "utf-8"
+            ),
         )
-        (root / "hazard_head.json").write_text(
-            json.dumps(self.hazard_head.to_dict(), indent=2) + "\n", encoding="utf-8"
+        _atomic_write_bytes(
+            root / "hazard_head.json",
+            (json.dumps(self.hazard_head.to_dict(), indent=2, allow_nan=False) + "\n").encode(
+                "utf-8"
+            ),
         )
 
-        keep_pids = set(self.directory.by_id.keys())
-        state_obj = self.streams.to_dict(keep_pids=keep_pids)
-        hstate_obj = self.hazard_stream.to_dict(
-            prune_before_day=self.streams.cutoff_day - 400, keep_player_ids=keep_pids
+        state_files = self.save_state_only(
+            root,
+            self.streams,
+            self.hazard_stream,
+            self.directory,
+            compress_state=compress_state,
         )
-        dir_obj = self.directory.to_dict()
-
-        if compress_state:
-            for fname, payload in (
-                ("state.json.gz", state_obj),
-                ("hazard_state.json.gz", hstate_obj),
-                ("directory.json.gz", dir_obj),
-            ):
-                raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-                (root / fname).write_bytes(gzip.compress(raw, mtime=0))
-            state_files = {
-                "state": "state.json.gz",
-                "hazard_state": "hazard_state.json.gz",
-                "directory": "directory.json.gz",
-            }
-        else:
-            (root / "state.json").write_text(
-                json.dumps(state_obj, separators=(",", ":")) + "\n", encoding="utf-8"
-            )
-            (root / "hazard_state.json").write_text(
-                json.dumps(hstate_obj, separators=(",", ":")) + "\n", encoding="utf-8"
-            )
-            (root / "directory.json").write_text(
-                json.dumps(dir_obj, separators=(",", ":")) + "\n", encoding="utf-8"
-            )
-            state_files = {
-                "state": "state.json",
-                "hazard_state": "hazard_state.json",
-                "directory": "directory.json",
-            }
 
         manifest = {
             **self.manifest,
@@ -881,70 +1043,244 @@ class V5Bundle:
             "files": state_files,
             "n_players": len(self.directory.by_id),
         }
-        (root / "manifest.json").write_text(
-            json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        _atomic_write_bytes(
+            root / "manifest.json",
+            (json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n").encode(
+                "utf-8"
+            ),
         )
         return root
 
-    @classmethod
-    def load(cls, model_dir: str | Path) -> V5Bundle:
-        root = Path(model_dir)
-        manifest_path = root / "manifest.json"
-        if not manifest_path.is_file():
-            raise FileNotFoundError(f"V5 bundle manifest not found: {manifest_path}")
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("schema") != BUNDLE_SCHEMA:
-            raise ChainError(f"Unsupported V5 bundle schema: {manifest.get('schema')!r}")
-
-        def _read_json_maybe_gz(rel: str) -> Any:
-            p = root / rel
-            if p.suffix == ".gz":
-                with gzip.open(p, "rt", encoding="utf-8") as fh:
-                    return json.load(fh)
-            return json.loads(p.read_text(encoding="utf-8"))
-
-        files = manifest["files"]
-        streams = state_v5.V5StreamBundle.from_dict(_read_json_maybe_gz(files["state"]))
-        hstream = hazard_v5.HazardStreamV5.from_dict(_read_json_maybe_gz(files["hazard_state"]))
-        directory = state_v5.PlayerDirectory.from_dict(_read_json_maybe_gz(files["directory"]))
-        lr_models = [TourLRv2Model.from_dict(x) for x in _read_json_maybe_gz(manifest["lr_file"])]
-        props_head = props_v5.PropsHeadV5.from_dict(_read_json_maybe_gz(manifest["props_file"]))
-        hazard_head = hazard_v5.HazardHeadV5.from_dict(
-            _read_json_maybe_gz(manifest["hazard_head_file"])
+    @staticmethod
+    def save_state_only(
+        output_dir: str | Path,
+        streams: state_v5.V5StreamBundle,
+        hazard_stream: hazard_v5.HazardStreamV5,
+        directory: state_v5.PlayerDirectory,
+        *,
+        compress_state: bool = True,
+        extra_files: Mapping[str, str] | None = None,
+    ) -> dict[str, str]:
+        """Atomically write only the three mutable state files (keeping ``models/`` untouched)."""
+        root = Path(output_dir)
+        keep_pids = set(directory.by_id.keys())
+        state_obj = streams.to_dict(keep_pids=keep_pids)
+        hstate_obj = hazard_stream.to_dict(
+            prune_before_day=streams.cutoff_day - 400, keep_player_ids=keep_pids
         )
-
-        cb_models: list[CatBoostOffsetModel] = []
-        for item in manifest.get("catboost_members", ()):
-            est = CatBoostClassifier()
-            est.load_model(str(root / item["file"]))
-            cb_models.append(
-                CatBoostOffsetModel(
-                    estimator=est,
-                    s_bo3=float(item["s_bo3"]),
-                    s_bo5=float(item["s_bo5"]),
-                    cal_slope=float(item.get("cal_slope", 1.0)),
-                    window_seasons=int(item.get("window_seasons", 8)),
-                    candidate=str(item.get("candidate", DEFAULT_CB_CANDIDATE)),
-                )
-            )
-
-        hgb_models: list[QualFreeHGBModel] = []
-        for item in manifest.get("hgb_members", ()):
-            rel = str(item["file"])
-            if rel.endswith((".json", ".json.gz")):
-                est: HistGradientBoostingClassifier | PureJSONHGB = PureJSONHGB.from_dict(
-                    _read_json_maybe_gz(rel)
-                )
+        dir_obj = directory.to_dict()
+        suffix = ".json.gz" if compress_state else ".json"
+        for base, payload in (
+            ("state", state_obj),
+            ("hazard_state", hstate_obj),
+            ("directory", dir_obj),
+        ):
+            raw = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode("utf-8")
+            if compress_state:
+                _atomic_write_bytes(root / f"{base}{suffix}", gzip.compress(raw, mtime=0))
             else:
-                est = joblib.load(root / rel)
-            hgb_models.append(
-                QualFreeHGBModel(
-                    estimator=est,
-                    cal_slope=float(item.get("cal_slope", 1.0)),
-                    window_seasons=int(item.get("window_seasons", 8)),
-                    candidate=str(item.get("candidate", DEFAULT_HGB_CANDIDATE)),
+                _atomic_write_bytes(root / f"{base}{suffix}", raw + b"\n")
+        state_files = {
+            "state": f"state{suffix}",
+            "hazard_state": f"hazard_state{suffix}",
+            "directory": f"directory{suffix}",
+        }
+        if extra_files:
+            state_files.update(extra_files)
+        return state_files
+
+    @staticmethod
+    def load_state_only(
+        model_dir: str | Path,
+    ) -> tuple[
+        dict[str, Any],
+        state_v5.V5StreamBundle,
+        hazard_v5.HazardStreamV5,
+        state_v5.PlayerDirectory,
+    ]:
+        """Load only manifest, stream state, hazard state, and directory (skips model weights)."""
+        root = Path(model_dir)
+        if not root.is_dir():
+            raise FileNotFoundError(f"V5 bundle directory not found: {root}")
+        root_real = root.resolve(strict=True)
+        manifest_path = _safe_bundle_path(
+            root_real, "manifest.json", suffixes=(".json",), field="manifest.json"
+        )
+        try:
+            manifest = _read_bounded_json(manifest_path, max_bytes=_MAX_MEMBER_JSON_BYTES)
+            if not isinstance(manifest, dict):
+                raise ChainError("V5 bundle manifest.json must be a JSON object")
+            if manifest.get("schema") != BUNDLE_SCHEMA:
+                raise ChainError(f"Unsupported V5 bundle schema: {manifest.get('schema')!r}")
+            files = manifest["files"]
+            if not isinstance(files, Mapping):
+                raise ChainError("V5 bundle manifest.files must be an object")
+            state_p = _safe_bundle_path(
+                root_real, files["state"], suffixes=(".json", ".json.gz"), field="files.state"
+            )
+            hstate_p = _safe_bundle_path(
+                root_real,
+                files["hazard_state"],
+                suffixes=(".json", ".json.gz"),
+                field="files.hazard_state",
+            )
+            dir_p = _safe_bundle_path(
+                root_real,
+                files["directory"],
+                suffixes=(".json", ".json.gz"),
+                field="files.directory",
+            )
+            streams = state_v5.V5StreamBundle.from_dict(
+                _read_bounded_json(state_p, max_bytes=_MAX_STATE_JSON_BYTES)
+            )
+            hstream = hazard_v5.HazardStreamV5.from_dict(
+                _read_bounded_json(hstate_p, max_bytes=_MAX_STATE_JSON_BYTES)
+            )
+            directory = state_v5.PlayerDirectory.from_dict(
+                _read_bounded_json(dir_p, max_bytes=_MAX_MEMBER_JSON_BYTES)
+            )
+        except (ChainError, FileNotFoundError):
+            raise
+        except (
+            KeyError,
+            TypeError,
+            AttributeError,
+            IndexError,
+            ValueError,
+            EOFError,
+            zlib.error,
+            UnicodeDecodeError,
+        ) as error:
+            raise ChainError(f"Malformed V5 bundle state in {model_dir}: {error}") from error
+        return manifest, streams, hstream, directory
+
+    @classmethod
+    def load(cls, model_dir: str | Path, *, allow_legacy_joblib: bool = False) -> V5Bundle:
+        """Load a V5 bundle. Legacy ``.joblib`` HGB files are refused unless opted in."""
+        manifest, streams, hstream, directory = cls.load_state_only(model_dir)
+        root_real = Path(model_dir).resolve(strict=True)
+        try:
+            lr_raw = _read_bounded_json(
+                _safe_bundle_path(
+                    root_real, manifest["lr_file"], suffixes=(".json", ".json.gz"), field="lr_file"
+                ),
+                max_bytes=_MAX_MEMBER_JSON_BYTES,
+            )
+            if not isinstance(lr_raw, list):
+                raise ChainError("V5 bundle lr_file must be a JSON list")
+            lr_models = [TourLRv2Model.from_dict(x) for x in lr_raw]
+            props_head = props_v5.PropsHeadV5.from_dict(
+                _read_bounded_json(
+                    _safe_bundle_path(
+                        root_real,
+                        manifest["props_file"],
+                        suffixes=(".json", ".json.gz"),
+                        field="props_file",
+                    ),
+                    max_bytes=_MAX_MEMBER_JSON_BYTES,
                 )
             )
+            hazard_head = hazard_v5.HazardHeadV5.from_dict(
+                _read_bounded_json(
+                    _safe_bundle_path(
+                        root_real,
+                        manifest["hazard_head_file"],
+                        suffixes=(".json", ".json.gz"),
+                        field="hazard_head_file",
+                    ),
+                    max_bytes=_MAX_MEMBER_JSON_BYTES,
+                )
+            )
+
+            cb_models: list[CatBoostOffsetModel] = []
+            for item in manifest.get("catboost_members", ()):
+                cb_path = _safe_bundle_path(
+                    root_real, item["file"], suffixes=(".cbm",), field="catboost_members.file"
+                )
+                est = CatBoostClassifier()
+                est.load_model(str(cb_path))
+                s_bo3 = float(item["s_bo3"])
+                s_bo5 = float(item["s_bo5"])
+                cb_slope = float(item.get("cal_slope", 1.0))
+                if not (math.isfinite(s_bo3) and math.isfinite(s_bo5) and math.isfinite(cb_slope)):
+                    raise ChainError(
+                        f"Non-finite CatBoost calibration parameter in {item.get('file')!r}"
+                    )
+                cb_models.append(
+                    CatBoostOffsetModel(
+                        estimator=est,
+                        s_bo3=s_bo3,
+                        s_bo5=s_bo5,
+                        cal_slope=cb_slope,
+                        window_seasons=int(item.get("window_seasons", 8)),
+                        candidate=str(item.get("candidate", DEFAULT_CB_CANDIDATE)),
+                    )
+                )
+
+            hgb_models: list[QualFreeHGBModel] = []
+            for item in manifest.get("hgb_members", ()):
+                rel = item["file"]
+                if isinstance(rel, str) and rel.endswith((".json", ".json.gz")):
+                    hgb_path = _safe_bundle_path(
+                        root_real, rel, suffixes=(".json", ".json.gz"), field="hgb_members.file"
+                    )
+                    est_h: HistGradientBoostingClassifier | PureJSONHGB = PureJSONHGB.from_dict(
+                        _read_bounded_json(hgb_path, max_bytes=_MAX_MEMBER_JSON_BYTES)
+                    )
+                else:
+                    if not allow_legacy_joblib:
+                        raise ChainError(
+                            f"Refusing non-JSON HGB member {rel!r}: legacy pickle/joblib loading "
+                            "is disabled by default (re-export with hgb-json-1 or pass "
+                            "allow_legacy_joblib=True for a trusted local checkpoint)"
+                        )
+                    import joblib
+
+                    jb_path = _safe_bundle_path(
+                        root_real, rel, suffixes=(".joblib",), field="hgb_members.file"
+                    )
+                    loaded_est = joblib.load(jb_path)
+                    if not isinstance(loaded_est, HistGradientBoostingClassifier):
+                        raise ChainError(f"Unexpected legacy HGB type: {type(loaded_est)!r}")
+                    est_h = loaded_est
+                hgb_slope = float(item.get("cal_slope", 1.0))
+                if not math.isfinite(hgb_slope):
+                    raise ChainError(f"Non-finite HGB cal_slope in {rel!r}")
+                hgb_models.append(
+                    QualFreeHGBModel(
+                        estimator=est_h,
+                        cal_slope=hgb_slope,
+                        window_seasons=int(item.get("window_seasons", 8)),
+                        candidate=str(item.get("candidate", DEFAULT_HGB_CANDIDATE)),
+                    )
+                )
+        except (ChainError, FileNotFoundError):
+            raise
+        except (
+            KeyError,
+            TypeError,
+            AttributeError,
+            IndexError,
+            ValueError,
+            EOFError,
+            zlib.error,
+            UnicodeDecodeError,
+            CatBoostError,
+        ) as error:
+            raise ChainError(f"Malformed V5 bundle in {model_dir}: {error}") from error
+
+        pool_w = manifest.get("pool_weights", DEFAULT_POOL_WEIGHTS)
+        if not isinstance(pool_w, Mapping):
+            raise ChainError("V5 bundle pool_weights must be a JSON object")
+        for k, v in pool_w.items():
+            try:
+                fv = float(v)
+            except (TypeError, ValueError) as error:
+                raise ChainError(f"V5 bundle pool_weights[{k!r}] must be numeric") from error
+            if not math.isfinite(fv) or fv < 0.0:
+                raise ChainError(
+                    f"V5 bundle pool_weights[{k!r}] must be finite and nonnegative, got {v!r}"
+                )
 
         return cls(
             manifest=manifest,
@@ -956,7 +1292,7 @@ class V5Bundle:
             hgb_models=hgb_models,
             props_head=props_head,
             hazard_head=hazard_head,
-            pool_weights=manifest.get("pool_weights", DEFAULT_POOL_WEIGHTS),
+            pool_weights=pool_w,
         )
 
     def predict_pair_ids(
@@ -996,9 +1332,10 @@ class V5Bundle:
                     f"{day_iso(self.streams.cutoff_day)}; state would include later results"
                 )
 
+        tourn_clean = (tournament or "").strip() or None
         yr, mo, doy = state_v5._date_parts(q_day)
         vc, host_ioc, lvl, draw_size, static_ind = state_v5.infer_tournament_defaults(
-            tournament,
+            tourn_clean,
             surface=surf_norm,
             best_of=best_of,
             year=yr,
@@ -1007,8 +1344,10 @@ class V5Bundle:
         if tier_norm == "challenger":
             lvl = "C"
             draw_size = 32.0
+            vc = None
         elif tier_norm == "qualifying":
             draw_size = 32.0
+            vc = None
         ind_flag = static_ind if indoor is None else (1 if indoor else 0)
 
         # Canonicalize player ordering for guaranteed exact P(A, B) + P(B, A) == 1.0 symmetry.
@@ -1020,7 +1359,10 @@ class V5Bundle:
             flipped = True
 
         rn_clean = round_name.strip().upper()
-        rs = state_v5.ROUND_SORT.get(rn_clean, 8)
+        if rn_clean not in state_v5.ROUND_SORT:
+            valid = ", ".join(sorted(state_v5.ROUND_SORT, key=lambda k: state_v5.ROUND_SORT[k]))
+            raise ValueError(f"Unknown round {round_name!r}; expected one of: {valid}")
+        rs = state_v5.ROUND_SORT[rn_clean]
         q_spec = state_v5.QuerySpec(
             player_a=ca.player_id,
             player_b=cb.player_id,
@@ -1062,13 +1404,16 @@ class V5Bundle:
         )
         s_mat = s_vec[None, :]
         c_mat = c_vec[None, :]
-        s_lr, i_lr, _, _, _, anc_arr, bo_arr = build_tour_lr_v2_matrix(
+        s_lr, i_lr, kept_names, inter_names, _, anc_arr, bo_arr = build_tour_lr_v2_matrix(
             s_mat, state_v5.SIGNED_COLS_V5, c_mat, state_v5.CONTEXT_COLS_V5
         )
         anchor = float(anc_arr[0])
 
         family_probs: dict[str, float] = {}
         if self.lr_models:
+            for m in self.lr_models:
+                if tuple(kept_names) != m.kept_names or tuple(inter_names) != m.inter_names:
+                    raise ChainError("TourLRv2Model feature schema does not match runtime matrix")
             lr_ps = [
                 (float(m.predict_proba(s_lr, i_lr, anc_arr, bo_arr)[0]), m.cal_slope)
                 for m in self.lr_models
@@ -1102,7 +1447,11 @@ class V5Bundle:
             )
         else:
             w_avail = {k: float(self.pool_weights.get(k, 1.0)) for k in family_probs}
+            if any(not math.isfinite(v) or v < 0.0 for v in w_avail.values()):
+                raise ChainError(f"pool_weights must be finite and nonnegative, got {w_avail}")
             w_sum = sum(w_avail.values())
+            if w_sum <= 0.0:
+                raise ChainError(f"active family pool_weights must sum to > 0, got {w_avail}")
             z_mix = sum(
                 (w_avail[k] / w_sum)
                 * float(pool.logit(np.clip(family_probs[k], LOGIT_CLIP, 1.0 - LOGIT_CLIP)))
@@ -1137,26 +1486,66 @@ class V5Bundle:
             props_note = "BO3-only head; omitted for best-of-5."
 
         # Separate aggregate-only match completion-risk head (I20).
-        xa_h, xb_h = self.hazard_stream.extract_pair_features(
-            pa=ca.player_id,
-            pb=cb.player_id,
-            day=q_day,
-            month=mo,
-            tourney_id=tourney_id or "",
-            round_name=rn_clean,
-            round_sort=rs,
-            tier=tier_norm,
-            tourney_level=lvl,
-            surface=surf_norm,
-            indoor=ind_flag,
-            best_of=best_of,
-            age_a=ca.age_at(q_day),
-            age_b=cb.age_at(q_day),
-            height_a=ca.height,
-            height_b=cb.height,
-            rank_a=ca.last_rank,
-            rank_b=cb.last_rank,
-        )
+        # Replay validated Option C precedence matches on scratch-cloned hazard states and restore.
+        hz_saved = None
+        try:
+            if precedence_matches:
+                dedup_hz: dict[tuple[Any, ...], state_v5.MatchRecord] = {}
+                for pm in precedence_matches:
+                    k_hz = (
+                        pm.round_sort,
+                        state_v5.TIER_CODE[pm.tier],
+                        pm.match_num,
+                        pm.winner_id,
+                        pm.loser_id,
+                    )
+                    dedup_hz[k_hz] = pm
+                ordered_hz = [dedup_hz[k] for k in sorted(dedup_hz)]
+                touched_hz = {ca.player_id, cb.player_id}
+                for pm in ordered_hz:
+                    touched_hz.add(pm.winner_id)
+                    touched_hz.add(pm.loser_id)
+                hz_saved = self.hazard_stream.clone_players(sorted(touched_hz))
+                for pm in ordered_hz:
+                    self.hazard_stream.observe_match(
+                        day=min(int(pm.query_day), q_day - 1),
+                        tourney_id=str(pm.tourney_id),
+                        round_sort=int(pm.round_sort),
+                        tier=str(pm.tier),
+                        status=int(pm.status),
+                        winner_id=int(pm.winner_id),
+                        loser_id=int(pm.loser_id),
+                        best_of=int(pm.best_of),
+                        completed_sets=int(pm.sw) + int(pm.sl),
+                        total_games=int(pm.gw) + int(pm.gl),
+                        minutes=pm.minutes,
+                        est_mins=pm.est_mins,
+                        is_team=bool(pm.is_team),
+                        is_united_cup=bool(pm.is_united_cup),
+                    )
+            xa_h, xb_h = self.hazard_stream.extract_pair_features(
+                pa=ca.player_id,
+                pb=cb.player_id,
+                day=q_day,
+                month=mo,
+                tourney_id=tourney_id or "",
+                round_name=rn_clean,
+                round_sort=rs,
+                tier=tier_norm,
+                tourney_level=lvl,
+                surface=surf_norm,
+                indoor=ind_flag,
+                best_of=best_of,
+                age_a=ca.age_at(q_day),
+                age_b=cb.age_at(q_day),
+                height_a=ca.height,
+                height_b=cb.height,
+                rank_a=ca.last_rank,
+                rank_b=cb.last_rank,
+            )
+        finally:
+            if hz_saved is not None:
+                self.hazard_stream.restore_players(hz_saved)
         completion_risk = self.hazard_head.predict_match_risk(
             xa_h, xb_h, tier=tier_norm, best_of=best_of
         )
@@ -1187,7 +1576,7 @@ class V5Bundle:
             surface=surf_norm,
             indoor=bool(ind_flag == 1),
             best_of=best_of,
-            tournament=tournament,
+            tournament=tourn_clean,
             tier=tier_norm,
             round_name=rn_clean,
             player_a=_fmt_player(entry_a),
@@ -1228,8 +1617,15 @@ class V5Bundle:
 
 def resolve_bundle_dir(model_dir: str | Path | None = None, *, demo: bool = False) -> Path:
     """Resolve the model directory (``--model-dir``, ``--demo``, env var, or default)."""
+    if demo and model_dir is not None:
+        raise ValueError("Cannot combine demo=True with an explicit model_dir")
     if demo:
-        for base in (Path.cwd(), *Path(__file__).resolve().parents):
+        # Prefer packaged wheel asset, then enclosing repo tree, before CWD (avoids CWD hijack).
+        here = Path(__file__).resolve()
+        packaged = here.parent.parent / "_sample_v5"
+        if (packaged / "manifest.json").is_file():
+            return packaged
+        for base in (*here.parents, Path.cwd()):
             cand = base / DEFAULT_DEMO_DIR
             if (cand / "manifest.json").is_file():
                 return cand
@@ -1440,13 +1836,26 @@ def train_v5_bundle(
     allow_partial_df: bool = False,
 ) -> V5Bundle:
     """Train and save a complete live-ready Alcaraz 5.0 bundle strictly through ``cutoff_date``."""
+    win_tuple = tuple(int(w) for w in windows)
+    if not win_tuple or any(w < 1 for w in win_tuple):
+        raise ValueError(
+            f"windows must be a nonempty sequence of positive integers, got {windows!r}"
+        )
+    if isinstance(threads, bool) or int(threads) < 1:
+        raise ValueError(f"threads must be a positive integer, got {threads!r}")
+    threads_int = int(threads)
+    if int(min_year) > int(max_year):
+        raise ValueError(f"min_year ({min_year}) must be <= max_year ({max_year})")
     state_v5._assert_year_allowed(
         max_year, max_year=max_year, allow_post_2025=allow_post_2025, label="train_v5_bundle"
     )
-    cutoff_s = cutoff_date or f"{max_year}-12-30"
+    cutoff_obj = (
+        dt.date.fromisoformat(cutoff_date) if cutoff_date is not None else dt.date(max_year, 12, 30)
+    )
+    cutoff_s = cutoff_obj.isoformat()
     cutoff_day = iso_day(cutoff_s)
     state_v5._assert_year_allowed(
-        dt.date.fromisoformat(cutoff_s).year,
+        cutoff_obj.year,
         max_year=max_year,
         allow_post_2025=allow_post_2025,
         label="train_v5_bundle cutoff_date",
@@ -1466,9 +1875,14 @@ def train_v5_bundle(
         clear_stale_rank_pts=clear_stale_rank_pts,
         allow_partial_df=allow_partial_df,
     )
+    if not records:
+        raise ChainError(
+            f"No match rows loaded from {archive_path} for years {min_year}..{max_year}. "
+            "Check that the archive contains atp_matches_<year>.csv files."
+        )
 
     target_year = max_year + 1
-    max_w = max(int(w) for w in windows)
+    max_w = max(win_tuple)
     emit_min_yr = max(min_year, target_year - max_w - (3 if fit_calibration_slopes else 0))
     ds, snapshot = state_v5.build_v5_feature_dataset(
         records,
@@ -1490,17 +1904,17 @@ def train_v5_bundle(
         sl_cb, sl_lr, sl_hgb = fit_v5_family_slopes(
             ds,
             target_year=target_year,
-            windows=windows,
-            threads=threads,
+            windows=win_tuple,
+            threads=threads_int,
             include_catboost=include_catboost,
             include_hgb=include_hgb,
             cb_params_override=cb_params_override,
             hgb_params_override=hgb_params_override,
         )
     else:
-        sl_cb = {int(w): 1.0 for w in windows}
-        sl_lr = {int(w): 1.0 for w in windows}
-        sl_hgb = {int(w): 1.0 for w in windows}
+        sl_cb = {w: 1.0 for w in win_tuple}
+        sl_lr = {w: 1.0 for w in win_tuple}
+        sl_hgb = {w: 1.0 for w in win_tuple}
 
     signed = ds["signed"]
     context = ds["context"]
@@ -1521,7 +1935,7 @@ def train_v5_bundle(
     )
 
     cb_cfg = dict(ensemble_v4.CATBOOST_V4_MENU[DEFAULT_CB_CANDIDATE])
-    cb_cfg["thread_count"] = int(threads)
+    cb_cfg["thread_count"] = threads_int
     if cb_params_override:
         cb_cfg.update(cb_params_override)
     hgb_cfg = dict(ensemble_v3.HGB_V3_MENU[DEFAULT_HGB_CANDIDATE])
@@ -1531,8 +1945,7 @@ def train_v5_bundle(
     lr_models: list[TourLRv2Model] = []
     cb_models: list[CatBoostOffsetModel] = []
     hgb_models: list[QualFreeHGBModel] = []
-    for w in windows:
-        w_int = int(w)
+    for w_int in win_tuple:
         start_dt = np.datetime64(dt.date(target_year - w_int, 1, 1), "D")
         tr_lr = np.flatnonzero(trainable & is_tour & (dates >= start_dt) & (dates <= end_dt))
         tr_tree = np.flatnonzero(trainable & is_tree & (dates >= start_dt) & (dates <= end_dt))

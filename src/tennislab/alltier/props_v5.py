@@ -194,8 +194,11 @@ def interp2d_bilinear(
     u = np.clip(u_raw, 0.0, upper_clip)
     v = np.clip(v_raw, 0.0, upper_clip)
 
-    i0 = np.minimum(u.astype(np.int64), n_g - 2)
-    j0 = np.minimum(v.astype(np.int64), n_g - 2)
+    # Guard NaN -> int64 cast (yields INT64_MIN on x86_64 vs 0 on ARM64); NaN propagates via du/dv.
+    u_idx = np.where(np.isfinite(u), u, 0.0)
+    v_idx = np.where(np.isfinite(v), v, 0.0)
+    i0 = np.clip(u_idx.astype(np.int64), 0, n_g - 2)
+    j0 = np.clip(v_idx.astype(np.int64), 0, n_g - 2)
 
     du = np.where(u_raw >= upper, 1.0, u - i0)
     dv = np.where(v_raw >= upper, 1.0, v - j0)

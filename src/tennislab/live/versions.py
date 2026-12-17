@@ -18,6 +18,7 @@ from tennislab.chain.common import (
     atomic_json,
     canonical_hash,
     require_nonempty_digest,
+    serialize_cell,
     sha256,
 )
 from tennislab.live import wikitext
@@ -33,6 +34,7 @@ from tennislab.live.common import (
 )
 from tennislab.live.identity import IdentityTable
 from tennislab.live.receipts import bind_receipt, validate_attempt
+from tennislab.ratings.elo import player_key
 
 RESULT_COLUMNS = (
     "row_id",
@@ -137,6 +139,7 @@ def normalize_captures(
         published = str(capture["revision_timestamp_utc"])
         window_known = bool(event.get("window_start") and event.get("window_end"))
         seen: dict[str, dict[str, Any]] = {}
+        conflicted: set[str] = set()
         pending = sum(1 for match in matches if match.status == "pending")
         quarantined_pairings = terminal_quarantined = 0
         for match in matches:
@@ -186,7 +189,7 @@ def normalize_captures(
                     {**base, "kind": "conflicting", "detail": "same player on both sides"}
                 )
                 continue
-            a_first = res_a.player_id < res_b.player_id
+            a_first = player_key(res_a.player_id, "") < player_key(res_b.player_id, "")
             a_id, b_id = (
                 (res_a.player_id, res_b.player_id)
                 if a_first
@@ -228,6 +231,18 @@ def normalize_captures(
                 "serve_block_status": "absent",
                 "serve_source": "none",
             }
+            if row_id in conflicted:
+                quarantined_pairings += 1
+                if match.round == draw_structure.terminal_round:
+                    terminal_quarantined += 1
+                quarantine.append(
+                    {
+                        **base,
+                        "kind": "conflicting",
+                        "detail": "additional row for an already-conflicting pairing",
+                    }
+                )
+                continue
             if row_id in seen:
                 quarantined_pairings += 1
                 if match.round == draw_structure.terminal_round:
@@ -246,6 +261,7 @@ def normalize_captures(
                 if not same:
                     results.remove(earlier)
                     seen.pop(row_id)
+                    conflicted.add(row_id)
                 continue
             seen[row_id] = row
             results.append(row)
@@ -467,6 +483,10 @@ def verify_version(
             str(binding.get("path", "")),
             label=f"acquisition receipt {source_id}/{attempt_id}",
         )
+        if path.name != "receipt.json":
+            raise LiveError(
+                f"version {directory.name}: acquisition receipt path must name receipt.json for {source_id}/{attempt_id}"
+            )
         if not path.is_file() or sha256(path) != binding.get("sha256"):
             raise LiveError(
                 f"version {directory.name}: acquisition receipt hash mismatch for {source_id}/{attempt_id}"
@@ -511,9 +531,17 @@ def write_version(
     # The content hash covers the normalized rows without their receipt reference, so an
     # identical capture yields the same content hash while still naming its own receipt.
     content = {
-        "results": [{k: v for k, v in r.items() if k != "receipt_id"} for r in results],
-        "serve": [{k: v for k, v in r.items() if k != "receipt_id"} for r in serve],
-        "rankings": [{k: v for k, v in r.items() if k != "receipt_id"} for r in rankings],
+        "results": [
+            {k: serialize_cell(r.get(k)) for k in RESULT_COLUMNS if k != "receipt_id"}
+            for r in results
+        ],
+        "serve": [
+            {k: serialize_cell(r.get(k)) for k in SERVE_COLUMNS if k != "receipt_id"} for r in serve
+        ],
+        "rankings": [
+            {k: serialize_cell(r.get(k)) for k in RANKING_COLUMNS if k != "receipt_id"}
+            for r in rankings
+        ],
     }
     content_hash = canonical_hash(content)
     now = utc_now()

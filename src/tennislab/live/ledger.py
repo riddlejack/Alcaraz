@@ -17,6 +17,11 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX fallback
+    fcntl = None  # type: ignore[assignment]
+
 from tennislab.chain.common import canonical_hash, require_nonempty_digest
 from tennislab.live.common import LiveConfig, LiveError, iso_utc, parse_utc, utc_now
 
@@ -95,9 +100,12 @@ class Ledger:
             if not line.strip():
                 raise LiveError(f"ledger line {number} is blank")
             try:
-                out.append(json.loads(line))
+                parsed = json.loads(line)
             except json.JSONDecodeError as error:
                 raise LiveError(f"ledger line {number} is not JSON: {error}") from error
+            if not isinstance(parsed, dict):
+                raise LiveError(f"ledger line {number} must be a JSON object")
+            out.append(parsed)
         return out
 
     def verify(self) -> dict[str, Any]:
@@ -107,6 +115,8 @@ class Ledger:
         states: dict[str, list[str]] = {}
         for index, record in enumerate(records, 1):
             where = f"ledger record {index}"
+            if not isinstance(record, dict):
+                raise LiveError(f"{where}: record must be a JSON object")
             for field in (
                 "schema_version",
                 "seq",
@@ -119,10 +129,21 @@ class Ledger:
             ):
                 if field not in record:
                     raise LiveError(f"{where}: missing field {field!r}")
+            if not isinstance(record["payload"], dict):
+                raise LiveError(f"{where}: payload must be a JSON object")
+            if not isinstance(record["kind"], str) or not isinstance(record["subject_id"], str):
+                raise LiveError(f"{where}: kind and subject_id must be strings")
             if record["schema_version"] != SCHEMA:
                 raise LiveError(f"{where}: schema {record['schema_version']!r} is not {SCHEMA}")
-            if record["seq"] != index:
-                raise LiveError(f"{where}: seq {record['seq']} is not {index}")
+            if (
+                isinstance(record["seq"], bool)
+                or not isinstance(record["seq"], int)
+                or record["seq"] != index
+            ):
+                raise LiveError(f"{where}: seq {record['seq']!r} is not {index}")
+            if not isinstance(record["recorded_at_utc"], str):
+                raise LiveError(f"{where}: recorded_at_utc must be a string")
+            parse_utc(record["recorded_at_utc"], label=f"{where}.recorded_at_utc")
             for field in ("content_sha256", *CHAIN_FIELDS):
                 require_nonempty_digest(record[field], label=f"{where}.{field}")
             if record["previous_record_sha256"] != previous:
@@ -179,6 +200,27 @@ class Ledger:
         recorded_at: dt.datetime | None = None,
     ) -> dict[str, Any]:
         """Verify the whole chain, check the transition and idempotency, then append."""
+        if fcntl is not None:
+            lock_path = self.config.sub("ledger", f"{self.path.name}.lock")
+            lock_path.parent.mkdir(parents=True, exist_ok=True)
+            if lock_path.is_symlink():
+                raise LiveError(f"ledger lock path is a symbolic link: {lock_path}")
+            with lock_path.open("a+b") as lock_handle:
+                fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+                try:
+                    return self._append_locked(kind, subject_id, payload, recorded_at=recorded_at)
+                finally:
+                    fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
+        return self._append_locked(kind, subject_id, payload, recorded_at=recorded_at)
+
+    def _append_locked(
+        self,
+        kind: str,
+        subject_id: str,
+        payload: Mapping[str, Any],
+        *,
+        recorded_at: dt.datetime | None = None,
+    ) -> dict[str, Any]:
         head = self.verify()
         history = [r for r in self.records() if r["subject_id"] == subject_id]
         kinds = [r["kind"] for r in history]
@@ -192,16 +234,19 @@ class Ledger:
                 )
         if kind in {"forecast_issued", "forecast_unavailable"}:
             rung = payload.get("rung")
-            for earlier in history:
-                if (
-                    earlier["kind"] in {"forecast_issued", "forecast_unavailable"}
-                    and earlier["payload"].get("rung") == rung
-                ):
-                    if payload.get("supersedes") != earlier["record_sha256"]:
-                        raise LiveError(
-                            f"duplicate issuance refused: rung {rung!r} already has a {earlier['kind']} record "
-                            f"(seq {earlier['seq']}) for {subject_id[:12]}; a replacement must name it in 'supersedes'"
-                        )
+            prior_rung = [
+                earlier
+                for earlier in history
+                if earlier["kind"] in {"forecast_issued", "forecast_unavailable"}
+                and earlier["payload"].get("rung") == rung
+            ]
+            if prior_rung:
+                latest = prior_rung[-1]
+                if payload.get("supersedes") != latest["record_sha256"]:
+                    raise LiveError(
+                        f"duplicate issuance refused: rung {rung!r} already has a {latest['kind']} record "
+                        f"(seq {latest['seq']}) for {subject_id[:12]}; a replacement must name it in 'supersedes'"
+                    )
         record = {
             "schema_version": SCHEMA,
             "seq": head["records"] + 1,
@@ -267,9 +312,12 @@ class OfflineProofAdapter:
         name the same digest, and the time must parse with an offset."""
         require_nonempty_digest(digest, label="proof digest")
         try:
-            attestation = json.loads(attestation_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as error:
+            raw = attestation_path.read_bytes()
+            attestation = json.loads(raw.decode("utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
             return {"ok": False, "reason": f"attestation unreadable: {error}"}
+        if not isinstance(attestation, dict):
+            return {"ok": False, "reason": "attestation must be a JSON object"}
         if attestation.get("digest") != digest:
             return {"ok": False, "reason": "attestation names a different digest"}
         try:
@@ -283,5 +331,5 @@ class OfflineProofAdapter:
             "attested_time_utc": iso_utc(attested),
             "method": str(attestation.get("method", "")),
             "evidence": str(attestation.get("evidence", "")),
-            "attestation_sha256": hashlib.sha256(attestation_path.read_bytes()).hexdigest(),
+            "attestation_sha256": hashlib.sha256(raw).hexdigest(),
         }

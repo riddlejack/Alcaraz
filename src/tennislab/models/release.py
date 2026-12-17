@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import hmac
+import io
 import json
 import math
 import sys
@@ -59,9 +61,11 @@ class CampaignBundle:
     manifest: dict[str, Any]
 
     @classmethod
-    def open(cls, root: str | Path) -> CampaignBundle:
+    def open(
+        cls, root: str | Path, *, expected_manifest_sha256: str | None = None
+    ) -> CampaignBundle:
         root_path = Path(root).resolve()
-        document = verify_bundle(root_path)
+        document = verify_bundle(root_path, expected_manifest_sha256=expected_manifest_sha256)
         if not isinstance(document.get("campaign_models"), list):
             raise ReleaseBundleError("bundle manifest campaign_models must be a list")
         if not isinstance(document.get("campaign_decisions"), list):
@@ -78,14 +82,30 @@ class CampaignBundle:
             metadata.get("fit_manifest_path"),
             field="campaign fit_manifest_path",
         )
-        if sha256_file(model_path) != metadata.get("model_sha256"):
+        try:
+            model_raw = model_path.read_bytes()
+        except OSError as error:
+            raise ReleaseBundleError(f"cannot read campaign model: {error}") from error
+        expected_model_hash = metadata.get("model_sha256")
+        if not isinstance(expected_model_hash, str) or not hmac.compare_digest(
+            hashlib.sha256(model_raw).hexdigest(), expected_model_hash
+        ):
             raise ReleaseBundleError("selected campaign model hash differs from its record")
-        if sha256_file(fit_manifest_path) != metadata.get("fit_manifest_sha256"):
+        try:
+            fit_raw = fit_manifest_path.read_bytes()
+        except OSError as error:
+            raise ReleaseBundleError(f"cannot read campaign fit manifest: {error}") from error
+        expected_fit_hash = metadata.get("fit_manifest_sha256")
+        if not isinstance(expected_fit_hash, str) or not hmac.compare_digest(
+            hashlib.sha256(fit_raw).hexdigest(), expected_fit_hash
+        ):
             raise ReleaseBundleError("selected campaign fit manifest hash differs from its record")
         try:
-            fit_manifest = json.loads(fit_manifest_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as error:
+            fit_manifest = json.loads(fit_raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise ReleaseBundleError(f"cannot read campaign fit manifest: {error}") from error
+        if not isinstance(fit_manifest, dict):
+            raise ReleaseBundleError("campaign fit manifest must be a JSON object")
         if fit_manifest.get("model_sha256") != metadata.get("model_sha256"):
             raise ReleaseBundleError("campaign source fit manifest model binding differs")
         if fit_manifest.get("config_id") != metadata.get("config_id"):
@@ -94,7 +114,7 @@ class CampaignBundle:
             raise ReleaseBundleError("campaign source fit manifest feature schema differs")
 
         sys.modules.setdefault("joint04_multi01_numerical", numerical)
-        model = joblib.load(model_path)
+        model = joblib.load(io.BytesIO(model_raw))
         if not isinstance(model, numerical.FittedProcedure):
             raise ReleaseBundleError(f"unexpected campaign model type: {type(model)!r}")
         if model.config.get("config_id") != metadata.get("config_id"):
@@ -141,13 +161,30 @@ def _safe_relative(root: Path, value: object, *, field: str) -> Path:
     return target
 
 
-def load_manifest(root: str | Path) -> dict[str, Any]:
+def load_manifest(
+    root: str | Path, *, expected_manifest_sha256: str | None = None
+) -> dict[str, Any]:
     root_path = Path(root)
     path = root_path / "MANIFEST.json"
     try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+        raw = path.read_bytes()
+    except OSError as error:
         raise ReleaseBundleError(f"cannot read bundle manifest: {error}") from error
+    if expected_manifest_sha256 is not None:
+        observed = hashlib.sha256(raw).hexdigest()
+        if not isinstance(expected_manifest_sha256, str) or not hmac.compare_digest(
+            observed, expected_manifest_sha256
+        ):
+            raise ReleaseBundleError(
+                "bundle manifest hash mismatch: "
+                f"expected {expected_manifest_sha256!r}, observed {observed}"
+            )
+    try:
+        document = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ReleaseBundleError(f"cannot read bundle manifest: {error}") from error
+    if not isinstance(document, dict):
+        raise ReleaseBundleError("bundle manifest must be a JSON object")
     if document.get("schema_version") != 1:
         raise ReleaseBundleError("unsupported bundle manifest schema")
     if not isinstance(document.get("files"), list):
@@ -157,11 +194,13 @@ def load_manifest(root: str | Path) -> dict[str, Any]:
     return document
 
 
-def verify_bundle(root: str | Path) -> dict[str, Any]:
+def verify_bundle(
+    root: str | Path, *, expected_manifest_sha256: str | None = None
+) -> dict[str, Any]:
     """Verify every payload file and reject missing or unlisted payloads."""
 
     root_path = Path(root).resolve()
-    document = load_manifest(root_path)
+    document = load_manifest(root_path, expected_manifest_sha256=expected_manifest_sha256)
     declared: dict[str, dict[str, Any]] = {}
     for entry in document["files"]:
         if not isinstance(entry, dict):
@@ -176,7 +215,10 @@ def verify_bundle(root: str | Path) -> dict[str, Any]:
         observed_hash = sha256_file(path)
         if observed_size != entry.get("bytes"):
             raise ReleaseBundleError(f"bundle file size changed: {relative}")
-        if observed_hash != entry.get("sha256"):
+        expected_hash = entry.get("sha256")
+        if not isinstance(expected_hash, str) or not hmac.compare_digest(
+            observed_hash, expected_hash
+        ):
             raise ReleaseBundleError(f"bundle file hash changed: {relative}")
         declared[str(relative)] = entry
 
@@ -197,7 +239,8 @@ def _model_entry(document: Mapping[str, Any], tour: str, rung: str, year: int) -
     matches = [
         entry
         for entry in document["models"]
-        if entry.get("tour") == tour.upper()
+        if isinstance(entry, dict)
+        and entry.get("tour") == tour.upper()
         and entry.get("rung") == rung
         and entry.get("target_year") == year
     ]
@@ -214,7 +257,8 @@ def _campaign_model_entry(
     matches = [
         entry
         for entry in document.get("campaign_models", [])
-        if entry.get("tour") == tour.upper()
+        if isinstance(entry, dict)
+        and entry.get("tour") == tour.upper()
         and entry.get("raw_year") == raw_year
         and entry.get("member_id") == member_id
     ]
@@ -232,7 +276,9 @@ def _campaign_decision_entry(
     matches = [
         entry
         for entry in document.get("campaign_decisions", [])
-        if entry.get("tour") == tour.upper() and entry.get("target_year") == target_year
+        if isinstance(entry, dict)
+        and entry.get("tour") == tour.upper()
+        and entry.get("target_year") == target_year
     ]
     if len(matches) != 1:
         raise ReleaseBundleError(
@@ -299,21 +345,34 @@ def _validate_campaign_decision(decision: object, metadata: Mapping[str, Any]) -
     return decision
 
 
-def load_checkpoint(root: str | Path, *, tour: str, rung: str, year: int) -> LoadedCheckpoint:
+def load_checkpoint(
+    root: str | Path,
+    *,
+    tour: str,
+    rung: str,
+    year: int,
+    expected_manifest_sha256: str | None = None,
+) -> LoadedCheckpoint:
     """Load one selected checkpoint after verifying the complete bundle."""
 
     root_path = Path(root).resolve()
-    document = verify_bundle(root_path)
+    document = verify_bundle(root_path, expected_manifest_sha256=expected_manifest_sha256)
     metadata = _model_entry(document, tour, rung, year)
     path = _safe_relative(root_path, metadata.get("model_path"), field="model_path")
+    try:
+        raw = path.read_bytes()
+    except OSError as error:
+        raise ReleaseBundleError(f"cannot read selected model: {error}") from error
     expected_hash = metadata.get("model_sha256")
-    if sha256_file(path) != expected_hash:
+    if not isinstance(expected_hash, str) or not hmac.compare_digest(
+        hashlib.sha256(raw).hexdigest(), expected_hash
+    ):
         raise ReleaseBundleError("selected model hash differs from its checkpoint record")
 
     # Frozen archive fits used this temporary module name.  The class implementation is
     # the accepted product port, and its fitted state was independently compared.
     sys.modules.setdefault("joint04_multi01_numerical", numerical)
-    model = joblib.load(path)
+    model = joblib.load(io.BytesIO(raw))
     if not isinstance(model, numerical.FittedProcedure):
         raise ReleaseBundleError(f"unexpected checkpoint type: {type(model)!r}")
     if model.config.get("config_id") != metadata.get("config_id"):
@@ -326,24 +385,41 @@ def load_checkpoint(root: str | Path, *, tour: str, rung: str, year: int) -> Loa
     return LoadedCheckpoint(model=model, slope=slope, metadata=metadata)
 
 
-def open_campaign_bundle(root: str | Path) -> CampaignBundle:
+def open_campaign_bundle(
+    root: str | Path, *, expected_manifest_sha256: str | None = None
+) -> CampaignBundle:
     """Verify and open the retrospective Lane E research companion bundle."""
 
-    return CampaignBundle.open(root)
+    return CampaignBundle.open(root, expected_manifest_sha256=expected_manifest_sha256)
 
 
 def load_campaign_member(
-    root: str | Path, *, tour: str, raw_year: int, member_id: str
+    root: str | Path,
+    *,
+    tour: str,
+    raw_year: int,
+    member_id: str,
+    expected_manifest_sha256: str | None = None,
 ) -> LoadedCampaignMember:
     """Load one raw campaign member by tour, raw year, and member ID."""
 
-    return open_campaign_bundle(root).load_member(tour=tour, raw_year=raw_year, member_id=member_id)
+    return open_campaign_bundle(
+        root, expected_manifest_sha256=expected_manifest_sha256
+    ).load_member(tour=tour, raw_year=raw_year, member_id=member_id)
 
 
-def load_campaign_decision(root: str | Path, *, tour: str, target_year: int) -> dict[str, Any]:
+def load_campaign_decision(
+    root: str | Path,
+    *,
+    tour: str,
+    target_year: int,
+    expected_manifest_sha256: str | None = None,
+) -> dict[str, Any]:
     """Load one target-fold S2/S3 decision from a completely verified bundle."""
 
-    return open_campaign_bundle(root).load_decision(tour=tour, target_year=target_year)
+    return open_campaign_bundle(
+        root, expected_manifest_sha256=expected_manifest_sha256
+    ).load_decision(tour=tour, target_year=target_year)
 
 
 def _predict_raw_feature_row(
@@ -464,20 +540,37 @@ def _player_key_from_label(label: object) -> elo.PlayerKey:
         raise ReleaseBundleError(f"invalid Elo player id: {label!r}") from error
 
 
-def load_elo_state(root: str | Path, *, tour: str) -> elo.PooledElo:
+def load_elo_state(
+    root: str | Path, *, tour: str, expected_manifest_sha256: str | None = None
+) -> elo.PooledElo:
     """Load one tour's source-ID-keyed pooled-Elo state and verify its state hash."""
 
     root_path = Path(root).resolve()
-    document = verify_bundle(root_path)
-    state_path = _safe_relative(
-        root_path, document.get("elo", {}).get("state_path"), field="elo.state_path"
-    )
-    wrapper = json.loads(state_path.read_text(encoding="utf-8"))
+    document = verify_bundle(root_path, expected_manifest_sha256=expected_manifest_sha256)
+    elo_section = document.get("elo")
+    if not isinstance(elo_section, dict):
+        raise ReleaseBundleError("bundle manifest elo section must be an object")
+    state_path = _safe_relative(root_path, elo_section.get("state_path"), field="elo.state_path")
+    try:
+        wrapper = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ReleaseBundleError(f"cannot read Elo state: {error}") from error
+    if not isinstance(wrapper, dict):
+        raise ReleaseBundleError("Elo state must be a JSON object")
     chosen_tour = tour.upper()
     try:
-        tour_entry = wrapper["tours"][chosen_tour]
+        tours = wrapper["tours"]
+        if not isinstance(tours, dict):
+            raise TypeError("tours must be an object")
+        tour_entry = tours[chosen_tour]
+        if not isinstance(tour_entry, dict):
+            raise TypeError("tour entry must be an object")
         state = tour_entry["serialized"]
+        if not isinstance(state, dict):
+            raise TypeError("serialized state must be an object")
         parameters = state["parameters"]
+        if not isinstance(parameters, dict):
+            raise TypeError("state parameters must be an object")
     except (KeyError, TypeError) as error:
         raise ReleaseBundleError(f"Elo state has no tour {chosen_tour}") from error
     engine = elo.PooledElo(

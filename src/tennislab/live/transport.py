@@ -12,7 +12,9 @@ from __future__ import annotations
 import base64
 import gzip
 import hashlib
+import io
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -21,16 +23,40 @@ import zlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from tennislab.live.common import LiveError, iso_utc, safe_slug, utc_now
+
+DEFAULT_MAX_BYTES = 32 * 1024 * 1024
+_MAX_REDIRECTS = 5
 
 
 class RateLimitOrBackoffError(LiveError):
     """Raised when a source hits a rate-limit, slow-response, STOP, or active cooldown barrier."""
 
 
-def decode_response_body(body: bytes, headers: Mapping[str, str]) -> bytes:
+def _read_bounded(handle: Any, max_bytes: int, *, label: str) -> bytes:
+    if max_bytes < 1:
+        raise LiveError("max_bytes must be positive")
+    chunks: list[bytes] = []
+    total = 0
+    while total <= max_bytes:
+        chunk = handle.read(max_bytes + 1 - total)
+        if not chunk:
+            break
+        chunks.append(chunk)
+        total += len(chunk)
+    if total > max_bytes:
+        raise LiveError(f"{label} exceeded maximum size of {max_bytes} bytes")
+    return b"".join(chunks)
+
+
+def decode_response_body(
+    body: bytes, headers: Mapping[str, str], max_bytes: int = DEFAULT_MAX_BYTES
+) -> bytes:
     """Transparently decompress gzip bytes; leave callers free to hash exact raw wire bytes."""
+    if max_bytes < 1:
+        raise LiveError("max_bytes must be positive")
     if not body:
         return body
     encoding = next(
@@ -44,9 +70,12 @@ def decode_response_body(body: bytes, headers: Mapping[str, str]) -> bytes:
     has_gzip_header = any(part.strip() == "gzip" for part in encoding.split(","))
     if has_gzip_header or body[:2] == b"\x1f\x8b":
         try:
-            return gzip.decompress(body)
+            with gzip.GzipFile(fileobj=io.BytesIO(body)) as stream:
+                return _read_bounded(stream, max_bytes, label="decompressed gzip response body")
         except (EOFError, OSError, zlib.error) as error:
             raise LiveError(f"failed to decompress gzip response body: {error}") from error
+    if len(body) > max_bytes:
+        raise LiveError(f"response body exceeded maximum size of {max_bytes} bytes")
     return body
 
 
@@ -76,6 +105,89 @@ class Transport:
         raise NotImplementedError
 
 
+def _validate_https_url(url: str, allowed_hosts: set[str]) -> urllib.parse.SplitResult:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https":
+        raise LiveError(f"URL must use https: {url!r}")
+    if parsed.username is not None or parsed.password is not None:
+        raise LiveError(f"URL must not contain userinfo: {url!r}")
+    if parsed.netloc not in allowed_hosts:
+        raise LiveError(
+            f"host {parsed.netloc!r} is not in the declared allow list {sorted(allowed_hosts)}"
+        )
+    return parsed
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    max_redirections = _MAX_REDIRECTS
+
+    def __init__(self, allowed_hosts: set[str], *, max_redirects: int = _MAX_REDIRECTS) -> None:
+        self.allowed_hosts = allowed_hosts
+        self.max_redirects = max_redirects
+        self.max_redirections = max_redirects
+
+    def http_error_302(
+        self,
+        req: urllib.request.Request,
+        fp: Any,
+        code: int,
+        msg: str,
+        headers: Any,
+    ) -> Any:
+        location = next(
+            (
+                str(value).strip()
+                for key, value in headers.items()
+                if str(key).lower() in {"location", "uri"}
+            ),
+            None,
+        )
+        if not location:
+            return None
+        count = int(getattr(req, "_redirect_count", 0)) + 1
+        if count > self.max_redirects:
+            fp.close()
+            raise LiveError(f"too many redirects (exceeded {self.max_redirects})")
+        raw_parts = urllib.parse.urlsplit(location)
+        if raw_parts.scheme and raw_parts.scheme != "https":
+            fp.close()
+            raise LiveError(f"redirect target must use https: {location!r}")
+        resolved = urllib.parse.urljoin(req.full_url, location.replace(" ", "%20"))
+        try:
+            target_parts = _validate_https_url(resolved, self.allowed_hosts)
+        except LiveError:
+            fp.close()
+            raise
+        new_req = self.redirect_request(req, fp, code, msg, headers, resolved)
+        if new_req is None:
+            return None
+        source_host = urllib.parse.urlsplit(req.full_url).netloc
+        if target_parts.netloc != source_host:
+            for hdr_map in (new_req.headers, new_req.unredirected_hdrs):
+                for key in list(hdr_map):
+                    if key.lower() == "authorization":
+                        del hdr_map[key]
+        new_req._redirect_count = count  # type: ignore[attr-defined]
+        fp.close()
+        if hasattr(req, "timeout"):
+            return self.parent.open(new_req, timeout=req.timeout)
+        return self.parent.open(new_req)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+
+def _build_opener(allowed_hosts: set[str]) -> urllib.request.OpenerDirector:
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPDefaultErrorHandler(),
+        _SafeRedirectHandler(allowed_hosts),
+        urllib.request.HTTPErrorProcessor(),
+    ):
+        opener.add_handler(handler)
+    return opener
+
+
 class UrllibTransport(Transport):
     name = "urllib"
 
@@ -88,23 +200,24 @@ class UrllibTransport(Transport):
         accept: str = "application/json",
         extra_headers: Mapping[str, str] | None = None,
         timeout: float = 60.0,
+        max_bytes: int = DEFAULT_MAX_BYTES,
     ):
         if not user_agent.strip():
             raise LiveError("a descriptive user agent is required")
+        if max_bytes < 1:
+            raise LiveError("max_bytes must be positive")
         self.user_agent = user_agent
         self.min_interval = float(min_interval_seconds)
         self.allowed_hosts = set(allowed_hosts)
         self.accept = accept
         self.extra_headers = dict(extra_headers or {})
         self.timeout = float(timeout)
+        self.max_bytes = int(max_bytes)
         self._last: dict[str, float] = {}
+        self._opener = _build_opener(self.allowed_hosts)
 
     def get(self, url: str) -> Response:
-        host = urllib.parse.urlsplit(url).netloc
-        if host not in self.allowed_hosts:
-            raise LiveError(
-                f"host {host!r} is not in the declared allow list {sorted(self.allowed_hosts)}"
-            )
+        host = _validate_https_url(url, self.allowed_hosts).netloc
         previous = self._last.get(host)
         if previous is not None:
             wait = self.min_interval - (time.monotonic() - previous)
@@ -116,8 +229,8 @@ class UrllibTransport(Transport):
         requested = iso_utc(utc_now())
         started = time.monotonic()
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as handle:  # noqa: S310
-                body = handle.read()
+            with self._opener.open(request, timeout=self.timeout) as handle:
+                body = _read_bounded(handle, self.max_bytes, label="HTTP response body")
                 elapsed = time.monotonic() - started
                 return Response(
                     url,
@@ -129,12 +242,17 @@ class UrllibTransport(Transport):
                     elapsed_seconds=elapsed,
                 )
         except urllib.error.HTTPError as error:
-            body = error.read() or b""
+            with error:
+                body = _read_bounded(error, self.max_bytes, label="HTTP error response body")
+                error_headers = (
+                    {k.lower(): v for k, v in error.headers.items()} if error.headers else {}
+                )
+                code = error.code
             elapsed = time.monotonic() - started
             return Response(
                 url,
-                error.code,
-                {k.lower(): v for k, v in error.headers.items()},
+                code,
+                error_headers,
                 body,
                 requested,
                 iso_utc(utc_now()),
@@ -156,7 +274,12 @@ class UrllibTransport(Transport):
 
 
 def replay_key(url: str) -> str:
-    return safe_slug(urllib.parse.unquote(url).replace("https://", "").replace("http://", ""))
+    raw = urllib.parse.unquote(url).replace("https://", "").replace("http://", "")
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", raw).strip("_")
+    if len(cleaned) > 107:
+        digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
+        return f"{cleaned[:107]}_{digest}"
+    return safe_slug(raw)
 
 
 @dataclass

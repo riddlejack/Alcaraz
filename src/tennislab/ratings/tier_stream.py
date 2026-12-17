@@ -70,6 +70,7 @@ import json
 import os
 import re
 import tarfile
+import tempfile
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
@@ -83,6 +84,7 @@ from tennislab.chain.common import (
     read_config,
     relative_to_root,
     require_hash,
+    require_nonempty_digest,
     resolve_output_under_root,
     resolve_under_root,
     year_plan,
@@ -380,12 +382,19 @@ def write_csv_gz(path: Path, fields: Sequence[str], rows: Iterable[Mapping[str, 
         writer.writerow({field: row.get(field, "") for field in fields})
     payload = gzip.compress(buffer.getvalue().encode("utf-8"), mtime=0)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
-    with temporary.open("wb") as handle:
-        handle.write(payload)
-        handle.flush()
-        os.fsync(handle.fileno())
-    os.replace(temporary, path)
+    if path.is_symlink():
+        raise TierStreamError(f"atomic CSV.gz destination is a symbolic link: {path}")
+    descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.tmp.", dir=path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -450,9 +459,15 @@ def verify_custody(section: Mapping[str, Any]) -> tuple[dict[str, Path], dict[st
         "inventory": resolve_under_root(inventory_entry["path"], label="inventory"),
         "archive_manifest": resolve_under_root(manifest_entry["path"], label="archive_manifest"),
     }
+    try:
+        expected_manifest_sha = require_nonempty_digest(
+            manifest_entry.get("sha256"), label="archive_manifest.sha256"
+        )
+    except ChainError as error:
+        raise TierStreamError(str(error)) from error
     hashes = {
         "archive_manifest": require_hash(
-            paths["archive_manifest"], manifest_entry.get("sha256"), label="archive_manifest"
+            paths["archive_manifest"], expected_manifest_sha, label="archive_manifest"
         ),
         "archive": require_hash(paths["archive"], archive_entry.get("sha256"), label="archive"),
         "inventory": require_hash(
@@ -902,18 +917,17 @@ def build(config: Mapping[str, Any]) -> dict[str, Any]:
 
 def dry_run(config: Mapping[str, Any]) -> dict[str, Any]:
     """Validate the config, the custody chain and the span; write nothing."""
+    section = config.get("tier_stream")
+    if not isinstance(section, dict):
+        raise TierStreamError("configuration has no tier_stream object")
     plan = year_plan(config)
-    section = config["tier_stream"]
-    for name in ("archive", "inventory", "archive_manifest"):
-        entry = section[name]
-        path = resolve_under_root(entry["path"], label=name)
-        require_hash(path, entry.get("sha256"), label=name)
-    last_year = int(section.get("last_year", plan.panel_end_year))
-    if (
-        last_year >= min(RESERVED_YEARS)
-        and section.get("reserved_release_acknowledged") is not True
-    ):
-        raise TierStreamError("configured span reaches a reserved year")
+    try:
+        _, _, last_year = read_parameters(section, plan)
+    except TierStreamError as error:
+        if str(error).startswith("refusing to read a reserved year:"):
+            raise TierStreamError("configured span reaches a reserved year") from error
+        raise
+    verify_custody(section)
     return {"status": "dry_run_ok", "last_year": last_year, "year_plan": plan.as_document()}
 
 

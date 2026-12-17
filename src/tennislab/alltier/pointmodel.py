@@ -37,7 +37,10 @@ def tiebreak(pa: np.ndarray, pb: np.ndarray) -> np.ndarray:
                     states[(ni, nj)] = states.get((ni, nj), 0) + reach * step
     a_two = pa * (1 - pb)
     b_two = (1 - pa) * pb
-    return win + states.get((6, 6), 0) * a_two / (a_two + b_two)
+    denom = a_two + b_two
+    deuce = np.divide(a_two, denom, out=np.full_like(denom, 0.5, dtype=float), where=denom > 0)
+    deuce = np.where(np.isnan(pa) | np.isnan(pb), np.nan, deuce)
+    return win + states.get((6, 6), 0) * deuce
 
 
 def tiebreak_set(pa: np.ndarray, pb: np.ndarray) -> np.ndarray:

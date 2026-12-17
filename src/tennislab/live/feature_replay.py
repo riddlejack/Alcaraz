@@ -1173,6 +1173,40 @@ def _state_hashes(feature: Mapping[str, Any], selected: Mapping[str, Any] | None
     return hashes
 
 
+def _load_pinned_checkpoint(
+    config: LiveConfig,
+    bundle: Path,
+    *,
+    tour: str,
+    rung: str,
+    year: int,
+) -> release.LoadedCheckpoint:
+    expected = config.section("model_release")
+    manifest_sha = expected.get("manifest_sha256")
+    if _binding_pending(manifest_sha) or not isinstance(manifest_sha, str):
+        raise LiveError("model release manifest_sha256 is missing or PENDING in the live binding")
+    if expected.get("runner") != "tennislab.models.release.predict_feature_row":
+        raise LiveError("model release runner is not the accepted prepared-row interface")
+    try:
+        manifest = release.load_manifest(bundle, expected_manifest_sha256=manifest_sha)
+    except release.ReleaseBundleError as error:
+        raise LiveError(f"model release manifest verification failed: {error}") from error
+    if manifest.get("schema_version") != expected.get("manifest_schema_version"):
+        raise LiveError("model release manifest schema differs from the live binding")
+    if manifest.get("release_id") != expected.get("release_id"):
+        raise LiveError("model release identity differs from the live binding")
+    try:
+        return release.load_checkpoint(
+            bundle,
+            tour=tour,
+            rung=rung,
+            year=year,
+            expected_manifest_sha256=manifest_sha,
+        )
+    except release.ReleaseBundleError as error:
+        raise LiveError(f"model release checkpoint verification failed: {error}") from error
+
+
 def predict(
     config: LiveConfig,
     rung: str,
@@ -1246,7 +1280,7 @@ def predict(
 
     checkpoint_year = int(route["checkpoint_target_year"])
     bundle = Path(model_bundle).expanduser().resolve()
-    checkpoint = release.load_checkpoint(bundle, tour=tour, rung=rung, year=checkpoint_year)
+    checkpoint = _load_pinned_checkpoint(config, bundle, tour=tour, rung=rung, year=checkpoint_year)
     columns = list(checkpoint.metadata["estimator_feature_names"])
     missing = [column for column in columns if column not in feature]
     if missing:

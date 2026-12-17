@@ -16,6 +16,7 @@ import csv
 import datetime as dt
 import hashlib
 import json
+import math
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -79,7 +80,11 @@ BOUND_HISTORY_FIELDS = (
 
 
 def _refuse_outcome_columns(header: list[str]) -> None:
-    bad = [c for c in header if c in OUTCOME_LIKE or c.startswith(OUTCOME_PREFIXES)]
+    bad = [
+        c
+        for c in header
+        if (lower := c.strip().lower()) in OUTCOME_LIKE or lower.startswith(OUTCOME_PREFIXES)
+    ]
     if bad:
         raise LiveError(
             f"fixture input carries outcome-like columns {bad}; a prospective fixture has no outcome"
@@ -178,7 +183,11 @@ def construct(
             uncertainty = float(row["start_uncertainty_hours"] or "nan")
         except ValueError:
             uncertainty = float("nan")
-        if uncertainty != uncertainty or uncertainty > float(rules["start_uncertainty_hours_max"]):
+        if (
+            not math.isfinite(uncertainty)
+            or uncertainty < 0.0
+            or uncertainty > float(rules["start_uncertainty_hours_max"])
+        ):
             reasons.append("start_uncertainty_missing_or_too_large")
         record: dict[str, Any] = {
             "fixture_ref": row["fixture_ref"],
@@ -194,7 +203,7 @@ def construct(
             "scheduled_start_local_date": None,
             "scheduled_start_source": row["scheduled_start_source"].strip(),
             "scheduled_start_timezone": timezone_name,
-            "start_uncertainty_hours": uncertainty if uncertainty == uncertainty else None,
+            "start_uncertainty_hours": uncertainty if math.isfinite(uncertainty) else None,
             "identity": {"x": res_x.__dict__, "y": res_y.__dict__},
         }
         if start_utc and timezone is not None:
@@ -564,11 +573,7 @@ def elo_forecast(
         row for row in eligible_live_rows if row["row_id"] in history_source_keys
     ]
     live_rows = [row for row in eligible_live_rows if row["row_id"] not in history_source_keys]
-    if (
-        live_rows
-        and live_rows[0]["surface"]
-        and any(r["surface"] not in SURFACES for r in live_rows)
-    ):
+    if any(r["surface"] not in SURFACES for r in live_rows):
         raise LiveError("a live results row has an unsupported surface")
     sources = history + [
         live_result(r, version["manifest"]["version_id"], 10_000_000 + i)
@@ -635,8 +640,8 @@ def elo_forecast(
                 "source_id": "wikipedia_results",
                 "version": version["manifest"]["version_id"],
                 "completion_basis": "declared_event_end",
-                "max_source_revision_used": max(
-                    (r["source_revision"] for r in live_rows), default=None
+                "max_source_revision_used": _max_source_revision(
+                    [r["source_revision"] for r in live_rows]
                 ),
             },
             "serve_a": a_serve,
@@ -671,6 +676,14 @@ def elo_forecast(
             "rung_config_sha256": _rung_config_hash(config, "elo"),
         },
     }
+
+
+def _max_source_revision(revisions: list[str]) -> str | None:
+    if not revisions:
+        return None
+    if all(isinstance(rev, str) and rev.isascii() and rev.isdigit() for rev in revisions):
+        return max(revisions, key=int)
+    return max(revisions)
 
 
 def _rung_config_hash(config: LiveConfig, rung: str) -> str | None:

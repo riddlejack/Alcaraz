@@ -382,7 +382,11 @@ def test_decode_response_body_and_transport_extensions(
         captured["timeout"] = timeout
         return _FakeHandle(compressed)
 
-    monkeypatch.setattr(urllib_request, "urlopen", _fake_urlopen)
+    monkeypatch.setattr(
+        urllib_request.OpenerDirector,
+        "open",
+        lambda _self, req, timeout=0.0: _fake_urlopen(req, timeout=timeout),
+    )
     default_transport = UrllibTransport(
         user_agent="alcaraz-test/1.0",
         min_interval_seconds=1.0,

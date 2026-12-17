@@ -305,7 +305,13 @@ def test_ensemble_v3_learners_symmetry_and_pooling() -> None:
     )
     assert float(np.max(np.abs(p_hgb + p_hgb_sw - 1.0))) < 1e-12
 
-    # 2. XGBoost calibrated base_margin symmetry canary (< 1e-6)
+    # 2. Tour-LR exact antisymmetry (< 1e-12)
+    p_lr = ensemble_v3.fit_predict_tour_lr_antisymmetric(sig_tr, y_tr, sig_te, c_reg=0.05)
+    p_lr_sw = ensemble_v3.fit_predict_tour_lr_antisymmetric(sig_tr, y_tr, -sig_te, c_reg=0.05)
+    assert float(np.max(np.abs(p_lr + p_lr_sw - 1.0))) < 1e-12
+
+    # 3. XGBoost calibrated base_margin symmetry canary (< 1e-6; optional legacy extra)
+    pytest.importorskip("xgboost")
     xgb_fast = {
         "max_depth": 3,
         "n_estimators": 20,
@@ -323,11 +329,6 @@ def test_ensemble_v3_learners_symmetry_and_pooling() -> None:
     )
     assert s_cal > 0.0
     assert float(np.max(np.abs(p_xgb + p_xgb_sw - 1.0))) < 1e-6
-
-    # 3. Tour-LR exact antisymmetry (< 1e-12)
-    p_lr = ensemble_v3.fit_predict_tour_lr_antisymmetric(sig_tr, y_tr, sig_te, c_reg=0.05)
-    p_lr_sw = ensemble_v3.fit_predict_tour_lr_antisymmetric(sig_tr, y_tr, -sig_te, c_reg=0.05)
-    assert float(np.max(np.abs(p_lr + p_lr_sw - 1.0))) < 1e-12
 
     # 4. Fixed 0.45 / 0.35 / 0.20 log-odds pool preserves exact orientation symmetry
     p_pool = ensemble_v3.pool_v3_logits(p_hgb, p_xgb, p_lr)

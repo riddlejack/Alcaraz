@@ -289,7 +289,10 @@ def build_fixture(root: Path) -> dict:
                 "tar_root": "x",
             },
             "inventory": {"path": "data/raw/ARCHIVE01/snapshot_file_inventory.csv"},
-            "archive_manifest": {"path": "data/manifests/ARCHIVE01.json"},
+            "archive_manifest": {
+                "path": "data/manifests/ARCHIVE01.json",
+                "sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+            },
             "last_year": 2006,
             "parameters": {
                 "first_year": 2006,
@@ -450,7 +453,10 @@ def write_two_season_archive(
             "tar_root": "x",
         },
         "inventory": {"path": "data/raw/ARCHIVE01/snapshot_file_inventory.csv"},
-        "archive_manifest": {"path": "data/manifests/ARCHIVE01.json"},
+        "archive_manifest": {
+            "path": "data/manifests/ARCHIVE01.json",
+            "sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        },
     }
 
 

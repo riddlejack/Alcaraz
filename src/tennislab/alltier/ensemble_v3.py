@@ -27,7 +27,6 @@ from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
-import xgboost as xgb
 from scipy import optimize
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
@@ -131,6 +130,8 @@ def fit_scalar_margin_slope(margin: np.ndarray, y: np.ndarray) -> float:
     upper = 1.0
     while deriv(upper) <= 0.0 and upper < 1_048_576.0:
         upper *= 2.0
+    if deriv(upper) <= 0.0:
+        return float(upper)
     return float(optimize.brentq(deriv, 0.0, upper, xtol=1e-12, rtol=1e-14))
 
 
@@ -171,6 +172,14 @@ def fit_predict_xgb_offset_symmetric(
     y_aug = np.concatenate((y_tr, 1 - y_tr)).astype(int)
     m_aug = np.concatenate((m_tr, -m_tr))
     weights = np.full(len(y_aug), 0.5, dtype=np.float32)
+
+    try:
+        import xgboost as xgb
+    except ImportError as error:
+        raise ImportError(
+            "Alcaraz 3.0 XGBoost support requires the optional 'legacy' extra "
+            "(install with: uv sync --extra legacy  or  pip install 'tennis-lab[legacy]')"
+        ) from error
 
     est = xgb.XGBClassifier(**dict(params))
     est.fit(x_tr, y_aug, sample_weight=weights, base_margin=m_aug)

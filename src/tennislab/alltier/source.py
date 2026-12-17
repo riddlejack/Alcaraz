@@ -117,9 +117,10 @@ def number(text: str) -> float:
     if not text or "_" in text:
         return math.nan
     try:
-        return float(text)
+        val = float(text)
     except ValueError:
         return math.nan
+    return val if math.isfinite(val) else math.nan
 
 
 def numbers(values: Any) -> np.ndarray:
@@ -333,7 +334,14 @@ def load_rows(section: Mapping[str, Any], max_year: int) -> SourceRows:
         | np.array([t in world_team_cup for t in tourney], dtype=bool)
     )
     winner_num, loser_num = numbers(raw["winner_id"]), numbers(raw["loser_id"])
-    bad_ids = np.isnan(winner_num) | np.isnan(loser_num) | (winner_num == loser_num)
+    mnum_num = numbers(raw["match_num"])
+    bad_ids = (
+        ~np.isfinite(winner_num)
+        | ~np.isfinite(loser_num)
+        | (winner_num != np.trunc(winner_num))
+        | (loser_num != np.trunc(loser_num))
+        | (winner_num == loser_num)
+    )
     exclusions = {}
     for reason, mask in (("team_event", team), ("missing_or_equal_player_ids", bad_ids & ~team)):
         fams, counts = np.unique(family[mask], return_counts=True)
@@ -343,9 +351,12 @@ def load_rows(section: Mapping[str, Any], max_year: int) -> SourceRows:
 
     cols = {k: np.array(v, dtype=object)[keep] for k, v in raw.items()}
     cols["season"] = np.array(raw["season"], dtype=np.int64)[keep]
-    winner = np.array([int(v) for v in cols["winner_id"]], dtype=np.int64)
-    loser = np.array([int(v) for v in cols["loser_id"]], dtype=np.int64)
-    match_num = np.array([int(v) for v in cols["match_num"]], dtype=np.int64)
+    winner = winner_num[keep].astype(np.int64)
+    loser = loser_num[keep].astype(np.int64)
+    mnum_kept = mnum_num[keep]
+    if not (np.isfinite(mnum_kept).all() and (mnum_kept == np.trunc(mnum_kept)).all()):
+        raise AllTierSourceError("non-integer match_num encountered in source archive")
+    match_num = mnum_kept.astype(np.int64)
     key = np.array(
         [f"{t}/{m}" for t, m in zip(cols["tourney_id"], match_num, strict=True)], dtype=object
     )

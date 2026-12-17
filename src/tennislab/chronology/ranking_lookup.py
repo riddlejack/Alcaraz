@@ -220,13 +220,22 @@ class RankingLookup:
 
         found: dict[tuple[dt.date, int], list[CandidateRow]] = {key: [] for key in requested_keys}
         if requested_keys:
-            requested_date_texts = {key[0].isoformat() for key in requested_keys}
+            requested_dates = {key[0] for key in requested_keys}
+            parsed_dates: dict[str, dt.date] = {}
             for row in self._iter_rows():
-                row_date_text = row["effective_date"]
-                if row_date_text not in requested_date_texts:
+                raw_date = row.get("effective_date")
+                if not isinstance(raw_date, str):
+                    raise ChainError(f"invalid effective_date: {raw_date!r}")
+                row_date = parsed_dates.get(raw_date)
+                if row_date is None:
+                    try:
+                        row_date = dt.date.fromisoformat(raw_date)
+                    except ValueError as exc:
+                        raise ChainError(f"invalid effective_date: {raw_date!r}") from exc
+                    parsed_dates[raw_date] = row_date
+                if row_date not in requested_dates:
                     continue
                 validate_row(row)
-                row_date = dt.date.fromisoformat(row_date_text)
                 player_id = int(row["player_id"])
                 key = (row_date, player_id)
                 if key in found:

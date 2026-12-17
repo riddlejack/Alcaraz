@@ -249,26 +249,59 @@ def acquire_wikipedia(
     for event in events:
         url = wikipedia_url(endpoint, str(event["wikipedia_title"]))
         response = transport.get(url)
-        name = f"{event['tour']}_{event['event_id']}.json".replace("/", "_")
+        name = f"{safe_slug(str(event['tour']))}_{safe_slug(str(event['event_id']))}.json"
         record = attempt.retain(response, name=name, qualification=qualification)
         if record["retained_path"] is None:
             captures.append({"event": dict(event), "request": record, "error": "no body retained"})
             continue
         try:
-            envelope = json.loads(response.body.decode("utf-8"))
-            revision = envelope["latest"]
-            source_text = envelope["source"]
-        except (ValueError, KeyError, UnicodeDecodeError) as error:
+            decoded = decode_response_body(response.body, response.headers)
+            envelope = json.loads(decoded.decode("utf-8"))
+        except (LiveError, ValueError, UnicodeDecodeError) as error:
             captures.append(
                 {"event": dict(event), "request": record, "error": f"envelope: {error}"}
+            )
+            continue
+        if not isinstance(envelope, dict):
+            captures.append(
+                {"event": dict(event), "request": record, "error": "envelope: not a JSON object"}
+            )
+            continue
+        revision = envelope.get("latest")
+        if not isinstance(revision, dict):
+            captures.append(
+                {"event": dict(event), "request": record, "error": "envelope: latest not an object"}
+            )
+            continue
+        source_text = envelope.get("source")
+        if not isinstance(source_text, str):
+            captures.append(
+                {"event": dict(event), "request": record, "error": "envelope: missing source"}
+            )
+            continue
+        rev_id = revision.get("id")
+        rev_ts = revision.get("timestamp")
+        if (
+            rev_id in (None, "")
+            or isinstance(rev_id, bool)
+            or not str(rev_id).strip()
+            or not isinstance(rev_ts, str)
+            or not rev_ts.strip()
+        ):
+            captures.append(
+                {
+                    "event": dict(event),
+                    "request": record,
+                    "error": "envelope: missing latest id or timestamp",
+                }
             )
             continue
         captures.append(
             {
                 "event": dict(event),
                 "request": record,
-                "revision_id": str(revision.get("id")),
-                "revision_timestamp_utc": str(revision.get("timestamp")),
+                "revision_id": str(rev_id),
+                "revision_timestamp_utc": rev_ts,
                 "page_title": str(envelope.get("title", event["wikipedia_title"])),
                 "source": source_text,
             }
@@ -391,7 +424,7 @@ def ingest_serve_feed(config: LiveConfig, attempt: Attempt, feed_dir: Path) -> l
 def _yyyymmdd(value: str) -> str:
     text = value.strip()
     if len(text) == 8 and text.isdigit():
-        return f"{text[:4]}-{text[4:6]}-{text[6:]}"
+        text = f"{text[:4]}-{text[4:6]}-{text[6:]}"
     return dt.date.fromisoformat(text).isoformat()
 
 
@@ -424,9 +457,12 @@ def tennisabstract_player_url(
         raise LiveError(
             f"Tennis Abstract host {parsed.netloc!r} is not in {sorted(TA_PERMITTED_HOSTS)}"
         )
-    if ("/jsmatches/" in parsed.path.lower() or "/jsmatches/" in url.lower()) and (
-        not allow_legacy_stale
-    ):
+    unquoted_path = urllib.parse.unquote(parsed.path).lower()
+    if (
+        "/jsmatches/" in parsed.path.lower()
+        or "/jsmatches/" in unquoted_path
+        or "/jsmatches/" in url.lower()
+    ) and (not allow_legacy_stale):
         raise LiveError(
             f"refusing stale legacy /jsmatches/ endpoint without allow_legacy_stale=True: {url!r}"
         )
@@ -480,11 +516,12 @@ def validate_serve_block_18(row: Mapping[str, str]) -> bool:
         aces, dfs, pts, firsts, fwon, swon, games, saved, chances = values
         if not (
             pts > 0
-            and 0 <= aces <= pts
+            and 0 <= aces <= fwon + swon
             and 0 <= firsts <= pts
             and 0 <= dfs <= pts - firsts
             and 0 <= fwon <= firsts
             and 0 <= swon <= pts - firsts
+            and swon + dfs <= pts - firsts
             and games >= 0
             and 0 <= saved <= chances
         ):
@@ -695,11 +732,14 @@ def acquire_tennisabstract_player(
 def ingest_rankings(
     config: LiveConfig, attempt: Attempt, path: Path, *, tour: str
 ) -> list[dict[str, str]]:
+    normalized_tour = str(tour or "").strip().upper()
+    if normalized_tour not in {"ATP", "WTA"}:
+        raise LiveError(f"rankings tour must be ATP or WTA, got {tour!r}")
     source = config.require_source_fields(
         "rankings_feed", statuses=("qualified_last_known",), fields={"rank", "points"}
     )
     attempt.raw_dir.mkdir(parents=True, exist_ok=True)
-    target = attempt.raw_dir / f"{tour}_{path.name}"
+    target = attempt.raw_dir / f"{normalized_tour}_{path.name}"
     target.write_bytes(path.read_bytes())
     digest = sha256(target)
     attempt.requests.append(
@@ -726,7 +766,7 @@ def ingest_rankings(
         for row in reader:
             rows.append(
                 {
-                    "tour": tour,
+                    "tour": normalized_tour,
                     "player_id": row["player"].strip(),
                     "ranking_date": _yyyymmdd(row["ranking_date"]),
                     "rank": row["rank"].strip(),

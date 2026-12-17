@@ -29,6 +29,8 @@ def logit(p: np.ndarray) -> np.ndarray:
 
 def mean_logit(members: Sequence[np.ndarray]) -> np.ndarray:
     """The members' mean log-odds; NaN where a member has no forecast."""
+    if not members:
+        raise PoolError("mean_logit requires at least one member forecast")
     return np.mean([logit(m) for m in members], axis=0)
 
 

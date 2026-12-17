@@ -24,7 +24,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     shown = {k: summary[k] for k in ("rows", "rows_by_tier", "picks", "weights") if k in summary}
     shown["outputs"] = len(summary.get("outputs", {}))
-    print(json.dumps(shown, indent=2, sort_keys=True, default=str))
+    print(json.dumps(shown, indent=2, sort_keys=True, default=str, allow_nan=False))
     return 0
 
 

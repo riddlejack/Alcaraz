@@ -132,6 +132,8 @@ def build(
         else:
             finish_edition()
 
+    if not dates:
+        raise ChainError("ranking source contains no global editions")
     gap_rows = [
         {
             "earlier_effective_date": earlier.isoformat(),
@@ -140,7 +142,7 @@ def build(
         }
         for earlier, later in zip(dates, dates[1:], strict=False)
     ]
-    longest = max(gap_rows, key=lambda row: int(row["gap_days"]))
+    longest = max(gap_rows, key=lambda row: int(row["gap_days"])) if gap_rows else None
     rows_2020 = [row for row in gap_rows if str(row["earlier_effective_date"]).startswith("2020-")]
     longest_2020 = max(rows_2020, key=lambda row: int(row["gap_days"])) if rows_2020 else None
     index = {
