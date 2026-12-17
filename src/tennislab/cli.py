@@ -1,7 +1,7 @@
-"""``tennislab``: the command line over the package.
+"""Command-line interface for Alcaraz (``alcaraz`` / ``tennislab``).
 
-Every subcommand is a thin wrapper over a function in the package; the chain commands
-delegate to :mod:`tennislab.chain.runner`, which is the only process that launches
+Every subcommand is a thin wrapper over a function in the package; the legacy chain
+commands delegate to tennislab.chain.runner, which is the only process that launches
 stages.
 """
 
@@ -10,18 +10,40 @@ from __future__ import annotations
 import argparse
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from tennislab import __version__
 
+CLI_DESCRIPTION = (
+    "Alcaraz pre-match tennis probabilities, verified model bundle management, "
+    "and reproducible benchmark workflows."
+)
 CHAIN_COMMANDS = ("print", "write-configs", "dry-run", "run", "report", "verify")
 LIVE_COMMANDS = ("update", "fixture", "forecast", "ledger", "settle", "readiness")
 BENCHMARK_COMMANDS = ("project", "forecast", "barrier", "report")
 CURRENT_STEPS = ("table", "tune", "fit", "pool")
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="tennislab", description=__doc__)
-    parser.add_argument("--version", action="version", version=f"tennislab {__version__}")
+def _default_prog() -> str:
+    argv0 = sys.argv[0] if sys.argv else ""
+    if argv0 and Path(argv0).stem.lower() == "alcaraz":
+        return "alcaraz"
+    return "tennislab"
+
+
+def _stdout_needs_ascii() -> bool:
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        "┌─┐·█░→≥…—".encode(enc)
+    except (LookupError, UnicodeEncodeError):
+        return True
+    return False
+
+
+def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
+    resolved_prog = _default_prog() if prog is None else prog
+    parser = argparse.ArgumentParser(prog=resolved_prog, description=CLI_DESCRIPTION)
+    parser.add_argument("--version", action="version", version=f"{resolved_prog} {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
     chain = subparsers.add_parser(
         "chain", help="drive a chain run stage by stage with a hash barrier"
@@ -79,7 +101,7 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_argument("--attempt", help="immutable attempt id (not used by project)")
     current = subparsers.add_parser(
         "current",
-        help="the current Alcaraz: all-tier table, filter tuning, all-tier model and pool",
+        help="legacy Alcaraz 2.0: all-tier table, filter tuning, all-tier model and pool",
     )
     current.add_argument("step", choices=CURRENT_STEPS)
     current.add_argument("--config", required=True, help="the step's configuration (JSON)")
@@ -115,8 +137,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--tier", choices=("tour", "challenger", "qualifying"), default="tour", help="draw tier"
     )
     predict.add_argument("--round", dest="round_name", default="R32", help="round label (e.g. R32)")
-    predict.add_argument(
+    bundle_group = predict.add_mutually_exclusive_group()
+    bundle_group.add_argument(
         "--model-dir", default=None, help="path to V5 model bundle (default: data/models/v5)"
+    )
+    bundle_group.add_argument(
+        "--demo",
+        action="store_true",
+        help="use the committed MIT synthetic demo bundle (data/sample_v5; zero real player data)",
     )
     predict.add_argument("--json", dest="as_json", action="store_true", help="emit JSON output")
     predict.add_argument(
@@ -124,11 +152,6 @@ def build_parser() -> argparse.ArgumentParser:
         dest="batch_file",
         default=None,
         help="CSV of matches (columns: player_a, player_b, plus optional surface/best_of/indoor/...)",
-    )
-    predict.add_argument(
-        "--demo",
-        action="store_true",
-        help="use the committed MIT synthetic demo bundle (data/sample_v5; zero real player data)",
     )
     train_v5 = subparsers.add_parser(
         "train-v5",
@@ -169,6 +192,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="explicitly opt in to reading 2026+ archive files (sealed by default)",
     )
+    from tennislab.alltier.pull_weights import add_pull_weights_subparser
+    from tennislab.alltier.update_v5 import add_update_v5_subparser
+
+    add_pull_weights_subparser(subparsers)
+    add_update_v5_subparser(subparsers)
     return parser
 
 
@@ -211,7 +239,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         from tennislab.benchmark import workflow
 
         if args.benchmark_command == "project":
-            print(json.dumps(workflow.project(args.config), indent=2, sort_keys=True))
+            print(
+                json.dumps(workflow.project(args.config), indent=2, sort_keys=True, allow_nan=False)
+            )
             return 0
         if not args.attempt:
             parser = build_parser()
@@ -241,6 +271,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_predict(args)
     if args.command == "train-v5":
         return _cmd_train_v5(args)
+    if args.command == "pull-weights":
+        from tennislab.alltier.pull_weights import run_pull_weights_cli
+
+        return run_pull_weights_cli(args)
+    if args.command == "update-v5":
+        from tennislab.alltier.update_v5 import run_update_v5_cli
+
+        return run_update_v5_cli(args)
     return 2
 
 
@@ -268,21 +306,28 @@ def _cmd_predict(args: argparse.Namespace) -> int:
     from tennislab.alltier.state_v5 import PlayerResolutionError
     from tennislab.chain.common import ChainError
 
-    if args.batch_file and (args.player_a or args.player_b):
+    if args.batch_file is not None and (args.player_a is not None or args.player_b is not None):
         build_parser().error("cannot combine --file with positional PLAYER_A and PLAYER_B")
-    if not args.batch_file and (not args.player_a or not args.player_b):
+    if args.batch_file is not None and not args.batch_file.strip():
+        build_parser().error("--file path cannot be empty")
+    if args.batch_file is None and (not args.player_a or not args.player_b):
         build_parser().error("predict requires PLAYER_A and PLAYER_B (or --file matches.csv)")
-    bundle_dir = resolve_bundle_dir(args.model_dir, demo=args.demo)
     try:
-        bundle = V5Bundle.load(bundle_dir)
-    except FileNotFoundError:
+        bundle_dir = resolve_bundle_dir(args.model_dir, demo=args.demo)
+    except ValueError as error:
+        print(f"alcaraz predict: {error}", file=sys.stderr)
+        return 2
+    if not (bundle_dir / "manifest.json").is_file():
         print(
             f"alcaraz predict: no model bundle found at {bundle_dir}.\n"
-            "Try the committed synthetic demo:  alcaraz predict 'Player A' 'Player B' --demo\n"
-            "Or train a local bundle:           alcaraz train-v5 --archive <path>",
+            "Download the latest verified bundle:  alcaraz pull-weights\n"
+            "Or try the committed synthetic demo:  alcaraz predict 'Player A' 'Player B' --demo\n"
+            "Or train a local bundle:              alcaraz train-v5 --archive <path>",
             file=sys.stderr,
         )
         return 2
+    try:
+        bundle = V5Bundle.load(bundle_dir)
     except (ChainError, ValueError, OSError) as error:
         print(f"alcaraz predict: {error}", file=sys.stderr)
         return 2
@@ -299,8 +344,17 @@ def _cmd_predict(args: argparse.Namespace) -> int:
         return 3
 
     use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    ascii_only = _stdout_needs_ascii()
+
+    def _demo_hint() -> str:
+        if args.demo or bundle.manifest.get("is_demo"):
+            names = sorted(e.name for e in bundle.directory.by_id.values() if e.name)
+            if names:
+                return f"\nDemo bundle players: {', '.join(names)}"
+        return ""
+
     try:
-        if args.batch_file:
+        if args.batch_file is not None:
             path = Path(args.batch_file)
             if not path.is_file():
                 print(f"alcaraz predict: file not found: {path}", file=sys.stderr)
@@ -343,16 +397,24 @@ def _cmd_predict(args: argparse.Namespace) -> int:
                         msg = format_resolution_error(
                             error.query, error.suggestions, ambiguous=error.ambiguous
                         )
-                        print(f"alcaraz predict: row {row_num}: {msg}", file=sys.stderr)
+                        print(
+                            f"alcaraz predict: row {row_num}: {msg}{_demo_hint()}",
+                            file=sys.stderr,
+                        )
                         return 2
                     except (ValueError, ChainError) as error:
                         print(f"alcaraz predict: row {row_num}: {error}", file=sys.stderr)
                         return 2
                     results.append(pred.to_dict())
             if args.as_json:
-                print(json.dumps(results, indent=2))
+                print(json.dumps(results, indent=2, allow_nan=False))
             else:
-                print("\n\n".join(format_match_card(r, color=use_color) for r in results))
+                print(
+                    "\n\n".join(
+                        format_match_card(r, color=use_color, ascii_only=ascii_only)
+                        for r in results
+                    )
+                )
             return 0
 
         pred = bundle.predict(
@@ -368,23 +430,28 @@ def _cmd_predict(args: argparse.Namespace) -> int:
         )
         payload = pred.to_dict()
         if args.as_json:
-            print(json.dumps(payload, indent=2))
+            print(json.dumps(payload, indent=2, allow_nan=False))
         else:
-            print(format_match_card(payload, color=use_color))
+            print(format_match_card(payload, color=use_color, ascii_only=ascii_only))
         return 0
     except PlayerResolutionError as error:
         print(
-            format_resolution_error(error.query, error.suggestions, ambiguous=error.ambiguous),
+            format_resolution_error(error.query, error.suggestions, ambiguous=error.ambiguous)
+            + _demo_hint(),
             file=sys.stderr,
         )
         return 2
-    except (ValueError, ChainError) as error:
+    except (ValueError, ChainError, OSError, csv.Error) as error:
         print(f"alcaraz predict: {error}", file=sys.stderr)
         return 2
 
 
 def _cmd_train_v5(args: argparse.Namespace) -> int:
+    import csv
     import json
+    import tarfile
+
+    from catboost import CatBoostError
 
     from tennislab.alltier.ensemble_v5 import train_v5_bundle
     from tennislab.chain.common import ChainError
@@ -406,7 +473,15 @@ def _cmd_train_v5(args: argparse.Namespace) -> int:
             keep_recent_years=args.keep_recent_years,
             allow_post_2025=args.allow_post_2025,
         )
-    except (ChainError, ValueError, FileNotFoundError, OSError) as error:
+    except (
+        ChainError,
+        ValueError,
+        FileNotFoundError,
+        OSError,
+        tarfile.TarError,
+        csv.Error,
+        CatBoostError,
+    ) as error:
         print(f"alcaraz train-v5: {error}", file=sys.stderr)
         return 2
     print(
@@ -423,6 +498,7 @@ def _cmd_train_v5(args: argparse.Namespace) -> int:
             },
             indent=2,
             sort_keys=True,
+            allow_nan=False,
         )
     )
     return 0
