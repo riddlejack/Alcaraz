@@ -1010,7 +1010,7 @@ def observed_outcome_access(
             last_allowed = (dt.date(int(fold), 1, 1) - dt.timedelta(days=2)).isoformat()
             try:
                 valid_cutoff = dt.date.fromisoformat(cutoff).isoformat() <= last_allowed
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 valid_cutoff = False
             if not valid_cutoff:
                 violations.append(

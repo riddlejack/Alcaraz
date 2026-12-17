@@ -180,7 +180,7 @@ def evaluate(expression: str, resolve: Resolver) -> Any:
         else:
             try:
                 values.append(ast.literal_eval(token))
-            except ValueError, SyntaxError:
+            except (ValueError, SyntaxError):
                 raise NumbersError(f"not a reference or number: {token!r}") from None
     result = values[0]
     for op, operand in zip(values[1::2], values[2::2], strict=True):

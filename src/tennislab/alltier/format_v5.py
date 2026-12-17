@@ -69,7 +69,7 @@ def _format_player_label(player: Mapping[str, Any], width: int = _NAME_WIDTH) ->
                     return name + suffix
                 if width > len(suffix) + 1:
                     return _truncate(name, width - len(suffix)) + suffix
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             pass
     return _truncate(name, width)
 

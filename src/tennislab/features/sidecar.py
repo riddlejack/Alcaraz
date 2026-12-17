@@ -212,7 +212,7 @@ def parse_iso(value: str) -> dt.date:
 def finite_positive(value: str) -> float | None:
     try:
         number = float(value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     return number if math.isfinite(number) and number > 0 else None
 
@@ -473,7 +473,7 @@ def age_fields(
     try:
         birth = dt.datetime.strptime(dob, "%Y%m%d").date()
         target = parse_iso(target_date)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return {
             "value": "",
             "missing": 1,

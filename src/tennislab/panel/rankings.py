@@ -238,7 +238,7 @@ def select(tour: str, window: dict[str, Any] | None = None) -> Selection:
 def parse_positive_int(value: str) -> int | None:
     try:
         parsed = int(value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     return parsed if parsed > 0 else None
 
@@ -246,7 +246,7 @@ def parse_positive_int(value: str) -> int | None:
 def parse_nonnegative_int(value: str) -> int | None:
     try:
         parsed = int(value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     return parsed if parsed >= 0 else None
 

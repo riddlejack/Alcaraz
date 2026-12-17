@@ -943,6 +943,161 @@ def test_v5_review_regressions_date_drivers_iso_week_and_cli(
     assert pred_dup.precedence_applied == 1
 
 
+def test_clear_stale_rank_pts_and_partial_df(tmp_path: Path) -> None:
+    """Opt-in clear_stale_rank_pts and allow_partial_df preserve legacy defaults and keep DF unbiased."""
+    # 1. _apply_latest_rankings: default preserves stale points; flag clears on strictly newer date.
+    entry_keep = state_v5.PlayerEntry(player_id=1, name="A Player")
+    entry_clear = state_v5.PlayerEntry(player_id=1, name="A Player")
+    rk_bytes = {
+        "atp/atp_rankings_current.csv": (
+            b"ranking_date,rank,player,points\n20250608,141,1,441\n20251214,34,1,\n"
+        )
+    }
+    state_v5._apply_latest_rankings(rk_bytes, {1: entry_keep}, max_date_int=20251215)
+    assert entry_keep.last_rank == 34.0 and entry_keep.last_rank_pts == 441.0
+    state_v5._apply_latest_rankings(
+        rk_bytes, {1: entry_clear}, max_date_int=20251215, clear_stale_rank_pts=True
+    )
+    assert entry_clear.last_rank == 34.0 and math.isnan(entry_clear.last_rank_pts)
+
+    # 2. _P2ACStream: partial NaN DF updates 1stIn/ace/sv_pt without diluting sv_df_pt, and rolls back cleanly.
+    arch = tmp_path / "arch" / "atp"
+    arch.mkdir(parents=True)
+    (arch / "atp_players.csv").write_text(
+        "player_id,name_first,name_last,hand,dob,ioc,height,wikidata_id\n"
+        "1,Alpha,One,R,19990101,USA,185,\n"
+        "2,Beta,Two,R,19990102,ESP,185,\n",
+        encoding="utf-8",
+    )
+    hdr = (
+        "tourney_id,tourney_name,surface,draw_size,tourney_level,tourney_date,match_num,"
+        "winner_id,winner_seed,winner_entry,winner_name,winner_hand,winner_ht,winner_ioc,winner_age,"
+        "loser_id,loser_seed,loser_entry,loser_name,loser_hand,loser_ht,loser_ioc,loser_age,"
+        "score,best_of,round,minutes,"
+        "w_ace,w_df,w_svpt,w_1stIn,w_1stWon,w_2ndWon,w_SvGms,w_bpSaved,w_bpFaced,"
+        "l_ace,l_df,l_svpt,l_1stIn,l_1stWon,l_2ndWon,l_SvGms,l_bpSaved,l_bpFaced,"
+        "winner_rank,winner_rank_points,loser_rank,loser_rank_points\n"
+    )
+    row_full = (
+        "2025-0500,Test,Hard,32,A,20250106,1,"
+        "1,,,Alpha One,R,185,USA,26.0,2,,,Beta Two,R,185,ESP,26.0,"
+        "6-4 6-4,3,F,80,5,4,50,30,24,10,10,2,2,3,2,50,30,20,10,10,2,4,10,2000,20,1500\n"
+    )
+    row_nodf = (
+        "2025-0501,Test2,Hard,32,A,20250203,1,"
+        "1,,,Alpha One,R,185,USA,26.1,2,,,Beta Two,R,185,ESP,26.1,"
+        "6-4 6-4,3,F,80,6,,60,36,28,12,10,1,1,2,3,50,30,20,10,10,2,4,8,,18,\n"
+    )
+    (arch / "atp_matches_2025.csv").write_text(hdr + row_full + row_nodf, encoding="utf-8")
+    recs_def, dir_def, _ = state_v5.load_archive_records_v5(
+        tmp_path / "arch", min_year=2025, max_year=2025
+    )
+    assert [r.anat_ok for r in recs_def] == [True, False]
+    assert dir_def[1].last_rank == 8.0 and dir_def[1].last_rank_pts == 2000.0
+
+    recs_p, dir_p, _ = state_v5.load_archive_records_v5(
+        tmp_path / "arch",
+        min_year=2025,
+        max_year=2025,
+        clear_stale_rank_pts=True,
+        allow_partial_df=True,
+    )
+    assert [r.anat_ok for r in recs_p] == [True, True]
+    assert math.isnan(recs_p[1].w_df) and recs_p[1].l_df == 3.0
+    assert math.isnan(dir_p[1].last_rank_pts) and dir_p[1].last_rank == 8.0
+
+    p2ac = state_v5._P2ACStream()
+    p2ac.release(recs_p[0])
+    d0 = p2ac.to_dict(None, 0)
+    assert (
+        len(d0["g"]) == 10 and len(d0["players"]["1"][14]) == 15
+    )  # byte-compat when sv_df_pt == sv_pt
+    p2ac.release(recs_p[1])
+    assert (
+        p2ac.players[1].sv_pt > p2ac.players[1].sv_df_pt
+    )  # DF denom did NOT include the 60-pt NaN match
+    assert p2ac.players[2].sv_pt == p2ac.players[2].sv_df_pt  # loser DF was finite (3.0)
+    assert p2ac.g_df == 9.0 and p2ac.g_df_pt == 150.0 and p2ac.g_svpt == 210.0
+    d1 = p2ac.to_dict(None, 0)
+    assert (
+        len(d1["g"]) == 11
+        and len(d1["players"]["1"][14]) == 16
+        and len(d1["players"]["2"][14]) == 15
+    )
+    p2ac_rt = state_v5._P2ACStream()
+    p2ac_rt.load_dict(d1)
+    assert p2ac_rt.g_df_pt == 150.0
+    assert p2ac_rt.players[1].sv_df_pt == p2ac.players[1].sv_df_pt
+    assert p2ac_rt.players[2].sv_df_pt == p2ac.players[2].sv_df_pt
+
+
+def test_pure_json_hgb_parity_and_roundtrip(tmp_path: Path) -> None:
+    """PureJSONHGB matches sklearn HistGradientBoostingClassifier bit-closely without pickle."""
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    rng = np.random.default_rng(7)
+    x_tr = rng.normal(0.0, 2.0, size=(300, 12))
+    x_tr[rng.random(x_tr.shape) < 0.1] = np.nan
+    y_tr = (np.nan_to_num(x_tr[:, 0]) - 0.7 * np.nan_to_num(x_tr[:, 1]) > 0.0).astype(int)
+    est = HistGradientBoostingClassifier(max_iter=25, max_leaf_nodes=15, random_state=7).fit(
+        x_tr, y_tr
+    )
+    pure = ensemble_v5.PureJSONHGB.from_sklearn(est)
+    payload = json.dumps(pure.to_dict(), separators=(",", ":"), allow_nan=False)
+    rt = ensemble_v5.PureJSONHGB.from_dict(json.loads(payload))
+
+    x_te = rng.normal(0.0, 3.0, size=(64, 12))
+    x_te[rng.random(x_te.shape) < 0.12] = np.nan
+    x_te[0, 0] = np.inf
+    x_te[1, 0] = -np.inf
+    # Exact threshold boundary
+    nd0 = est._predictors[0][0].nodes
+    for j in range(len(nd0)):
+        if not nd0["is_leaf"][j]:
+            x_te[2, nd0["feature_idx"][j]] = nd0["num_threshold"][j]
+            break
+
+    p_sk = est.predict_proba(x_te)
+    p_batch = rt.predict_proba(x_te)
+    assert np.max(np.abs(p_sk - p_batch)) < 1e-13
+    # Single-row fast path
+    for i in (0, 1, 2, 15):
+        assert np.max(np.abs(p_sk[i : i + 1] - rt.predict_proba(x_te[i : i + 1]))) < 1e-13
+
+    # Also verify V5Bundle.save writes .json.gz (no .joblib) when saving an HGB bundle
+    demo = ensemble_v5.V5Bundle.load(ensemble_v5.resolve_bundle_dir(demo=True))
+    demo.hgb_models = [ensemble_v5.QualFreeHGBModel(estimator=est, cal_slope=1.0, window_seasons=8)]
+    out_dir = tmp_path / "b_json"
+    demo.save(out_dir, compress_state=True)
+    assert (out_dir / "models" / "hgb_w8_0.json.gz").is_file()
+    assert not list((out_dir / "models").glob("*.joblib"))
+    loaded = ensemble_v5.V5Bundle.load(out_dir)
+    assert isinstance(loaded.hgb_models[0].estimator, ensemble_v5.PureJSONHGB)
+
+    # Missing-only split (+inf threshold emitted by sklearn when splitting NaN vs non-NaN)
+    x_miss = np.zeros((200, 1), dtype=np.float64)
+    x_miss[100:, 0] = np.nan
+    y_miss = (np.arange(200) >= 100).astype(int)
+    est_miss = HistGradientBoostingClassifier(max_iter=5, max_leaf_nodes=4, random_state=0).fit(
+        x_miss, y_miss
+    )
+    assert any(
+        np.isinf(row_t[0].nodes["num_threshold"][row_t[0].nodes["is_leaf"] == 0]).any()
+        for row_t in est_miss._predictors
+    )
+    rt_miss = ensemble_v5.PureJSONHGB.from_dict(
+        json.loads(
+            json.dumps(
+                ensemble_v5.PureJSONHGB.from_sklearn(est_miss).to_dict(),
+                separators=(",", ":"),
+                allow_nan=False,
+            )
+        )
+    )
+    probes = np.array([[np.nan], [-np.inf], [-1.0], [0.0], [1e100], [np.inf]], dtype=np.float64)
+    assert np.max(np.abs(est_miss.predict_proba(probes) - rt_miss.predict_proba(probes))) < 1e-13
+
+
 def test_data_models_is_gitignored() -> None:
     out = subprocess.run(["git", "check-ignore", "-q", "data/models/v5/manifest.json"], check=False)
     assert out.returncode == 0, "data/models/ must be gitignored!"

@@ -97,7 +97,7 @@ def mirror_editions(panel_path: Path, seasons: set[int]) -> dict[tuple[int, str]
         for row in csv.DictReader(handle):
             try:
                 season = int(row["season"])
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 continue
             if season not in seasons:
                 continue

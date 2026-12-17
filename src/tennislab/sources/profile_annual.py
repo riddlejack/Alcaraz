@@ -52,7 +52,7 @@ def date_value(value: Any, kind: str, datemode: int | None = None) -> dt.datetim
     if kind == "xls_date" and finite_native(value) and datemode is not None:
         try:
             return xlrd.xldate.xldate_as_datetime(value, datemode)
-        except ValueError, xlrd.xldate.XLDateError:
+        except (ValueError, xlrd.xldate.XLDateError):
             return None
     if isinstance(value, dt.datetime):
         return value

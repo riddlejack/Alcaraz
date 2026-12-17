@@ -141,7 +141,7 @@ def mirror_editions(
         for row in csv.DictReader(handle):
             try:
                 season = int(row["season"])
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 continue
             if season not in seasons:
                 continue
@@ -381,7 +381,7 @@ def build(output: Path, config_path: Path) -> dict[str, Any]:
             anchor = None
             try:
                 anchor = dt.datetime.strptime(item["mirror_tourney_date"], "%Y%m%d").date()
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 pass
             gap = ""
             if anchor is not None and item["td_date_min"]:

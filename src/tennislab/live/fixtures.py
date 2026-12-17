@@ -172,7 +172,7 @@ def construct(
         elif start_utc is not None:
             try:
                 timezone = ZoneInfo(timezone_name)
-            except ZoneInfoNotFoundError, ValueError:
+            except (ZoneInfoNotFoundError, ValueError):
                 reasons.append("start_timezone_invalid")
         try:
             uncertainty = float(row["start_uncertainty_hours"] or "nan")

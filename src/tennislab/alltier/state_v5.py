@@ -897,6 +897,7 @@ def _apply_latest_rankings(
     directory: dict[int, PlayerEntry],
     *,
     max_date_int: int,
+    clear_stale_rank_pts: bool = False,
 ) -> int:
     """Update each player's latest ranking strictly at ``ranking_date <= max_date_int``."""
     count = 0
@@ -922,7 +923,10 @@ def _apply_latest_rankings(
             pts = _safe_float(row.get("points"))
             if math.isfinite(rnk) and rnk > 0:
                 entry.last_rank = rnk
-                entry.last_rank_pts = pts if math.isfinite(pts) else entry.last_rank_pts
+                if math.isfinite(pts):
+                    entry.last_rank_pts = pts
+                elif clear_stale_rank_pts and rday > entry.last_rank_day:
+                    entry.last_rank_pts = math.nan
                 entry.last_rank_day = rday
                 count += 1
     return count
@@ -949,6 +953,8 @@ def load_archive_records_v5(
     cutoff_date: str | None = None,
     allow_post_2025: bool = False,
     first_years: Mapping[str, int] | None = None,
+    clear_stale_rank_pts: bool = False,
+    allow_partial_df: bool = False,
 ) -> tuple[list[MatchRecord], dict[int, PlayerEntry], dict[str, Any]]:
     """Load and date Sackmann archive match rows strictly up to ``max_year``."""
     _assert_year_allowed(max_year, max_year=max_year, allow_post_2025=allow_post_2025, label="load")
@@ -1173,14 +1179,16 @@ def load_archive_records_v5(
             and 0.0 <= w_svwon <= w_svpt
             and 0.0 <= l_svwon <= l_svpt
         )
+        w_df_ok = math.isfinite(w_df) and 0.0 <= w_df <= w_svpt
+        l_df_ok = math.isfinite(l_df) and 0.0 <= l_df <= l_svpt
+        w_df_valid = w_df_ok or (allow_partial_df and not math.isfinite(w_df))
+        l_df_valid = l_df_ok or (allow_partial_df and not math.isfinite(l_df))
         anat_ok = (
             stats_ok
             and math.isfinite(w_1in)
             and math.isfinite(l_1in)
             and math.isfinite(w_ace)
-            and math.isfinite(w_df)
             and math.isfinite(l_ace)
-            and math.isfinite(l_df)
             and 0.0 <= w_1in <= w_svpt
             and 0.0 <= w_1w <= w_1in
             and 0.0 <= w_2w <= (w_svpt - w_1in)
@@ -1188,9 +1196,9 @@ def load_archive_records_v5(
             and 0.0 <= l_1w <= l_1in
             and 0.0 <= l_2w <= (l_svpt - l_1in)
             and 0.0 <= w_ace <= w_svpt
-            and 0.0 <= w_df <= w_svpt
             and 0.0 <= l_ace <= l_svpt
-            and 0.0 <= l_df <= l_svpt
+            and w_df_valid
+            and l_df_valid
         )
         bp_ok = (
             stats_ok
@@ -1267,7 +1275,10 @@ def load_archive_records_v5(
                     ent_p.age_ref_day = tday
                 if math.isfinite(rnk) and rnk > 0 and a_day >= ent_p.last_rank_day:
                     ent_p.last_rank = rnk
-                    ent_p.last_rank_pts = pts if math.isfinite(pts) else ent_p.last_rank_pts
+                    if math.isfinite(pts):
+                        ent_p.last_rank_pts = pts
+                    elif clear_stale_rank_pts and a_day > ent_p.last_rank_day:
+                        ent_p.last_rank_pts = math.nan
                     ent_p.last_rank_day = a_day
                 if played:
                     if a_day > ent_p.last_match_day:
@@ -1339,7 +1350,7 @@ def load_archive_records_v5(
                 w_1stwon=w_1w if anat_ok else 0.0,
                 w_2ndwon=w_2w if anat_ok else 0.0,
                 w_ace=w_ace if anat_ok else 0.0,
-                w_df=w_df if anat_ok else 0.0,
+                w_df=(w_df if w_df_ok else math.nan) if anat_ok else 0.0,
                 w_bps=w_bps if bp_ok else 0.0,
                 w_bpf=w_bpf if bp_ok else 0.0,
                 l_svpt=l_svpt if stats_ok else 0.0,
@@ -1348,7 +1359,7 @@ def load_archive_records_v5(
                 l_1stwon=l_1w if anat_ok else 0.0,
                 l_2ndwon=l_2w if anat_ok else 0.0,
                 l_ace=l_ace if anat_ok else 0.0,
-                l_df=l_df if anat_ok else 0.0,
+                l_df=(l_df if l_df_ok else math.nan) if anat_ok else 0.0,
                 l_bps=l_bps if bp_ok else 0.0,
                 l_bpf=l_bpf if bp_ok else 0.0,
                 w_rank=w_rnk,
@@ -1378,7 +1389,12 @@ def load_archive_records_v5(
             max_rd = int(
                 f"{min(max_year, MAX_SEALED_YEAR if not allow_post_2025 else max_year)}1230"
             )
-        rankings_applied = _apply_latest_rankings(rankings_bytes, directory, max_date_int=max_rd)
+        rankings_applied = _apply_latest_rankings(
+            rankings_bytes,
+            directory,
+            max_date_int=max_rd,
+            clear_stale_rank_pts=clear_stale_rank_pts,
+        )
 
     meta = {
         "min_year": int(min_year),
@@ -2024,6 +2040,7 @@ class _P2ACPlayer:
         "sv_2w",
         "sv_ace",
         "sv_df",
+        "sv_df_pt",
         "sv_w",
         "rt_pt",
         "rt_1in",
@@ -2060,7 +2077,7 @@ class _P2ACPlayer:
         self.cb_layoff = 0.0
         self.st_t = day
         self.sv_pt = self.sv_1in = self.sv_1w = self.sv_2pt = 0.0
-        self.sv_2w = self.sv_ace = self.sv_df = self.sv_w = 0.0
+        self.sv_2w = self.sv_ace = self.sv_df = self.sv_df_pt = self.sv_w = 0.0
         self.rt_pt = self.rt_1in = self.rt_1w = self.rt_2pt = 0.0
         self.rt_2w = self.rt_ace = self.rt_w = 0.0
         self.bp_t = day
@@ -2092,6 +2109,7 @@ class _P2ACPlayer:
         dst.sv_2w = self.sv_2w
         dst.sv_ace = self.sv_ace
         dst.sv_df = self.sv_df
+        dst.sv_df_pt = self.sv_df_pt
         dst.sv_w = self.sv_w
         dst.rt_pt = self.rt_pt
         dst.rt_1in = self.rt_1in
@@ -2118,7 +2136,7 @@ class _P2ACStream:
     def __init__(self) -> None:
         self.players: dict[int, _P2ACPlayer] = {}
         self.g_svpt = self.g_1in = self.g_1w = self.g_2pt = self.g_2w = 0.0
-        self.g_ace = self.g_df = self.g_svw = self.g_bps = self.g_bpf = 0.0
+        self.g_ace = self.g_df = self.g_df_pt = self.g_svw = self.g_bps = self.g_bpf = 0.0
 
     def _get(self, pid: int, tier: str, day: int) -> _P2ACPlayer:
         st = self.players.get(pid)
@@ -2137,7 +2155,7 @@ class _P2ACStream:
             self.g_1w / self.g_1in if self.g_1in > 0.0 else 0.72,
             self.g_2w / self.g_2pt if self.g_2pt > 0.0 else 0.50,
             self.g_ace / self.g_svpt if self.g_svpt > 0.0 else 0.08,
-            self.g_df / self.g_svpt if self.g_svpt > 0.0 else 0.04,
+            self.g_df / self.g_df_pt if self.g_df_pt > 0.0 else 0.04,
             self.g_svw / self.g_svpt if self.g_svpt > 0.0 else 0.62,
             self.g_bps / self.g_bpf if self.g_bpf > 0.0 else 0.60,
         )
@@ -2293,7 +2311,12 @@ class _P2ACStream:
                 p_.sv_2pt = p_.sv_2pt * f + s2p
                 p_.sv_2w = p_.sv_2w * f + s2w
                 p_.sv_ace = p_.sv_ace * f + sac
-                p_.sv_df = p_.sv_df * f + sdf
+                if math.isfinite(sdf):
+                    p_.sv_df = p_.sv_df * f + sdf
+                    p_.sv_df_pt = p_.sv_df_pt * f + svp_
+                else:
+                    p_.sv_df = p_.sv_df * f
+                    p_.sv_df_pt = p_.sv_df_pt * f
                 p_.sv_w = p_.sv_w * f + ssp
                 p_.rt_pt = p_.rt_pt * f + rtp_
                 p_.rt_1in = p_.rt_1in * f + r1i
@@ -2320,7 +2343,12 @@ class _P2ACStream:
             self.g_2pt += a_2p + b_2p
             self.g_2w += a_2w + b_2w
             self.g_ace += a_ac + b_ac
-            self.g_df += a_df + b_df
+            if math.isfinite(a_df):
+                self.g_df += a_df
+                self.g_df_pt += a_sv
+            if math.isfinite(b_df):
+                self.g_df += b_df
+                self.g_df_pt += b_sv
             self.g_svw += a_sp + b_sp
         elif rec.stats_ok and sf in SURFACES:
             a_sv, a_sp, b_sv, b_sp = rec.w_svpt, rec.w_svwon, rec.l_svpt, rec.l_svwon
@@ -2432,7 +2460,7 @@ class _P2ACStream:
         s_1w = (p.sv_1w * f + 30.0 * a_1w) / (p.sv_1in * f + 30.0)
         s_2w = (p.sv_2w * f + 20.0 * a_2w) / (p.sv_2pt * f + 20.0)
         s_ace = (p.sv_ace * f + pp * a_ace) / (svp + pp)
-        s_df = (p.sv_df * f + pp * a_df) / (svp + pp)
+        s_df = (p.sv_df * f + pp * a_df) / (p.sv_df_pt * f + pp)
         s_ov = (p.sv_w * f + pp * a_sv) / (svp + pp)
         r_1w = (p.rt_1w * f + 30.0 * (1.0 - a_1w)) / (p.rt_1in * f + 30.0)
         r_2w = (p.rt_2w * f + 20.0 * (1.0 - a_2w)) / (p.rt_2pt * f + 20.0)
@@ -2513,7 +2541,8 @@ class _P2ACStream:
                     p.rt_2w,
                     p.rt_ace,
                     p.rt_w,
-                ],
+                ]
+                + ([p.sv_df_pt] if p.sv_df_pt != p.sv_pt else []),
                 p.bp_t,
                 [p.bp_s, p.bp_f, p.bpc_w, p.bpc_f],
                 p.s_sv,
@@ -2531,7 +2560,8 @@ class _P2ACStream:
                 self.g_svw,
                 self.g_bps,
                 self.g_bpf,
-            ],
+            ]
+            + ([self.g_df_pt] if self.g_df_pt != self.g_svpt else []),
             "players": players_out,
         }
 
@@ -2548,7 +2578,8 @@ class _P2ACStream:
             self.g_svw,
             self.g_bps,
             self.g_bpf,
-        ) = g
+        ) = g[:10]
+        self.g_df_pt = g[10] if len(g) > 10 else self.g_svpt
         self.players = {}
         for pid_s, row in data["players"].items():
             p = object.__new__(_P2ACPlayer)
@@ -2583,7 +2614,8 @@ class _P2ACStream:
                 p.rt_2w,
                 p.rt_ace,
                 p.rt_w,
-            ) = st
+            ) = st[:15]
+            p.sv_df_pt = st[15] if len(st) > 15 else p.sv_pt
             p.bp_t = int(row[15])
             bp = [float(x) for x in row[16]]
             p.bp_s, p.bp_f, p.bpc_w, p.bpc_f = bp
@@ -3923,6 +3955,7 @@ def apply_precedence_and_extract(
         p2ac.g_2w,
         p2ac.g_ace,
         p2ac.g_df,
+        p2ac.g_df_pt,
         p2ac.g_svw,
         p2ac.g_bps,
         p2ac.g_bpf,
@@ -3959,6 +3992,7 @@ def apply_precedence_and_extract(
             p2ac.g_2w,
             p2ac.g_ace,
             p2ac.g_df,
+            p2ac.g_df_pt,
             p2ac.g_svw,
             p2ac.g_bps,
             p2ac.g_bpf,

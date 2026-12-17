@@ -343,11 +343,145 @@ class CatBoostOffsetModel:
         return 0.5 * (p1 + 1.0 - p2)
 
 
+class PureJSONHGB:
+    """Pickle-free, version-independent evaluator for binary log-loss HistGradientBoosting."""
+
+    __slots__ = ("baseline", "n_features", "_trees")
+
+    def __init__(
+        self,
+        baseline: float,
+        n_features: int,
+        trees: Sequence[
+            tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]
+        ],
+    ) -> None:
+        self.baseline = float(baseline)
+        self.n_features = int(n_features)
+        self._trees = tuple(trees)
+
+    @classmethod
+    def from_sklearn(cls, est: HistGradientBoostingClassifier) -> PureJSONHGB:
+        if getattr(est, "is_categorical_", None) is not None and any(est.is_categorical_):
+            raise ValueError("PureJSONHGB does not support categorical HGB features")
+        if list(est.classes_) != [0, 1] or len(est._predictors[0]) != 1:
+            raise ValueError("PureJSONHGB supports binary [0, 1] classifiers only")
+        trees = []
+        for row_t in est._predictors:
+            nd = row_t[0].nodes
+            il = nd["is_leaf"].astype(bool)
+            if nd["is_categorical"].any():
+                raise ValueError("PureJSONHGB does not support categorical HGB splits")
+            fi = np.where(il, -1, nd["feature_idx"].astype(np.int32))
+            th_raw = nd["num_threshold"].astype(np.float64)
+            # Zero out unused leaf thresholds; sklearn uses +inf/-inf on missing-only splits
+            # (bin_threshold == n_bins_non_missing - 1), encoded as "inf"/"-inf" in JSON.
+            th = np.where(il, 0.0, th_raw)
+            if np.isnan(th[~il]).any():
+                raise ValueError("PureJSONHGB encountered NaN internal split threshold")
+            mg = nd["missing_go_to_left"].astype(bool)
+            lf = nd["left"].astype(np.int32)
+            rt = nd["right"].astype(np.int32)
+            vl = nd["value"].astype(np.float64)
+            if not np.isfinite(vl[il]).all():
+                raise ValueError("PureJSONHGB encountered non-finite leaf value")
+            # Zero out unused internal node values so JSON stays strictly finite.
+            vl = np.where(il, vl, 0.0)
+            trees.append((fi, th, mg, lf, rt, vl))
+        return cls(float(est._baseline_prediction[0, 0]), int(est.n_features_in_), trees)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "format": "hgb-json-1",
+            "baseline": self.baseline,
+            "n_features": self.n_features,
+            "trees": [
+                [
+                    fi.tolist(),
+                    [
+                        "inf" if math.isinf(v) and v > 0 else ("-inf" if math.isinf(v) else v)
+                        for v in th.tolist()
+                    ],
+                    mg.astype(int).tolist(),
+                    lf.tolist(),
+                    rt.tolist(),
+                    vl.tolist(),
+                ]
+                for fi, th, mg, lf, rt, vl in self._trees
+            ],
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> PureJSONHGB:
+        if data.get("format") != "hgb-json-1":
+            raise ChainError(f"Unsupported HGB JSON format: {data.get('format')!r}")
+        trees = [
+            (
+                np.asarray(t[0], dtype=np.int32),
+                np.asarray(
+                    [
+                        math.inf if v == "inf" else (-math.inf if v == "-inf" else float(v))
+                        for v in t[1]
+                    ],
+                    dtype=np.float64,
+                ),
+                np.asarray(t[2], dtype=bool),
+                np.asarray(t[3], dtype=np.int32),
+                np.asarray(t[4], dtype=np.int32),
+                np.asarray(t[5], dtype=np.float64),
+            )
+            for t in data["trees"]
+        ]
+        return cls(float(data["baseline"]), int(data["n_features"]), trees)
+
+    def predict_proba(self, x: np.ndarray) -> np.ndarray:
+        arr = np.asarray(x, dtype=np.float64)
+        n = arr.shape[0]
+        raw = np.full(n, self.baseline, dtype=np.float64)
+        if n == 1:
+            row = arr[0]
+            s = 0.0
+            for fi, th, mg, lf, rt, vl in self._trees:
+                cur = 0
+                f = int(fi[0])
+                while f >= 0:
+                    v = float(row[f])
+                    if math.isnan(v):
+                        cur = int(lf[cur]) if mg[cur] else int(rt[cur])
+                    elif v <= float(th[cur]):
+                        cur = int(lf[cur])
+                    else:
+                        cur = int(rt[cur])
+                    f = int(fi[cur])
+                s += float(vl[cur])
+            raw[0] += s
+        else:
+            for fi, th, mg, lf, rt, vl in self._trees:
+                cur = np.zeros(n, dtype=np.int32)
+                while True:
+                    f = fi[cur]
+                    active = f >= 0
+                    if not active.any():
+                        break
+                    idx = np.flatnonzero(active)
+                    c_act = cur[idx]
+                    vals = arr[idx, f[idx]]
+                    go_left = np.where(np.isnan(vals), mg[c_act], vals <= th[c_act])
+                    cur[idx] = np.where(go_left, lf[c_act], rt[c_act])
+                raw += vl[cur]
+        p1 = np.where(
+            raw >= 0.0,
+            1.0 / (1.0 + np.exp(-np.clip(raw, -700.0, 700.0))),
+            np.exp(np.clip(raw, -700.0, 700.0)) / (1.0 + np.exp(np.clip(raw, -700.0, 700.0))),
+        )
+        return np.column_stack((1.0 - p1, p1))
+
+
 @dataclass
 class QualFreeHGBModel:
     """Swap-augmented qualifying-free HGB member on the non-P4 V3-equivalent block."""
 
-    estimator: HistGradientBoostingClassifier
+    estimator: HistGradientBoostingClassifier | PureJSONHGB
     cal_slope: float = 1.0
     window_seasons: int = 8
     candidate: str = DEFAULT_HGB_CANDIDATE
@@ -663,11 +797,24 @@ class V5Bundle:
 
         hgb_meta: list[dict[str, Any]] = []
         for idx, m in enumerate(self.hgb_models):
-            fname = f"hgb_w{m.window_seasons}_{idx}.joblib"
-            joblib.dump(m.estimator, models_dir / fname, compress=3)
+            pure = (
+                m.estimator
+                if isinstance(m.estimator, PureJSONHGB)
+                else PureJSONHGB.from_sklearn(m.estimator)
+            )
+            raw_hgb = json.dumps(pure.to_dict(), separators=(",", ":"), allow_nan=False).encode(
+                "utf-8"
+            )
+            if compress_state:
+                fname = f"hgb_w{m.window_seasons}_{idx}.json.gz"
+                (models_dir / fname).write_bytes(gzip.compress(raw_hgb, mtime=0))
+            else:
+                fname = f"hgb_w{m.window_seasons}_{idx}.json"
+                (models_dir / fname).write_bytes(raw_hgb)
             hgb_meta.append(
                 {
                     "file": f"models/{fname}",
+                    "format": "hgb-json-1",
                     "cal_slope": m.cal_slope,
                     "window_seasons": m.window_seasons,
                     "candidate": m.candidate,
@@ -783,7 +930,13 @@ class V5Bundle:
 
         hgb_models: list[QualFreeHGBModel] = []
         for item in manifest.get("hgb_members", ()):
-            est = joblib.load(root / item["file"])
+            rel = str(item["file"])
+            if rel.endswith((".json", ".json.gz")):
+                est: HistGradientBoostingClassifier | PureJSONHGB = PureJSONHGB.from_dict(
+                    _read_json_maybe_gz(rel)
+                )
+            else:
+                est = joblib.load(root / rel)
             hgb_models.append(
                 QualFreeHGBModel(
                     estimator=est,
@@ -1283,6 +1436,8 @@ def train_v5_bundle(
     compress_state: bool = True,
     keep_recent_years: int | None = None,
     allow_post_2025: bool = False,
+    clear_stale_rank_pts: bool = False,
+    allow_partial_df: bool = False,
 ) -> V5Bundle:
     """Train and save a complete live-ready Alcaraz 5.0 bundle strictly through ``cutoff_date``."""
     state_v5._assert_year_allowed(
@@ -1308,6 +1463,8 @@ def train_v5_bundle(
         include_rankings=include_rankings,
         cutoff_date=cutoff_s,
         allow_post_2025=allow_post_2025,
+        clear_stale_rank_pts=clear_stale_rank_pts,
+        allow_partial_df=allow_partial_df,
     )
 
     target_year = max_year + 1

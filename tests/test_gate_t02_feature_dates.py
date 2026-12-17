@@ -59,7 +59,7 @@ def _date_dtype(value: str) -> bool:
     try:
         if np.dtype(value).kind == "M":
             return True
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         pass
     # Timezone-aware pandas declarations are not NumPy dtypes; Arrow's date32/date64
     # spellings likewise carry their semantics in the declared type, not a date token.
