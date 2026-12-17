@@ -1,6 +1,55 @@
 # Fitted model release packaging
 
-**The release holds earlier versions of the model, not the current one.** Its ATP
+## Current Alcaraz 5.0 release (`models-v5-2026-12-15`)
+
+The [`models-v5-2026-12-15` release](https://github.com/riddlejack/Alcaraz/releases/tag/models-v5-2026-12-15)
+packages a ready-to-run, pickle-free **Alcaraz 5.0** ATP men's singles bundle through
+`data_cutoff = 2026-12-15` for offline inference (not a benchmark checkpoint; frozen
+retrospective scores remain in `docs/benchmarks/v5_2017_2025.json` and
+`docs/benchmarks/blind_2026_v5.json`).
+
+- **Archive:** `alcaraz-v5-2026-12-15.tar.gz` (`22,070,735` bytes / `22.1 MB` / `21.0 MiB`,
+  deterministic `tar.gz`, 15 files)
+- **SHA-256:** `7b83a40bd97dcd0cb06d475f81098be6c8cbfbb3368ddd6e2f37c84d7e7c8256`
+- **Checksum asset:** `SHA256SUMS` (plus per-file `SHA256SUMS.txt` and `NOTICE.txt` inside the archive)
+- **Format & security:** Three CatBoost offset models (`models/cb_w{8,12,16}_*.cbm`), three
+  HistGradientBoosting models exported as strict RFC 8259 gzipped JSON
+  (`models/hgb_w{8,12,16}_*.json.gz`, format `hgb-json-1` — **zero `.joblib` or pickle files**),
+  `models/tour_lr_v2.json`, `props.json`, `hazard_head.json`, `hazard_state.json.gz`,
+  `state.json.gz`, `directory.json.gz` (`13,821` players), and `manifest.json`. Contains only
+  learned parameters, compacted numeric rating/state floats, and basic player bios/IDs — **no**
+  raw match rows, scores, boxscores, odds, or tournament tables, and **zero** TennisMyLife rows.
+  (The bundled `.cbm` headers retain only CatBoost's upstream CI build path string; no local
+  host paths appear in any file.)
+- **Coverage:** Replays `876,575` ATP rows (`1991`–`2026-12-15`), including `35,473`
+  deduplicated 2026 matches (`2,893` Tour through Next Gen Finals `2026-12-09`, `13,609`
+  qualifying/Challenger including `6/6` `2026-12-07` Challengers, and `18,971` ITF Futures
+  including `9/10` `2026-12-07` Futures posted upstream; `M15 Antalya`
+  `2026-M-ITF-TUR-2026-032` was absent upstream at collection time, and `2026-12-14`-week
+  events remain in progress until `2026-12-20`). Post-`2026-06-08` weekly ATP ranking points
+  are deterministically reconstructed from the public 2024–2026 ATP Rulebook singles points
+  table and Wikipedia Challenger tier labels (`CC BY-SA 4.0`). All 15 verified duplicate
+  Sackmann player IDs are unified across `2021`–`2026`.
+- **Licence:** Distributed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+  (**non-commercial use only**), separately from the MIT-licensed repository code. See
+  [`DATA_LICENSES.md`](../DATA_LICENSES.md) for full attribution and source hashes.
+
+Verify and unpack into `data/models/v5/`:
+
+```sh
+mkdir -p data/models/v5
+curl -fsSLO https://github.com/riddlejack/Alcaraz/releases/download/models-v5-2026-12-15/alcaraz-v5-2026-12-15.tar.gz
+curl -fsSLO https://github.com/riddlejack/Alcaraz/releases/download/models-v5-2026-12-15/SHA256SUMS
+shasum -a 256 -c SHA256SUMS && tar -xzf alcaraz-v5-2026-12-15.tar.gz -C data/models/v5
+(cd data/models/v5 && shasum -a 256 -c SHA256SUMS.txt)
+uv run alcaraz predict "Alcaraz" "Sinner" --surface clay --best-of 5 --json
+```
+
+---
+
+## Legacy September 2026 release (V1/V2 checkpoints)
+
+**This earlier release holds V1/V2 checkpoints, not Alcaraz 5.0.** Its ATP
 checkpoints stop at the full-tier rung, before the entry-status block that completed the
 previous version, and it contains neither the current version nor its second model. The
 current version exists as research forecasts only; see

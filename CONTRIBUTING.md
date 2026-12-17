@@ -5,7 +5,7 @@ CLI polish, documentation clarity, and clean reproducible modeling improvements.
 
 ## Setup
 
-Alcaraz uses `uv` with Python 3.14 (`requires-python = ">=3.14,<3.15"`). Core modules
+Alcaraz uses `uv` with Python 3.12–3.14 (`requires-python = ">=3.12,<3.15"`). Core modules
 (`src/tennislab/` and `tools/`) do **not** depend on `pandas`; keep dependencies minimal
 and avoid changing `uv.lock` unless strictly necessary.
 
