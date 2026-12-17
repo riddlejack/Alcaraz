@@ -1,8 +1,6 @@
 # WTA 2019–2024: BuildOak comparison, entry status and a blend (ARMS01 WTA secondary)
 
-> **Previous version.** Every Alcaraz result on this page is the previous version's, from
-> before it was averaged with the second model. The current version's results are on
-> [CURRENT_2017_2025_RESULTS.md](CURRENT_2017_2025_RESULTS.md).
+> **Historical V1 comparison.** Every Alcaraz result on this page is from legacy V1 (before it was averaged with the V2 all-tier model). V2 results are on [CURRENT_2017_2025_RESULTS.md](CURRENT_2017_2025_RESULTS.md); latest **Alcaraz 5.0** results are on [V5_DETAILS.md](../V5_DETAILS.md).
 
 > **Independently reconstructed (archive decision D133).** Every number on this page
 > comes from the single registered scoring pass of the ARMS01 WTA secondary, attempt 002

@@ -246,8 +246,25 @@ def _build_row(
 
 
 def generate(out_root: Path) -> None:
+    generated_names = (
+        "synthetic_archive",
+        "models",
+        "directory.json",
+        "hazard_head.json",
+        "hazard_state.json",
+        "manifest.json",
+        "props.json",
+        "state.json",
+        "README.md",
+    )
     if out_root.exists():
-        shutil.rmtree(out_root)
+        # Preserve pinned verification fixtures (expected_v5.json, demo_prediction_ab.json).
+        for name in generated_names:
+            target = out_root / name
+            if target.is_dir() and not target.is_symlink():
+                shutil.rmtree(target)
+            elif target.exists() or target.is_symlink():
+                target.unlink()
     arch = out_root / "synthetic_archive" / "atp"
     arch.mkdir(parents=True, exist_ok=True)
 
@@ -457,7 +474,10 @@ def generate(out_root: Path) -> None:
 
 
 def main() -> None:
-    root = Path.cwd() / "data" / "sample_v5"
+    cwd = Path.cwd()
+    if not (cwd / "pyproject.toml").is_file():
+        raise SystemExit("make_sample_v5: run from the repository root (pyproject.toml not found)")
+    root = cwd / "data" / "sample_v5"
     generate(root)
     print(f"wrote synthetic demo bundle to {root}")
 

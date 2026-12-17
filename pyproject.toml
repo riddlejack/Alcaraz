@@ -10,11 +10,15 @@ dependencies = [
     "numpy==2.5.3",
     "scipy==1.18.1",
     "scikit-learn==1.9.1",
-    "xgboost==3.4.1",
     "catboost==1.2.10",
     "joblib==1.6.0",
     "openpyxl==3.1.5",
     "xlrd==2.0.2",
+]
+
+[project.optional-dependencies]
+legacy = [
+    "xgboost==3.4.1",
 ]
 
 [project.scripts]
@@ -33,6 +37,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tennislab"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"data/sample_v5" = "tennislab/_sample_v5"
 
 [tool.uv]
 required-version = ">=0.6"

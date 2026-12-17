@@ -18,8 +18,8 @@ reproduce-small:
 reproduce-tier:
 	$(UV) run tennislab reproduce-small --scenario tier
 
-# The previous version on the tier sample, then the current Alcaraz on its run root: the
-# all-tier table, the all-tier model and the pool (synthetic data only).
+# Legacy V1 on the tier sample, then Alcaraz V2 on its run root: the all-tier table,
+# the all-tier model and the pool (synthetic data only).
 reproduce-current:
 	$(UV) run tennislab reproduce-small --scenario current
 
@@ -31,14 +31,15 @@ check: lint test numbers reproduce-small reproduce-tier reproduce-current reprod
 
 # Render the README and benchmark SVG figures directly from committed JSONs (stdlib only).
 results-figure:
-	python3 tools/render_results_figure.py
-	python3 tools/render_readme_figures.py
+	$(UV) run python tools/render_results_figure.py
+	$(UV) run python tools/render_readme_figures.py
 
 # Product benchmark JSONs from the archive result files named in docs/benchmarks/sources.json
-# (hash-verified). Needs the research archive: TENNISLAB_ARCHIVE=<archive root>; the current
-# version's results also TENNISLAB_RESEARCH=<archive checkout holding them>.
+# (hash-verified). Needs the research archive: TENNISLAB_ARCHIVE=<archive root>; V2/archive
+# results also accept TENNISLAB_RESEARCH=<archive checkout holding them>.
 benchmarks:
-	$(UV) run python tools/build_benchmark_aggregates.py --archive-root "$(TENNISLAB_ARCHIVE)" \
+	$(UV) run python tools/build_benchmark_aggregates.py \
+		$(if $(TENNISLAB_ARCHIVE),--archive-root "$(TENNISLAB_ARCHIVE)") \
 		$(if $(TENNISLAB_RESEARCH),--root research="$(TENNISLAB_RESEARCH)")
 
 # Every number on the README and the benchmark pages must come from a committed JSON

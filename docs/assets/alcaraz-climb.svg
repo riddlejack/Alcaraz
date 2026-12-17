@@ -7,7 +7,6 @@
     .halo-b { paint-order: stroke; stroke: #f8efe2; stroke-width: 5px; stroke-linejoin: round; }
   </style>
   <rect x="0" y="0" width="840" height="392" fill="#ffffff"/>
-  <line x1="28" y1="1.25" x2="812" y2="1.25" stroke="#181715" stroke-width="1.5"/>
   <line x1="28" y1="391" x2="812" y2="391" stroke="#dde3ec" stroke-width="1"/>
   <text x="28.0" y="40.0" font-size="21" font-weight="500" fill="#181715" text-anchor="start" class="t" letter-spacing="-0.02em">Closing 91.2% of the gap to Pinnacle</text>
   <text x="812.0" y="38.0" font-size="11.5" font-weight="400" fill="#767676" text-anchor="end" class="t">Remaining: +0.0032</text>

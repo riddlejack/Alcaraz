@@ -175,12 +175,12 @@
           "reason": "release version label (Alcaraz 5.0)"
         },
         {
-          "text": "68k",
-          "reason": "NO JSON: tracked src/ Python lines (67,813)"
+          "text": "74k",
+          "reason": "NO JSON: tracked src/ Python lines (74,296)"
         },
         {
-          "text": "905",
-          "reason": "NO JSON: pytest collected tests (905)"
+          "text": "996",
+          "reason": "NO JSON: pytest collected tests (996: 992 passed, 4 skipped without legacy extra)"
         },
         {
           "text": "3",
@@ -297,6 +297,10 @@
         {
           "text": "29",
           "reason": "distinct external GitHub repos and papers audited in docs/benchmarks/screened_models_2026_12.json"
+        },
+        {
+          "text": "24%",
+          "reason": "illustrative federal marginal tax bracket used in the 3.68% / 14.48% tax-drag calculation"
         }
       ],
       "bindings": [
@@ -690,6 +694,10 @@
         {
           "text": "18,972",
           "reason": "NO PRODUCT JSON: archive leaderboard result quoted in the negative-results list (data/registries/leaderboard.csv) (fatigue block cohort; the line-236 count is bound)"
+        },
+        {
+          "text": "5.0",
+          "reason": "release version label (Alcaraz 5.0)"
         }
       ]
     },
@@ -704,6 +712,10 @@
         {
           "text": "1",
           "reason": "blend formula (1 − w)"
+        },
+        {
+          "text": "5.0",
+          "reason": "release version label (Alcaraz 5.0)"
         }
       ]
     },
@@ -718,6 +730,10 @@
         {
           "text": "32",
           "reason": "K-factor in the model name Pooled Elo (K=32)"
+        },
+        {
+          "text": "5.0",
+          "reason": "release version label (Alcaraz 5.0)"
         }
       ]
     },
@@ -728,6 +744,10 @@
         {
           "text": "95%",
           "reason": "interval level"
+        },
+        {
+          "text": "5.0",
+          "reason": "release version label (Alcaraz 5.0)"
         }
       ]
     },
@@ -758,6 +778,10 @@
         {
           "text": "1.96",
           "reason": "normal quantile for a 95% bound (method constant)"
+        },
+        {
+          "text": "5.0",
+          "reason": "release version label (Alcaraz 5.0)"
         }
       ]
     },
@@ -776,6 +800,10 @@
         {
           "text": "400",
           "reason": "Elo scale (method constant)"
+        },
+        {
+          "text": "5.0",
+          "reason": "release version label (Alcaraz 5.0)"
         }
       ]
     }

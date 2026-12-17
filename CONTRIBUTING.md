@@ -14,6 +14,11 @@ make setup
 uv run alcaraz predict "Player A" "Player B" --surface hard --demo
 ```
 
+If you are using Python 3.12 or 3.13 locally instead of the pinned `3.14.6` in
+`.python-version`, pass `--python 3.12` (or set `UV_PYTHON=3.12`). Legacy V3 XGBoost
+tests live behind an optional extra (`uv sync --locked --group dev --extra legacy`) so the
+default install stays compact without `xgboost`.
+
 ## Verification checks
 
 Run the relevant checks locally before opening a pull request; CI runs `make check`:
@@ -21,7 +26,7 @@ Run the relevant checks locally before opening a pull request; CI runs `make che
 ```sh
 make lint              # ruff check . && ruff format --check .
 make test              # uv run pytest (strictly offline, synthetic)
-make numbers           # verify every number in README.md and docs/METHODS.md against JSON
+make numbers           # verify all 7 pages configured in docs/numbers.json (2 bindings + 5 templates)
 make reproduce-v5      # end-to-end V5 replay, 3-family fit, heads, symmetry (~4s)
 make check             # all of the above + reproduce-small, reproduce-tier, reproduce-current
 ```
@@ -33,9 +38,11 @@ figures with:
 make results-figure    # stdlib-only: renders README and benchmark SVG figures
 ```
 
-If you edit any number in `README.md` or `docs/METHODS.md`, update its binding in
-`docs/numbers.json` so `make numbers` passes. Never type an unbacked benchmark number
-into `README.md`.
+If you edit any number in the pages tracked by `docs/numbers.json` (`README.md`,
+`docs/METHODS.md`, or the five template-rendered pages in `docs/templates/`), update its
+binding in `docs/numbers.json` (or re-render with
+`uv run python tools/check_readme_numbers.py --render`) so `make numbers` passes. Never
+type an unbacked benchmark number into `README.md`.
 
 ## Repository & scientific-integrity rules
 
@@ -54,8 +61,11 @@ into `README.md`.
    - In Alcaraz 5.0, Option C same-event precedence may replay *only* strictly earlier
      completed non-round-robin rounds from the same `tourney_id` on scratch clones
      (leaving global persistent state untouched at `D−2`).
-   - Do not evaluate or tune V5 on sealed prospective splits (the 2026 ATP Main Tour
-     partition remains sealed until commit freeze; `allow_post_2025=False` is the default).
+   - Do not evaluate or retune V5 on sealed `<= 2025` benchmark scripts using 2026+ data
+     (the 2026 ATP Main Tour partition was scored once retrospectively after
+     `v5.0.0-prefreeze` — see [docs/2026_EVALUATION.md](docs/2026_EVALUATION.md);
+     `allow_post_2025=False` remains the default guard in code to protect reproducible
+     `<= 2025` benchmarks).
    - Always separate exact `D−2` parity from Option C same-event precedence in tables
      and claims.
 5. **Exact orientation symmetry.** Win-probability outputs must satisfy
@@ -75,6 +85,6 @@ into `README.md`.
 
 - [ ] Small, focused change with tests covering new behavior or bug fixes.
 - [ ] `make lint` and `make test` pass.
-- [ ] `make numbers` passes (if `README.md` or `docs/METHODS.md` changed).
+- [ ] `make numbers` passes (if any page or template listed in `docs/numbers.json` changed).
 - [ ] `make reproduce-v5` passes (if V5 code or `data/sample_v5/` changed).
 - [ ] No untracked raw data, `data/models/`, or temporary files staged.

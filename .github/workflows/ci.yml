@@ -26,7 +26,35 @@ jobs:
         run: make reproduce-small
       - name: Tier reproduction from the committed tier sample
         run: make reproduce-tier
-      - name: Current Alcaraz reproduction from the committed tier sample
+      - name: Legacy Alcaraz 2.0 reproduction from the committed tier sample
         run: make reproduce-current
       - name: Alcaraz 5.0 reproduction from the committed synthetic sample
         run: make reproduce-v5
+
+  python-312:
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.13"
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install pinned environment on Python 3.12
+        run: uv sync --locked --group dev --python 3.12
+      - name: Core V5, security, and hygiene tests (Python 3.12)
+        run: |
+          uv run --no-sync pytest \
+            tests/test_v5_alltier.py \
+            tests/test_v5_pull_weights.py \
+            tests/test_v5_update.py \
+            tests/test_audit_v5_fixes.py \
+            tests/test_audit_live_and_release_fixes.py \
+            tests/test_model_release.py \
+            tests/test_repo_hygiene.py
+      - name: Alcaraz 5.0 reproduction (Python 3.12)
+        run: uv run --no-sync tennislab reproduce-small --scenario v5
+      - name: Demo CLI smoke test (Python 3.12)
+        run: uv run --no-sync alcaraz predict "Player A" "Player B" --surface hard --demo --json > /dev/null

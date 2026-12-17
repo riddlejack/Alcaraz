@@ -1,4 +1,6 @@
-# Results
+# Results (legacy V1/V2 ladder)
+
+> **Historical V1/V2 report.** The `current` column and prose on this page refer to **Alcaraz V2** (the label used in `current_2017_2025.json` at the time). For the latest **Alcaraz 5.0** results, see [README.md](../README.md) and [V5_DETAILS.md](V5_DETAILS.md).
 
 Log loss, lower is better. Every number in a table row is computed on the same matches:
 primary targets present in every rung's forecast file and priced by the market. Intervals

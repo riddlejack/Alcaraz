@@ -1,5 +1,7 @@
 # Methods and evidence boundary
 
+> **Scope note:** Where this page refers to "the current version" or the `current` ladder column, it documents **Alcaraz V2** (the two-model all-tier pool averaged with V1) and the shared core pipeline. For **Alcaraz 5.0** (Kalman V2.5, three-family pool, Option C same-event precedence, BO3 props, and completion risk), see [README.md](../README.md) and [V5_DETAILS.md](V5_DETAILS.md).
+
 This page explains what the retained model results measure and what the current software
 checks establish. It does not turn retrospective output into prospective evidence.
 

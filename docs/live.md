@@ -1,5 +1,11 @@
 # Manual update, fixtures and settlement
 
+> **Legacy V1/V2 workflow note:** `tennislab update` / `fixture` / `forecast` / `settle`
+> targets the legacy **V1/V2** model bundles (`models-2026-09-14`), not Alcaraz 5.0. For
+> **Alcaraz 5.0** offline inference and incremental local updates from Sackmann-layout CSVs,
+> use `alcaraz pull-weights`, `alcaraz update-v5`, and `alcaraz predict` (see
+> [MODEL_RELEASE.md](MODEL_RELEASE.md)).
+
 The manual workflow connects a model bundle to a qualified private history snapshot
 using receipted, offline-replayable updates and a hash-chained forecast ledger. The
 public example configuration (`configs/live/live.json`) reports unavailable inputs until
@@ -25,8 +31,8 @@ retained in `configs/live/live.json` strictly as a deprecated reference. In Alca
 - **Primary endpoint:** `https://www.tennisabstract.com/cgi-bin/player-classic.cgi?p=<Slug>` (ATP) and `https://www.tennisabstract.com/cgi-bin/wplayer-classic.cgi?p=<Slug>` (WTA, selected automatically when `"tour": "WTA"`)
 - **Deprecated endpoint:** `/jsmatches/<Slug>.js` (stale since `2024-10-06`)
 - **CLI flag:** `--ta-players <players.json>` on `tennislab update` (mutually exclusive with `--serve-feed`), where `players.json` is a JSON list of `{"tour", "player_id", "slug"}` entries.
-- **Parser & math validation:** Extracts `matchmx` (48-column schema) with gzip decoding and validates every two-sided 18-field serve/return block arithmetically (`1stIn <= svpt`, `1stWon <= 1stIn`, `2ndWon <= svpt - 1stIn`, `ace <= 1stWon`, `df <= svpt - 1stIn - 2ndWon`, `bpSaved <= bpFaced`, matching opponent return counts). Malformed blocks are quarantined rather than silently imputed.
-- **Politeness & fail-closed barriers:** Single-connection transport, honest email-free `User-Agent`, minimum `3.5s` pacing between requests, allowed-host allowlist (`www.tennisabstract.com` / `tennisabstract.com`), and immediate fail-closed stop plus a `900s` cooldown (`BACKOFF_UNTIL.json` and `STOP` sentinel file) on HTTP `403`, `429`, `5xx`, or response latency `> 10s`.
+- **Parser & math validation:** Extracts `matchmx` (48-column schema) with gzip decoding and validates each player's serve block independently inside the 18-field row (`1stIn <= svpt`, `1stWon <= 1stIn`, `2ndWon <= svpt - 1stIn`, `ace <= 1stWon + 2ndWon`, `df <= svpt - 1stIn - 2ndWon`, `bpSaved <= bpFaced`; it does not cross-check opponent return counts). Malformed blocks are quarantined rather than silently imputed.
+- **Politeness & fail-closed barriers:** Single-connection transport, honest email-free `User-Agent`, minimum `3.5s` pacing between requests, allowed-host allowlist (`www.tennisabstract.com` / `tennisabstract.com`), and immediate fail-closed stop plus a `900s` cooldown (`BACKOFF_UNTIL.json`) on HTTP `403`, `429`, `5xx`, or response latency `> 10s`. An operator-placed `STOP` sentinel file is also checked before requests (read-only kill switch; not written automatically).
 - **Chronology & licensing caveat:** Payload dates in `matchmx` are tournament event anchors, not exact match-end clocks. Live requests require explicit `--network` opt-in and must comply with `CC BY-NC-SA 4.0` and site terms (see [DATA_LICENSES.md](../DATA_LICENSES.md)). Never commit raw responses.
 
 Offline tests in `tests/live/test_tennisabstract_classic.py` exercise the parser, 18-field
@@ -71,9 +77,10 @@ uv run tennislab settle report --config configs/live/live.json
 ```
 
 The readiness check is read-only and reports history, snapshot, rung, ledger and
-settlement state without turning missing inputs into success. For quick single-match or
-batch Alcaraz 5.0 inference from a local V5 bundle, see `uv run alcaraz predict --help`
-and `uv run alcaraz train-v5 --help`.
+settlement state without turning missing inputs into success. For Alcaraz 5.0 downloads,
+incremental local CSV stepping, inference, or local training, see
+`uv run alcaraz pull-weights --help`, `uv run alcaraz update-v5 --help`,
+`uv run alcaraz predict --help`, and `uv run alcaraz train-v5 --help`.
 
 ## Demonstrated contracts
 

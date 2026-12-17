@@ -1,8 +1,6 @@
 # Where the lead over public models comes from (WHY01), ATP 2017–2025
 
-> **Previous version.** Every Alcaraz result on this page is the previous version's, from
-> before it was averaged with the second model. The current version's results are on
-> [CURRENT_2017_2025_RESULTS.md](CURRENT_2017_2025_RESULTS.md).
+> **Historical V1 comparison.** Every Alcaraz result on this page is from legacy V1 (before it was averaged with the V2 all-tier model). V2 results are on [CURRENT_2017_2025_RESULTS.md](CURRENT_2017_2025_RESULTS.md); latest **Alcaraz 5.0** results are on [V5_DETAILS.md](../V5_DETAILS.md).
 
 ![Previous version: Alcaraz minus BuildOak, and the gain from the lower-tier history block, by the less-experienced player's prior main-tour matches, ATP 2017 to 2025. Both are largest where the tour record is thinnest.](../assets/alcaraz-lead-by-history.svg)
 

@@ -1,6 +1,8 @@
-# Alcaraz, current version: ATP 2017–2025
+# Alcaraz V2 (legacy `current`): ATP 2017–2025
 
-The current version of Alcaraz is the previous version averaged with a second, differently
+> **Historical V2 report.** The `current` key in `current_2017_2025.json` refers to **Alcaraz V2** (not V5). For the latest **Alcaraz 5.0** results, see [README.md](../../README.md) and [V5_DETAILS.md](../V5_DETAILS.md).
+
+Alcaraz V2 ("the current version" in the legacy V2 schema) is legacy V1 averaged with a second, differently
 built model: for every match it takes the mean of the two models' log-odds, with equal
 weights fixed before any test, `p = σ(½·logit(previous) + ½·logit(second))`. Nothing in it
 is refitted on test seasons. It covers the men's tour only; every women's-tour result in

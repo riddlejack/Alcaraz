@@ -725,8 +725,12 @@ dependencies = [
     { name = "openpyxl" },
     { name = "scikit-learn" },
     { name = "scipy" },
-    { name = "xgboost" },
     { name = "xlrd" },
+]
+
+[package.optional-dependencies]
+legacy = [
+    { name = "xgboost" },
 ]
 
 [package.dev-dependencies]
@@ -743,9 +747,10 @@ requires-dist = [
     { name = "openpyxl", specifier = "==3.1.5" },
     { name = "scikit-learn", specifier = "==1.9.1" },
     { name = "scipy", specifier = "==1.18.1" },
-    { name = "xgboost", specifier = "==3.4.1" },
+    { name = "xgboost", marker = "extra == 'legacy'", specifier = "==3.4.1" },
     { name = "xlrd", specifier = "==2.0.2" },
 ]
+provides-extras = ["legacy"]
 
 [package.metadata.requires-dev]
 dev = [

@@ -4,20 +4,23 @@
 
 Alcaraz 5.0 predicts men's singles match winners, best-of-3 props, and match completion risk with no betting odds, injury reports, or scouting notes. Across 21,361 matches (2017–2025), it closes 91.2% of the gap from Elo to Pinnacle (90.5% on a strict two-day lag) and beats every public model we tested, yet still trails the closing line.
 
-[Try it](#try-it-in-30-seconds) · [Results](#results) · [2026 test](#frozen-2026-test) · [How it works](#how-it-works) · [Can you bet it?](#can-you-bet-it) · [Film](#explainer-film) · [License](#license-and-data)
+[Quick start](#quick-start) · [Results](#results) · [2026 test](#frozen-2026-test) · [How it works](#how-it-works) · [Can you bet it?](#can-you-bet-it) · [Film](#explainer-film) · [License](#license-and-data)
 
-## Try it in 30 seconds
+## Quick start
 
 ```sh
-make setup
+git clone https://github.com/riddlejack/Alcaraz.git && cd Alcaraz
+make setup   # requires uv; first run downloads Python + pinned wheels (use UV_PYTHON=3.12 to override .python-version)
 uv run alcaraz predict "Player A" "Player B" --surface hard --demo
 ```
+
+*Once `make setup` finishes, the demo prediction runs offline in seconds on the bundled synthetic fixture (`data/sample_v5/`).*
 
 ![Alcaraz 5.0 synthetic demo match card showing Player A vs Player B win probabilities, BO3 props, top drivers, and aggregate match-level completion risk](docs/assets/alcaraz-demo-card.svg)
 
 *The 16.3% retirement rate above is an artifact of the synthetic demo data (real ATP Tour is about 3.0%).*
 
-**Using real players offline:** Trained weights stay out of Git, and a compact (`~22 MB`), pickle-free Alcaraz 5.0 bundle (`models-v5-2026-12-15`, pure-JSON HGB, zero `.joblib`, cutoff `2026-12-15`) is published separately on [GitHub Releases](https://github.com/riddlejack/Alcaraz/releases/tag/models-v5-2026-12-15) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only). Unpack it into `data/models/v5/` to query real players offline, or train from scratch with `alcaraz train-v5`.
+**Using real players offline:** Trained weights stay out of Git, and a compact (`~22 MB`), pickle-free Alcaraz 5.0 bundle (`models-v5-2026-12-15-r2`, pure-JSON HGB, zero `.joblib`, cutoff `2026-12-15`) is published separately on [GitHub Releases](https://github.com/riddlejack/Alcaraz/releases/tag/models-v5-2026-12-15-r2) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only). Pull and verify it in one command with `uv run alcaraz pull-weights`, step it forward later with `alcaraz update-v5`, or train from scratch with `alcaraz train-v5`.
 
 ## What you can do with it
 
@@ -26,16 +29,18 @@ uv run alcaraz predict "Player A" "Player B" --surface hard --demo
 - **Estimate completion risk:** Separate head for aggregate match-level completion risk before and after Set 1, never per-player retirement probabilities or injury badges.
 
 ```sh
-# Option A: download the prebuilt bundle (~22 MB, pickle-free, CC BY-NC-SA 4.0)
-mkdir -p data/models/v5
-curl -fsSLO https://github.com/riddlejack/Alcaraz/releases/download/models-v5-2026-12-15/alcaraz-v5-2026-12-15.tar.gz
-curl -fsSLO https://github.com/riddlejack/Alcaraz/releases/download/models-v5-2026-12-15/SHA256SUMS
-shasum -a 256 -c SHA256SUMS && tar -xzf alcaraz-v5-2026-12-15.tar.gz -C data/models/v5
+# Option A: download and verify the prebuilt bundle (~22 MB, pickle-free, CC BY-NC-SA 4.0)
+uv run alcaraz pull-weights
 uv run alcaraz predict "Alcaraz" "Sinner" --surface clay --best-of 5 --json
+
+# Optional: step a local bundle forward using your own Sackmann-layout CSVs (no retraining)
+uv run alcaraz update-v5 --matches /path/to/atp_matches_2027.csv --rankings /path/to/atp_rankings_current.csv
 
 # Option B: train locally from your own Sackmann-layout archive
 uv run alcaraz train-v5 --archive /path/to/archive.tar.gz --output data/models/v5 --max-year 2025 --cutoff-date 2025-12-30
 ```
+
+Run Python snippets inside the managed environment (`uv run python`):
 
 ```python
 import tennislab
@@ -44,7 +49,7 @@ pred = tennislab.predict_match("Player A", "Player B", surface="hard", demo=True
 print(pred.moneyline, pred.props_bo3, pred.completion_risk.to_dict())
 ```
 
-Requires `uv` and Python `>=3.12,<3.15`. Run `make reproduce-v5` for a synthetic end-to-end check (`~5s`), or `make check` for lint, 905 tests, `make numbers`, and all four reproduction suites. For live updates, see [docs/live.md](docs/live.md).
+Requires [`uv`](https://docs.astral.sh/uv/) and Python `>=3.12,<3.15` (`.python-version` pins `3.14.6`; pass `--python 3.12` or set `UV_PYTHON=3.12` to use Python `3.12`). `xgboost` is kept behind the optional `legacy` extra (`uv sync --locked --extra legacy`) so default installs stay compact. Run `make reproduce-v5` for a synthetic end-to-end check (`~5s`), or `make check` for lint, 996 tests, `make numbers`, and all four reproduction suites. For manual checksum install commands see [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md); for the legacy V1/V2 live workflow see [docs/live.md](docs/live.md).
 
 ## Results
 
@@ -97,7 +102,7 @@ Hyperparameters, hygiene fixes, null results, and legacy V1–V2 commands live i
 - **Markets price injury news:** Blending with closing prices did not beat Pinnacle alone. In a blind audit of the 96 largest V2 disagreements (>20 points), 31 had public injury or layoff news against the model's pick, like Juan Martín del Potro in Buenos Aires 2022 after a 965-day layoff (Pinnacle 35%, V2 72%).
 - **Friction eats small edges:** Challengers, qualifying, and BO3 props lose once spreads and 5%–8% retail overround (4.76%–7.41% one-way hold) apply.
 - **Retirements are too rare:** One-sided void rules sit below the 4.55% break-even at −110, and only 18.4% of BO3 retirements end before Set 1 finishes.
-- **Taxes stack on hold:** Illinois's 4.95% gross-winnings tax plus the 2026 federal 90% loss cap adds 3.68% drag (itemizing) or 14.48% (standard deduction) on a fair even bet.
+- **Taxes stack on hold:** Illinois's 4.95% gross-winnings tax plus the 2026 federal 90% loss cap (at a 24% federal bracket) adds 3.68% drag (itemizing) or 14.48% (standard deduction) on a fair even bet.
 
 ## Explainer film
 
@@ -107,15 +112,15 @@ https://github.com/user-attachments/assets/1095693a-0755-4327-9e9c-451894451475
 
 ## Docs and layout
 
-Alcaraz 5.0 covers ATP men's singles only (68k lines of Python; see [CONTRIBUTING.md](CONTRIBUTING.md)).
+Alcaraz 5.0 covers ATP men's singles only (74k lines of Python; see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 - **`src/`:** Engine, Kalman V1–V2.5, V3–V5 modules, live updater, and `alcaraz` / `tennislab` CLI.
 - **`configs/`, `data/`:** Configs, synthetic fixtures (`data/sample_v5/`), and registries (`data/registries/`); local weights stay in `data/models/`.
-- **`tests/`, `tools/`:** 905 offline and planted-leak tests, deterministic SVG figure renderers, and `make numbers`.
+- **`tests/`, `tools/`:** 996 offline and planted-leak tests, deterministic SVG figure renderers, and `make numbers`.
 - **`docs/`:** [V5_DETAILS.md](docs/V5_DETAILS.md), [2026_EVALUATION.md](docs/2026_EVALUATION.md), [BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md), [MARKET_EFFICIENCY.md](docs/MARKET_EFFICIENCY.md), [METHODS.md](docs/METHODS.md), [RESULTS.md](docs/RESULTS.md), [DATA.md](docs/DATA.md), [live.md](docs/live.md), and `docs/benchmarks/`.
 
 ## License and data
 
 Code and synthetic fixtures (`data/sample_v5/**`) are MIT licensed ([LICENSE](LICENSE)). Historical match records come from Jeff Sackmann / Tennis Abstract (`CC BY-NC-SA 4.0`); upstream bulk GitHub repos went 404 around June 2026, so benchmarks read a local `ARCHIVE01` mirror (not redistributed).
 
-Post-June 2026 benchmark aggregates in `blind_2026_v5.json` use [TennisMyLife](https://stats.tennismylife.org/tennis-match-database) under its **non-commercial only** (not MIT) terms. The published `models-v5-2026-12-15` bundle (`data/models/v5/`, kept out of Git; **zero** TennisMyLife rows) is released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only) from `ARCHIVE01` (`2a1ef3a848210f1067657e3399980365d734f8134463ab4114b67ef8c3d47bb4`), Tennis Abstract (`2026-09-14`–`2026-09-16` and `2026-12-16`–`2026-12-17` UTC), and Wikipedia Challenger tier labels (`CC BY-SA 4.0`; revs `1389758965`, `1392058429`); the optional live updater also reads Wikipedia draws. It carries learned weights, compacted numeric player-state floats, and basic player bios/IDs only — no raw match rows, scores, or boxscores. Full terms and attribution live in [DATA_LICENSES.md](DATA_LICENSES.md) and [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md). The XGBoost benchmark adapts [buildoak/tennis-xgboost-autoresearch](https://github.com/buildoak/tennis-xgboost-autoresearch).
+Post-June 2026 benchmark aggregates in `blind_2026_v5.json` use [TennisMyLife](https://stats.tennismylife.org/tennis-match-database) under its **non-commercial only** (not MIT) terms. The published `models-v5-2026-12-15-r2` bundle (`data/models/v5/`, kept out of Git; **zero** TennisMyLife rows) is released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only) from `ARCHIVE01` (`2a1ef3a848210f1067657e3399980365d734f8134463ab4114b67ef8c3d47bb4`), Tennis Abstract (`2026-09-14`–`2026-09-16` and `2026-12-16`–`2026-12-17` UTC), and Wikipedia Challenger tier labels (`CC BY-SA 4.0`; revs `1389758965`, `1392058429`); the optional live updater also reads Wikipedia draws. It carries learned weights, compacted numeric player-state floats, and basic player bios/IDs only — no raw match rows, scores, or boxscores. Full terms and attribution live in [DATA_LICENSES.md](DATA_LICENSES.md) and [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md). The XGBoost benchmark adapts [buildoak/tennis-xgboost-autoresearch](https://github.com/buildoak/tennis-xgboost-autoresearch).

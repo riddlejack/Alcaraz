@@ -219,7 +219,6 @@ def _svg_open(height: int, title: str) -> list[str]:
         f"    .halo-b {{ paint-order: stroke; stroke: {AMBER_BAND}; stroke-width: 5px; stroke-linejoin: round; }}",
         "  </style>",
         f'  <rect x="0" y="0" width="{WIDTH}" height="{height}" fill="{BG}"/>',
-        f'  <line x1="{PAD:g}" y1="1.25" x2="{WIDTH - PAD:g}" y2="1.25" stroke="{INK}" stroke-width="1.5"/>',
         f'  <line x1="{PAD:g}" y1="{height - 1}" x2="{WIDTH - PAD:g}" y2="{height - 1}" stroke="{RULE}" stroke-width="1"/>',
     ]
 
@@ -1192,11 +1191,11 @@ def build_landscape_svg(root: Path, ladder: list[tuple[str, float]], b26: dict[s
     )
 
     ll_items: list[tuple[str, float, bool]] = [
-        ("Alcaraz 5.0 · Opt C", alc_optc_ll_gap, True),
-        (f"Alcaraz 5.0 · D{MINUS}2", alc_t1_d2_ll_gap, True),
+        ("Alcaraz 5.0 · Opt C (17\u201325 Pin.)", alc_optc_ll_gap, True),
+        (f"Alcaraz 5.0 · D{MINUS}2 (26 T1 BF)", alc_t1_d2_ll_gap, True),
     ]
     brier_items: list[tuple[str, float, bool]] = [
-        (f"Alcaraz 5.0 · D{MINUS}2", alc_t1_d2_brier_gap, True),
+        (f"Alcaraz 5.0 · D{MINUS}2 (26 T1 BF)", alc_t1_d2_brier_gap, True),
     ]
     for item in sc["screened_stats_only_with_market_gap"]:
         lbl = str(item["label"])
@@ -1225,9 +1224,9 @@ def build_landscape_svg(root: Path, ladder: list[tuple[str, float]], b26: dict[s
     ):
         ys = ya + 44
         out.append(_text(x_off, ys, sub_title, size=11.5, fill=INK2))
-        lbl_w = 132.0
+        lbl_w = 180.0
         bx0 = x_off + lbl_w
-        bw = cw_half - lbl_w - 54
+        bw = cw_half - lbl_w - 52
         out.append(_text(bx0, ys, "0", size=10, fill=INK, anchor="middle", cls="t n"))
         rh = 23.0
         out.append(
@@ -1243,7 +1242,7 @@ def build_landscape_svg(root: Path, ladder: list[tuple[str, float]], b26: dict[s
                     x_off,
                     ry + 3.5,
                     nm,
-                    size=11.5,
+                    size=10.5,
                     weight="500" if is_alc else "400",
                     fill=INK if is_alc else INK2,
                 )
@@ -1277,6 +1276,15 @@ def build_landscape_svg(root: Path, ladder: list[tuple[str, float]], b26: dict[s
                     x_off,
                     ys + 8 + len(items) * rh + 22,
                     f"{n_noref} more screened had no market baseline",
+                    size=10.5,
+                    fill=INK3,
+                )
+            )
+            out.append(
+                _text(
+                    x_off,
+                    ys + 8 + len(items) * rh + 38,
+                    "Pin. = Pinnacle close; BF = Betfair close (2026 T1)",
                     size=10.5,
                     fill=INK3,
                 )
