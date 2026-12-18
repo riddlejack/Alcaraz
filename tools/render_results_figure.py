@@ -7,9 +7,8 @@ library, so this script runs cleanly under either ``python3`` or ``uv run python
     python3 tools/render_results_figure.py                  # writes alcaraz-lead-by-history.svg
     python3 tools/render_results_figure.py --legacy-readme  # also writes retired stacked figures
 
-Current README figures (``alcaraz-demo-card.svg``, ``alcaraz-climb.svg``, ``alcaraz-rivals.svg``,
-``alcaraz-by-season.svg``, ``alcaraz-landscape.svg``, and ``alcaraz-2026.svg``) are rendered by
-``tools/render_readme_figures.py``.
+Current README figures (``alcaraz-2026-slams.svg``, ``alcaraz-climb.svg``, ``alcaraz-models.svg``,
+and ``alcaraz-2026.svg``) are rendered by ``tools/render_readme_figures.py``.
 
 - ``docs/assets/alcaraz-results.svg``:
   - Panel A, the ATP feature ladder: match-weighted log loss and winner-picking accuracy

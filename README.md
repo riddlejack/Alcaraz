@@ -2,9 +2,11 @@
 
 **Open-source ATP tennis forecasting from box scores alone.**
 
-Alcaraz 5.0 predicts men's singles match winners, best-of-3 props, and match completion risk with no betting odds, injury reports, or scouting notes. Across 21,361 matches (2017–2025), it closes 91.2% of the gap from Elo to Pinnacle (90.5% on a strict two-day lag) and beats every public model we tested, yet still trails the closing line.
+Alcaraz 5.0 predicts men's singles match winners, best-of-3 props, and match completion risk with no betting odds, injury reports, or scouting notes. Across 21,361 matches (2017–2025), it closes 91.2% of the gap from Elo to Pinnacle (90.5% on a strict two-day lag) and beats every public model we tested, yet still trails the closing line. Frozen before the 2026 season, it picked **367 of 485 Grand Slam match winners (75.7%)** and called all **4 of 4 Grand Slam finals** with zero 2026 training rows.
 
 [Quick start](#quick-start) · [Results](#results) · [2026 test](#frozen-2026-test) · [How it works](#how-it-works) · [Can you bet it?](#can-you-bet-it) · [Film](#explainer-film) · [License](#license-and-data)
+
+![Frozen 2026 Grand Slams scorecard showing Alcaraz 5.0 calling all four finals pre-match and picking match winners across the four majors on pre-2026 weights](docs/assets/alcaraz-2026-slams.svg)
 
 ## Quick start
 
@@ -15,10 +17,6 @@ uv run alcaraz predict "Player A" "Player B" --surface hard --demo
 ```
 
 *Once `make setup` finishes, the demo prediction runs offline in seconds on the bundled synthetic fixture (`data/sample_v5/`).*
-
-![Alcaraz 5.0 synthetic demo match card showing Player A vs Player B win probabilities, BO3 props, top drivers, and aggregate match-level completion risk](docs/assets/alcaraz-demo-card.svg)
-
-*The 16.3% retirement rate above is an artifact of the synthetic demo data (real ATP Tour is about 3.0%).*
 
 **Using real players offline:** Trained weights stay out of Git, and a compact (`~22 MB`), pickle-free Alcaraz 5.0 bundle (`models-v5-2026-12-15-r2`, pure-JSON HGB, zero `.joblib`, cutoff `2026-12-15`) is published separately on [GitHub Releases](https://github.com/riddlejack/Alcaraz/releases/tag/models-v5-2026-12-15-r2) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only). Pull and verify it in one command with `uv run alcaraz pull-weights`, step it forward later with `alcaraz update-v5`, or train from scratch with `alcaraz train-v5`.
 
@@ -49,7 +47,7 @@ pred = tennislab.predict_match("Player A", "Player B", surface="hard", demo=True
 print(pred.moneyline, pred.props_bo3, pred.completion_risk.to_dict())
 ```
 
-Requires [`uv`](https://docs.astral.sh/uv/) and Python `>=3.12,<3.15` (`.python-version` pins `3.14.6`; pass `--python 3.12` or set `UV_PYTHON=3.12` to use Python `3.12`). `xgboost` is kept behind the optional `legacy` extra (`uv sync --locked --extra legacy`) so default installs stay compact. Run `make reproduce-v5` for a synthetic end-to-end check (`~5s`), or `make check` for lint, 996 tests, `make numbers`, and all four reproduction suites. For manual checksum install commands see [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md); for the legacy V1/V2 live workflow see [docs/live.md](docs/live.md).
+Requires [`uv`](https://docs.astral.sh/uv/) and Python `>=3.12,<3.15` (`.python-version` pins `3.14.6`; pass `--python 3.12` or set `UV_PYTHON=3.12` to use Python `3.12`). `xgboost` is kept behind the optional `legacy` extra (`uv sync --locked --extra legacy`) so default installs stay compact. Run `make reproduce-v5` for a synthetic end-to-end check (`~5s`), or `make check` for lint, 997 tests, `make numbers`, and all four reproduction suites. For manual checksum install commands see [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md); for the legacy V1/V2 live workflow see [docs/live.md](docs/live.md).
 
 ## Results
 
@@ -57,19 +55,11 @@ Lower log loss is better (a coin flip is 0.693). All intervals are 95% 8-week bl
 
 ![Vertical waterfall showing ATP log loss dropping from Elo to Alcaraz 5.0 and closing the gap to Pinnacle](docs/assets/alcaraz-climb.svg)
 
-![Paired log-loss forest plot comparing Alcaraz 5.0 against public tennis models on identical matches](docs/assets/alcaraz-rivals.svg)
+Every rung above uses a strict two-day lag (`D−2`) except `Option C` (earlier completed rounds from the same tournament) and Pinnacle. On `D−2` parity, V5 ties V4 within noise (+0.0000 [−0.0002, +0.0003]) while replacing annual tuning selection with one frozen spec per family; `Option C` moves −0.0003 [−0.0009, +0.0004] vs V5 `D−2` (95% CI spans zero on the `match_date` panel). Full Markdown tables, five-decimal splits, same-data ablations, and V1–V4 history live in [docs/V5_DETAILS.md](docs/V5_DETAILS.md) and [v5_2017_2025.json](docs/benchmarks/v5_2017_2025.json).
 
-Every rung above uses a strict two-day lag (`D−2`) except `Option C` (earlier completed rounds from the same tournament) and Pinnacle. On `D−2` parity, V5 ties V4 within noise (+0.0000 [−0.0002, +0.0003]) while replacing annual tuning selection with one frozen spec per family; `Option C` moves −0.0003 [−0.0009, +0.0004] vs V5 `D−2` (95% CI spans zero on the `match_date` panel). Derived 2024–2025 contrasts (5,270 matches) also put V5 ahead of [UTS](https://github.com/mcekovic/tennis-crystal-ball) (−0.0336) and [Ingram](https://github.com/martiningram/tennis_bayes_point_based) (−0.0531). Full Markdown tables, five-decimal splits, and V1–V4 history live in [docs/V5_DETAILS.md](docs/V5_DETAILS.md) and [v5_2017_2025.json](docs/benchmarks/v5_2017_2025.json).
+![Unified comparison of Alcaraz 5.0 against 29 audited public ATP tennis models showing paired as-released head-to-head runs and unaligned log-loss and Brier gaps to closing markets](docs/assets/alcaraz-models.svg)
 
-![Alcaraz 5.0 minus BuildOak by season on identical files and D−2 timing, 2017–2025](docs/assets/alcaraz-by-season.svg)
-
-### Full public landscape
-
-Beyond the paired runs above, we audited 29 external GitHub repositories and papers (through December 2026) and kept them in three strictly separate buckets: paired runs, screened stats-only models on their own market windows (*unaligned — not paired wins*), and commit-pinned exclusions for confirmed leakage or betting-odds inputs.
-
-![Public ATP tennis prediction landscape comparing screened stats-only models to the closing market, Advaygupta tier mix, and code-audit exclusions](docs/assets/alcaraz-landscape.svg)
-
-Exact commit SHAs, line-by-line leak teardowns, the full tier breakdown, and odds-input repo checks live in [docs/BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md) and [screened_models_2026_12.json](docs/benchmarks/screened_models_2026_12.json).
+Across 29 external repositories and papers audited through December 2026, paired head-to-head runs put Alcaraz 5.0 ahead of every public model as released (`tennis_elo` leak-fixed −0.0118, BuildOak −0.0121, `tennis-ai` as shipped −0.0128 / walk-forward −0.0160, plus derived 2024–2025 contrasts on 5,270 matches vs [UTS](https://github.com/mcekovic/tennis-crystal-ball) −0.0336 and [Ingram](https://github.com/martiningram/tennis_bayes_point_based) −0.0531). Screened self-reported models are kept strictly separate on their own market windows (*unaligned — not paired wins*); exact commit SHAs, leak teardowns, Advaygupta's tier-mix breakdown, and odds-input exclusions live in [docs/BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md) and [screened_models_2026_12.json](docs/benchmarks/screened_models_2026_12.json).
 
 On 2022–2025 out-of-sample tests, the decoupled BO3 props head scores 0.6446 on `≥1 TB` vs 0.6663 base rate (4.98 MAE, 8,488 matches, [receipt](docs/benchmarks/v5_props_2022_2025.json)), and `I20` completion risk reaches 0.607 match-level AUC overall / 0.580 ATP Tour (54,017 matches, [receipt](docs/benchmarks/v5_hazard_2022_2025.json)).
 
@@ -116,7 +106,7 @@ Alcaraz 5.0 covers ATP men's singles only (74k lines of Python; see [CONTRIBUTIN
 
 - **`src/`:** Engine, Kalman V1–V2.5, V3–V5 modules, live updater, and `alcaraz` / `tennislab` CLI.
 - **`configs/`, `data/`:** Configs, synthetic fixtures (`data/sample_v5/`), and registries (`data/registries/`); local weights stay in `data/models/`.
-- **`tests/`, `tools/`:** 996 offline and planted-leak tests, deterministic SVG figure renderers, and `make numbers`.
+- **`tests/`, `tools/`:** 997 offline and planted-leak tests, deterministic SVG figure renderers, and `make numbers`.
 - **`docs/`:** [V5_DETAILS.md](docs/V5_DETAILS.md), [2026_EVALUATION.md](docs/2026_EVALUATION.md), [BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md), [MARKET_EFFICIENCY.md](docs/MARKET_EFFICIENCY.md), [METHODS.md](docs/METHODS.md), [RESULTS.md](docs/RESULTS.md), [DATA.md](docs/DATA.md), [live.md](docs/live.md), and `docs/benchmarks/`.
 
 ## License and data

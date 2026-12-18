@@ -1,0 +1,248 @@
+{
+  "about": "Aggregate 2026 ATP Grand Slam summary from the frozen one-shot retrospective evaluation (v5.0.0-prefreeze, pre-2026 Option C weights, zero 2026 training or retuning). Contains aggregate counts, scores, and the four public Grand Slam Final matchups only; no raw match rows.",
+  "custody": {
+    "prefreeze_tag": "v5.0.0-prefreeze",
+    "prefreeze_commit": "6df41b39b160a14834a1437b98ed34984349629d",
+    "weights_cutoff_date": "2025-12-30",
+    "retrospective": true,
+    "predictions_csv_sha256": "ba9e1773c60256ffcacdfbf08f8c0615f6d3b61a4be5b8387e2eea878e84abca",
+    "bootstrap_seed": 20261217,
+    "bootstrap_replicates": 10000
+  },
+  "overall_4_slams": {
+    "n_completed": 485,
+    "n_finals": 4,
+    "finals_called_v5_optc": 4,
+    "finals_called_v5_d2": 4,
+    "v5_optc": {
+      "correct": 367,
+      "accuracy": 0.756701030927835,
+      "accuracy_pct": 75.6701030927835,
+      "log_loss": 0.5321503319255612
+    },
+    "v5_d2": {
+      "correct": 366,
+      "accuracy": 0.7546391752577319,
+      "accuracy_pct": 75.4639175257732,
+      "log_loss": 0.5298606767098903
+    },
+    "elo": {
+      "correct": 335,
+      "accuracy": 0.6907216494845361,
+      "accuracy_pct": 69.0721649484536,
+      "log_loss": 0.5772139481735676
+    }
+  },
+  "priced_3_slams": {
+    "slams_included": [
+      "Australian Open",
+      "Roland Garros",
+      "Wimbledon"
+    ],
+    "unpriced_note": "US Open 2026 closing odds unavailable in local snapshots (snapshots end 2026-08-03).",
+    "n_completed": 360,
+    "finals_called_betfair": 3,
+    "v5_optc": {
+      "correct": 270,
+      "accuracy": 0.75,
+      "accuracy_pct": 75.0,
+      "log_loss": 0.5241680238807214
+    },
+    "betfair_close": {
+      "correct": 264,
+      "accuracy": 0.7333333333333333,
+      "accuracy_pct": 73.33333333333333,
+      "log_loss": 0.5324919700999838
+    },
+    "v5_optc_minus_betfair": {
+      "matches_delta": 6,
+      "accuracy_delta_pp": 1.6666666666666667,
+      "accuracy_ci95_pp": [
+        -1.3889,
+        4.7222
+      ],
+      "log_loss_delta": -0.008323946219262487,
+      "log_loss_ci95": [
+        -0.027592,
+        0.009868
+      ],
+      "ci_spans_zero": true
+    }
+  },
+  "slams": [
+    {
+      "id": "australian_open",
+      "name": "Australian Open",
+      "surface": "Hard",
+      "n_completed": 120,
+      "v5_optc": {
+        "correct": 95,
+        "accuracy": 0.7916666666666666,
+        "accuracy_pct": 79.16666666666667,
+        "log_loss": 0.474771132836194
+      },
+      "v5_d2": {
+        "correct": 96,
+        "accuracy": 0.8,
+        "accuracy_pct": 80.0,
+        "log_loss": 0.470481264999816
+      },
+      "elo": {
+        "correct": 91,
+        "accuracy": 0.7583333333333333,
+        "accuracy_pct": 75.83333333333333,
+        "log_loss": 0.5026760903702764
+      },
+      "betfair_close": {
+        "n": 120,
+        "correct": 95,
+        "accuracy": 0.7916666666666666,
+        "accuracy_pct": 79.16666666666667,
+        "log_loss": 0.4672405986958862
+      },
+      "final": {
+        "winner": "Carlos Alcaraz",
+        "winner_short": "Alcaraz",
+        "loser": "Novak Djokovic",
+        "loser_short": "Djokovic",
+        "v5_optc_winner_prob": 0.7527738000975952,
+        "v5_d2_winner_prob": 0.7527738000975952,
+        "betfair_winner_prob": 0.7312252964426877,
+        "v5_optc_called": true,
+        "v5_d2_called": true,
+        "betfair_called": true,
+        "winner_id": "207989",
+        "loser_id": "104925"
+      }
+    },
+    {
+      "id": "roland_garros",
+      "name": "Roland Garros",
+      "surface": "Clay",
+      "n_completed": 118,
+      "v5_optc": {
+        "correct": 86,
+        "accuracy": 0.7288135593220338,
+        "accuracy_pct": 72.88135593220339,
+        "log_loss": 0.592459732410391
+      },
+      "v5_d2": {
+        "correct": 86,
+        "accuracy": 0.7288135593220338,
+        "accuracy_pct": 72.88135593220339,
+        "log_loss": 0.592459732410391
+      },
+      "elo": {
+        "correct": 80,
+        "accuracy": 0.6779661016949152,
+        "accuracy_pct": 67.79661016949153,
+        "log_loss": 0.622489838317557
+      },
+      "betfair_close": {
+        "n": 118,
+        "correct": 84,
+        "accuracy": 0.711864406779661,
+        "accuracy_pct": 71.1864406779661,
+        "log_loss": 0.5940067502523015
+      },
+      "final": {
+        "winner": "Alexander Zverev",
+        "winner_short": "Zverev",
+        "loser": "Flavio Cobolli",
+        "loser_short": "Cobolli",
+        "v5_optc_winner_prob": 0.8347465057738759,
+        "v5_d2_winner_prob": 0.8347465057738759,
+        "betfair_winner_prob": 0.8157099697885197,
+        "v5_optc_called": true,
+        "v5_d2_called": true,
+        "betfair_called": true,
+        "winner_id": "100644",
+        "loser_id": "207925"
+      }
+    },
+    {
+      "id": "wimbledon",
+      "name": "Wimbledon",
+      "surface": "Grass",
+      "n_completed": 122,
+      "v5_optc": {
+        "correct": 89,
+        "accuracy": 0.7295081967213115,
+        "accuracy_pct": 72.95081967213115,
+        "log_loss": 0.5067024937072974
+      },
+      "v5_d2": {
+        "correct": 88,
+        "accuracy": 0.7213114754098361,
+        "accuracy_pct": 72.1311475409836,
+        "log_loss": 0.5079693413063215
+      },
+      "elo": {
+        "correct": 80,
+        "accuracy": 0.6557377049180327,
+        "accuracy_pct": 65.57377049180327,
+        "log_loss": 0.5889386408244266
+      },
+      "betfair_close": {
+        "n": 122,
+        "correct": 85,
+        "accuracy": 0.6967213114754098,
+        "accuracy_pct": 69.67213114754098,
+        "log_loss": 0.5371757447763629
+      },
+      "final": {
+        "winner": "Jannik Sinner",
+        "winner_short": "Sinner",
+        "loser": "Alexander Zverev",
+        "loser_short": "Zverev",
+        "v5_optc_winner_prob": 0.7309035689030915,
+        "v5_d2_winner_prob": 0.7309035689030915,
+        "betfair_winner_prob": 0.8157099697885197,
+        "v5_optc_called": true,
+        "v5_d2_called": true,
+        "betfair_called": true,
+        "winner_id": "206173",
+        "loser_id": "100644"
+      }
+    },
+    {
+      "id": "us_open",
+      "name": "US Open",
+      "surface": "Hard",
+      "n_completed": 125,
+      "v5_optc": {
+        "correct": 97,
+        "accuracy": 0.776,
+        "accuracy_pct": 77.6,
+        "log_loss": 0.5551393790947001
+      },
+      "v5_d2": {
+        "correct": 96,
+        "accuracy": 0.768,
+        "accuracy_pct": 76.8,
+        "log_loss": 0.5491373467241721
+      },
+      "elo": {
+        "correct": 84,
+        "accuracy": 0.672,
+        "accuracy_pct": 67.2,
+        "log_loss": 0.5945865513415631
+      },
+      "betfair_close": null,
+      "final": {
+        "winner": "Alexander Zverev",
+        "winner_short": "Zverev",
+        "loser": "Ben Shelton",
+        "loser_short": "Shelton",
+        "v5_optc_winner_prob": 0.5839625483374282,
+        "v5_d2_winner_prob": 0.5839625483374282,
+        "betfair_winner_prob": null,
+        "v5_optc_called": true,
+        "v5_d2_called": true,
+        "betfair_called": null,
+        "winner_id": "100644",
+        "loser_id": "210097"
+      }
+    }
+  ]
+}

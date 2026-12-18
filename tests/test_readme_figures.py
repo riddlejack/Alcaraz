@@ -16,11 +16,9 @@ import tennislab
 ROOT = Path(".").resolve()
 TOOL = ROOT / "tools" / "render_readme_figures.py"
 README_SVGS = (
-    ROOT / "docs" / "assets" / "alcaraz-demo-card.svg",
+    ROOT / "docs" / "assets" / "alcaraz-2026-slams.svg",
     ROOT / "docs" / "assets" / "alcaraz-climb.svg",
-    ROOT / "docs" / "assets" / "alcaraz-rivals.svg",
-    ROOT / "docs" / "assets" / "alcaraz-by-season.svg",
-    ROOT / "docs" / "assets" / "alcaraz-landscape.svg",
+    ROOT / "docs" / "assets" / "alcaraz-models.svg",
     ROOT / "docs" / "assets" / "alcaraz-2026.svg",
 )
 
@@ -104,6 +102,22 @@ def test_screening_ledger_integrity_and_scope() -> None:
             assert item.get("repo") and item.get("commit") and item.get("url"), (
                 f"incomplete entry in {section}: {item}"
             )
+
+
+def test_grand_slams_2026_receipt_integrity() -> None:
+    receipt_path = ROOT / "docs/benchmarks/grand_slams_2026_v5.json"
+    raw = receipt_path.read_text(encoding="utf-8")
+    assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", raw), "email found in Grand Slams receipt"
+    data = json.loads(raw)
+    slams = data["slams"]
+    assert len(slams) == 4
+    assert sum(int(s["n_completed"]) for s in slams) == int(data["overall_4_slams"]["n_completed"])
+    assert sum(int(s["v5_optc"]["correct"]) for s in slams) == int(
+        data["overall_4_slams"]["v5_optc"]["correct"]
+    )
+    assert sum(1 for s in slams if s["final"]["v5_optc_called"]) == int(
+        data["overall_4_slams"]["finals_called_v5_optc"]
+    )
 
 
 def test_readme_has_no_markdown_tables_or_broken_local_links() -> None:
