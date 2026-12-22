@@ -176,12 +176,12 @@
           "reason": "release version label (Alcaraz 5.0)"
         },
         {
-          "text": "74k",
-          "reason": "NO JSON: tracked src/ Python lines (74,296)"
+          "text": "75k",
+          "reason": "NO JSON: tracked src/ Python lines (75,276)"
         },
         {
-          "text": "997",
-          "reason": "NO JSON: pytest collected tests (997: 993 passed, 4 skipped without legacy extra)"
+          "text": "1,023",
+          "reason": "NO JSON: pytest collected tests (1,023: 1,019 passed, 4 skipped without legacy extra)"
         },
         {
           "text": "3",
@@ -298,6 +298,34 @@
         {
           "text": "24%",
           "reason": "illustrative federal marginal tax bracket used in the 3.68% / 14.48% tax-drag calculation"
+        },
+        {
+          "text": "58",
+          "reason": "completed 2026 tour finals (Dubai walkover, Beijing retirement and Next Gen Finals left out)"
+        },
+        {
+          "text": "38",
+          "reason": "of those 58 finals, winners picked by v5_optc"
+        },
+        {
+          "text": "41",
+          "reason": "of those 58 finals, winners picked by basic Elo"
+        },
+        {
+          "text": "3.12",
+          "reason": "Python version"
+        },
+        {
+          "text": "0.11.21",
+          "reason": "first uv release that can download Python 3.14.6"
+        },
+        {
+          "text": "0.8",
+          "reason": "mean change in win probability, points, public r3 bundle against full state (docs/MODEL_RELEASE.md)"
+        },
+        {
+          "text": "2,160",
+          "reason": "2026 tour matches to 11 September used for that comparison (docs/MODEL_RELEASE.md)"
         }
       ],
       "bindings": [

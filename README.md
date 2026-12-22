@@ -1,8 +1,8 @@
 # Alcaraz
 
-**Open-source ATP tennis forecasting from box scores alone.**
+**State-of-the-art open-source ATP tennis forecasting from public stats alone.**
 
-Alcaraz 5.0 predicts men's singles match winners, best-of-3 props, and match completion risk with no betting odds, injury reports, or scouting notes. Across 21,361 matches (2017–2025), it closes 91.2% of the gap from Elo to Pinnacle (90.5% on a strict two-day lag) and beats every public model we tested, yet still trails the closing line. Frozen before the 2026 season, it picked **367 of 485 Grand Slam match winners (75.7%)** and called all **4 of 4 Grand Slam finals** with zero 2026 training rows.
+Alcaraz 5.0 predicts men's singles match winners, best-of-3 props, and match completion risk with no betting odds, injury reports, or scouting notes. Across 21,361 matches (2017–2025), it closes 91.2% of the gap from Elo to Pinnacle (90.5% on a strict two-day lag) and beats every public stats-only model we tested, yet still trails the closing line. Trained only on matches through 2025, it picked **367 of 485 Grand Slam match winners (75.7%)** and called all **4 of 4 Grand Slam finals** in 2026.
 
 [Quick start](#quick-start) · [Results](#results) · [2026 test](#frozen-2026-test) · [How it works](#how-it-works) · [Can you bet it?](#can-you-bet-it) · [Film](#explainer-film) · [License](#license-and-data)
 
@@ -12,22 +12,22 @@ Alcaraz 5.0 predicts men's singles match winners, best-of-3 props, and match com
 
 ```sh
 git clone https://github.com/riddlejack/Alcaraz.git && cd Alcaraz
-make setup   # requires uv; first run downloads Python + pinned wheels (use UV_PYTHON=3.12 to override .python-version)
+make setup   # requires uv 0.11.21 or newer (uv self update); first run downloads Python + pinned wheels (for Python 3.12: export UV_PYTHON=3.12 first)
 uv run alcaraz predict "Player A" "Player B" --surface hard --demo
 ```
 
 *Once `make setup` finishes, the demo prediction runs offline in seconds on the bundled synthetic fixture (`data/sample_v5/`).*
 
-**Using real players offline:** Trained weights stay out of Git, and a compact (`~22 MB`), pickle-free Alcaraz 5.0 bundle (`models-v5-2026-12-15-r2`, pure-JSON HGB, zero `.joblib`, cutoff `2026-12-15`) is published separately on [GitHub Releases](https://github.com/riddlejack/Alcaraz/releases/tag/models-v5-2026-12-15-r2) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only). Pull and verify it in one command with `uv run alcaraz pull-weights`, step it forward later with `alcaraz update-v5`, or train from scratch with `alcaraz train-v5`.
+**Using real players offline:** Trained weights stay out of Git, and a compact (`~7 MB`), pickle-free Alcaraz 5.0 bundle (`models-v5-2026-12-15-r3`, pure-JSON HGB, zero `.joblib`, cutoff `2026-12-15`, player summaries with no match records) is published separately on [GitHub Releases](https://github.com/riddlejack/Alcaraz/releases/tag/models-v5-2026-12-15-r3) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only). Pull and verify it in one command with `uv run alcaraz pull-weights`, step it forward later with `alcaraz update-v5`, or train from scratch with `alcaraz train-v5`.
 
 ## What you can do with it
 
-- **Predict matches:** Win probabilities, implied fair odds, and top drivers with fuzzy name lookup (`--best-of`, `--indoor`/`--outdoor`, `--tournament`, `--date`, `--json`, `--file matches.csv`).
+- **Predict matches:** Win probabilities, implied fair odds, and top drivers with fuzzy name lookup (`--surface`, `--best-of`, `--indoor`/`--outdoor`, `--tournament`, `--date`, `--json`, `--file matches.csv`). `--tournament` sets the surface and format of a tour event; for one it doesn't know, add `--surface`.
 - **Score BO3 props:** Separate calibrated head for tiebreaks (`≥1 TB`), expected total games, and Over `21.5` / `22.5` / `23.5` (omitted on BO5).
 - **Estimate completion risk:** Separate head for aggregate match-level completion risk before and after Set 1, never per-player retirement probabilities or injury badges.
 
 ```sh
-# Option A: download and verify the prebuilt bundle (~22 MB, pickle-free, CC BY-NC-SA 4.0)
+# Option A: download and verify the prebuilt bundle (~7 MB, pickle-free, CC BY-NC-SA 4.0)
 uv run alcaraz pull-weights
 uv run alcaraz predict "Alcaraz" "Sinner" --surface clay --best-of 5 --json
 
@@ -47,7 +47,7 @@ pred = tennislab.predict_match("Player A", "Player B", surface="hard", demo=True
 print(pred.moneyline, pred.props_bo3, pred.completion_risk.to_dict())
 ```
 
-Requires [`uv`](https://docs.astral.sh/uv/) and Python `>=3.12,<3.15` (`.python-version` pins `3.14.6`; pass `--python 3.12` or set `UV_PYTHON=3.12` to use Python `3.12`). `xgboost` is kept behind the optional `legacy` extra (`uv sync --locked --extra legacy`) so default installs stay compact. Run `make reproduce-v5` for a synthetic end-to-end check (`~5s`), or `make check` for lint, 997 tests, `make numbers`, and all four reproduction suites. For manual checksum install commands see [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md); for the legacy V1/V2 live workflow see [docs/live.md](docs/live.md).
+Requires [`uv`](https://docs.astral.sh/uv/) and Python `>=3.12,<3.15` (`.python-version` pins `3.14.6`; `export UV_PYTHON=3.12` to use Python `3.12`). `xgboost` is kept behind the optional `legacy` extra (`uv sync --locked --extra legacy`) so default installs stay compact. Run `make reproduce-v5` for a synthetic end-to-end check (`~5s`), or `make check` for lint, 1,023 tests, `make numbers`, and all four reproduction suites. For manual checksum install commands see [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md); for the legacy V1/V2 live workflow see [docs/live.md](docs/live.md).
 
 ## Results
 
@@ -59,13 +59,13 @@ Every rung above uses a strict two-day lag (`D−2`) except `Option C` (earlier 
 
 ![Unified comparison of Alcaraz 5.0 against 29 audited public ATP tennis models showing paired as-released head-to-head runs and unaligned log-loss and Brier gaps to closing markets](docs/assets/alcaraz-models.svg)
 
-Across 29 external repositories and papers audited through December 2026, paired head-to-head runs put Alcaraz 5.0 ahead of every public model as released (`tennis_elo` leak-fixed −0.0118, BuildOak −0.0121, `tennis-ai` as shipped −0.0128 / walk-forward −0.0160, plus derived 2024–2025 contrasts on 5,270 matches vs [UTS](https://github.com/mcekovic/tennis-crystal-ball) −0.0336 and [Ingram](https://github.com/martiningram/tennis_bayes_point_based) −0.0531). Screened self-reported models are kept strictly separate on their own market windows (*unaligned — not paired wins*); exact commit SHAs, leak teardowns, Advaygupta's tier-mix breakdown, and odds-input exclusions live in [docs/BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md) and [screened_models_2026_12.json](docs/benchmarks/screened_models_2026_12.json).
+Across 29 external repositories and papers audited through December 2026, paired head-to-head runs put Alcaraz 5.0 ahead of every public stats-only model we could score on the same matches (`tennis_elo` leak-fixed −0.0118, BuildOak −0.0121, `tennis-ai` as shipped −0.0128 / walk-forward −0.0160, plus derived 2024–2025 contrasts on 5,270 matches vs [UTS](https://github.com/mcekovic/tennis-crystal-ball) −0.0336 and [Ingram](https://github.com/martiningram/tennis_bayes_point_based) −0.0531). Screened self-reported models are kept strictly separate on their own market windows (*unaligned — not paired wins*); exact commit SHAs, leak teardowns, Advaygupta's tier-mix breakdown, and odds-input exclusions live in [docs/BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md) and [screened_models_2026_12.json](docs/benchmarks/screened_models_2026_12.json).
 
 On 2022–2025 out-of-sample tests, the decoupled BO3 props head scores 0.6446 on `≥1 TB` vs 0.6663 base rate (4.98 MAE, 8,488 matches, [receipt](docs/benchmarks/v5_props_2022_2025.json)), and `I20` completion risk reaches 0.607 match-level AUC overall / 0.580 ATP Tour (54,017 matches, [receipt](docs/benchmarks/v5_hazard_2022_2025.json)).
 
 ## Frozen 2026 test
 
-After tagging `v5.0.0-prefreeze` ([`6df41b3`](https://github.com/riddlejack/Alcaraz/commit/6df41b39b160a14834a1437b98ed34984349629d)), V5 ran once on ATP 2026 using frozen `2025-12-30` `Option C` weights and zero retuning. This test is **retrospective** (frozen before scoring, not prospective): matches had already finished, Jan–Aug files sat on local disk during development, and only Aug–Nov results arrived after the freeze.
+After tagging `v5.0.0-prefreeze` ([`6df41b3`](https://github.com/riddlejack/Alcaraz/commit/6df41b39b160a14834a1437b98ed34984349629d)), V5 ran once on ATP 2026 using `Option C` weights trained through `2025-12-30` and zero retuning. This test is **retrospective** (frozen before scoring, not prospective): matches had already finished, Jan–Aug files sat on local disk during development, and only Aug–Nov results arrived after the freeze. Across all 58 completed 2026 tour finals it picked 38 winners (basic Elo: 41).
 
 ![Frozen one-shot 2026 ATP evaluation showing log loss across Tranche 1, Tranche 2A, Tranche 2B, and full year](docs/assets/alcaraz-2026.svg)
 
@@ -102,15 +102,15 @@ https://github.com/user-attachments/assets/1095693a-0755-4327-9e9c-451894451475
 
 ## Docs and layout
 
-Alcaraz 5.0 covers ATP men's singles only (74k lines of Python; see [CONTRIBUTING.md](CONTRIBUTING.md)).
+Alcaraz 5.0 covers ATP men's singles only (75k lines of Python; see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 - **`src/`:** Engine, Kalman V1–V2.5, V3–V5 modules, live updater, and `alcaraz` / `tennislab` CLI.
 - **`configs/`, `data/`:** Configs, synthetic fixtures (`data/sample_v5/`), and registries (`data/registries/`); local weights stay in `data/models/`.
-- **`tests/`, `tools/`:** 997 offline and planted-leak tests, deterministic SVG figure renderers, and `make numbers`.
+- **`tests/`, `tools/`:** 1,023 offline and planted-leak tests, deterministic SVG figure renderers, and `make numbers`.
 - **`docs/`:** [V5_DETAILS.md](docs/V5_DETAILS.md), [2026_EVALUATION.md](docs/2026_EVALUATION.md), [BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md), [MARKET_EFFICIENCY.md](docs/MARKET_EFFICIENCY.md), [METHODS.md](docs/METHODS.md), [RESULTS.md](docs/RESULTS.md), [DATA.md](docs/DATA.md), [live.md](docs/live.md), and `docs/benchmarks/`.
 
 ## License and data
 
 Code and synthetic fixtures (`data/sample_v5/**`) are MIT licensed ([LICENSE](LICENSE)). Historical match records come from Jeff Sackmann / Tennis Abstract (`CC BY-NC-SA 4.0`); upstream bulk GitHub repos went 404 around June 2026, so benchmarks read a local `ARCHIVE01` mirror (not redistributed).
 
-Post-June 2026 benchmark aggregates in `blind_2026_v5.json` use [TennisMyLife](https://stats.tennismylife.org/tennis-match-database) under its **non-commercial only** (not MIT) terms. The published `models-v5-2026-12-15-r2` bundle (`data/models/v5/`, kept out of Git; **zero** TennisMyLife rows) is released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only) from `ARCHIVE01` (`2a1ef3a848210f1067657e3399980365d734f8134463ab4114b67ef8c3d47bb4`), Tennis Abstract (`2026-09-14`–`2026-09-16` and `2026-12-16`–`2026-12-17` UTC), and Wikipedia Challenger tier labels (`CC BY-SA 4.0`; revs `1389758965`, `1392058429`); the optional live updater also reads Wikipedia draws. It carries learned weights, compacted numeric player-state floats, and basic player bios/IDs only — no raw match rows, scores, or boxscores. Full terms and attribution live in [DATA_LICENSES.md](DATA_LICENSES.md) and [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md). The XGBoost benchmark adapts [buildoak/tennis-xgboost-autoresearch](https://github.com/buildoak/tennis-xgboost-autoresearch).
+Post-June 2026 benchmark aggregates in `blind_2026_v5.json` use [TennisMyLife](https://stats.tennismylife.org/tennis-match-database) under its **non-commercial only** (not MIT) terms. The published `models-v5-2026-12-15-r3` bundle (`data/models/v5/`, kept out of Git; **zero** TennisMyLife rows) is released under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only) from `ARCHIVE01` (`2a1ef3a848210f1067657e3399980365d734f8134463ab4114b67ef8c3d47bb4`), Tennis Abstract (`2026-09-14`–`2026-09-16` and `2026-12-16`–`2026-12-17` UTC), and Wikipedia Challenger tier labels (`CC BY-SA 4.0`; revs `1389758965`, `1392058429`); the optional live updater also reads Wikipedia draws. It carries learned weights, one row of rounded summaries per player (or per player and surface, or player and event), and basic player bios/IDs only — no match rows, match dates, scores, boxscores, or head-to-head table. Full terms and attribution live in [DATA_LICENSES.md](DATA_LICENSES.md) and [docs/MODEL_RELEASE.md](docs/MODEL_RELEASE.md). The XGBoost benchmark adapts [buildoak/tennis-xgboost-autoresearch](https://github.com/buildoak/tennis-xgboost-autoresearch).
