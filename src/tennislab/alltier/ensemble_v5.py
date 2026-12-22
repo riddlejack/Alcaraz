@@ -38,7 +38,15 @@ import numpy as np
 from catboost import CatBoostClassifier, CatBoostError, Pool
 from sklearn.ensemble import HistGradientBoostingClassifier
 
-from tennislab.alltier import ensemble_v3, ensemble_v4, hazard_v5, pool, props_v5, state_v5
+from tennislab.alltier import (
+    ensemble_v3,
+    ensemble_v4,
+    hazard_v5,
+    pool,
+    props_v5,
+    state_v5,
+    tournaments_v5,
+)
 from tennislab.alltier.format_v5 import fair_american_odds, fair_decimal_odds
 from tennislab.alltier.source import day_iso, iso_day
 from tennislab.chain.common import ChainError
@@ -1300,8 +1308,8 @@ class V5Bundle:
         entry_a: state_v5.PlayerEntry,
         entry_b: state_v5.PlayerEntry,
         *,
-        surface: str = "Hard",
-        best_of: int = 3,
+        surface: str | None = None,
+        best_of: int | None = None,
         indoor: bool | None = None,
         tournament: str | None = None,
         match_date: str | None = None,
@@ -1312,8 +1320,13 @@ class V5Bundle:
     ) -> MatchPrediction:
         if entry_a.player_id == entry_b.player_id:
             raise ValueError(f"Cannot predict a player against themselves: {entry_a.name}")
+        if best_of is None:
+            slam = tier.strip().lower() == "tour" and tournaments_v5.is_slam(tournament)
+            best_of = 5 if slam else 3
         if best_of not in (3, 5):
             raise ValueError(f"best_of must be 3 or 5, got {best_of}")
+        if surface is None:
+            surface = tournaments_v5.surface_for(tournament, tier)
         surf_norm = surface.strip().capitalize()
         if surf_norm not in state_v5.SURFACES:
             raise ValueError(f"surface must be one of {state_v5.SURFACES}, got {surface!r}")
@@ -1642,8 +1655,8 @@ def predict_match(
     player_a: str,
     player_b: str,
     *,
-    surface: str = "hard",
-    best_of: int = 3,
+    surface: str | None = None,
+    best_of: int | None = None,
     indoor: bool | None = None,
     tournament: str | None = None,
     date: str | None = None,
@@ -1655,7 +1668,11 @@ def predict_match(
     precedence_matches: Sequence[state_v5.MatchRecord] = (),
     tourney_id: str | None = None,
 ) -> MatchPrediction:
-    """Predict a single tennis match with Alcaraz 5.0 (or the MIT synthetic demo bundle)."""
+    """Predict a single tennis match with Alcaraz 5.0 (or the MIT synthetic demo bundle).
+
+    With ``surface`` or ``best_of`` left out, they follow ``tournament`` (hard court and best of
+    three when no tournament is named). An unknown tournament without a surface raises an error.
+    """
     loaded = (
         bundle if bundle is not None else V5Bundle.load(resolve_bundle_dir(model_dir, demo=demo))
     )

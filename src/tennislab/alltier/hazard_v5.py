@@ -18,7 +18,7 @@ import numpy as np
 from scipy import optimize
 from scipy.special import expit, logit
 
-from tennislab.alltier import table
+from tennislab.alltier import public_state, table
 from tennislab.alltier.source import EPOCH_ORDINAL
 
 PLAYED_UNSPLIT: int = 6
@@ -749,7 +749,9 @@ class HazardStreamV5:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> HazardStreamV5:
-        """Restore streaming state from :meth:`to_dict`."""
+        """Restore streaming state from :meth:`to_dict` or a public summary."""
+        if data.get("schema") == public_state.HAZARD_SCHEMA:
+            data = public_state.expand_hazard(data)
         stream = cls()
         players = data.get("players", {})
         for pid_str, entry in players.items():

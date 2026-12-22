@@ -50,7 +50,16 @@ from typing import Any
 
 import numpy as np
 
-from tennislab.alltier import features_v3, features_v4, kalman_v2, kalman_v25, pointmodel, table
+from tennislab.alltier import (
+    features_v3,
+    features_v4,
+    kalman_v2,
+    kalman_v25,
+    pointmodel,
+    public_state,
+    table,
+    tournaments_v5,
+)
 from tennislab.alltier.source import (
     EPOCH_ORDINAL,
     FAMILIES,
@@ -3715,6 +3724,8 @@ class V5StreamBundle:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> V5StreamBundle:
+        if data.get("schema") == public_state.STATE_SCHEMA:
+            data = public_state.expand_state(data)
         bundle = cls(cutoff_day=int(data.get("cutoff_day", 0)))
         bundle.k25.load_dict(data["k25"])
         bundle.k2.load_dict(data["k2"])
@@ -4407,6 +4418,7 @@ def infer_tournament_defaults(
         return None, None, lvl, ds, ind
     clean = _strip_tourney_suffix_ci(tournament)
     norm = _INFERENCE_TOURNEY_ALIASES.get(_normalize_name(clean), _normalize_name(clean))
+    norm = tournaments_v5.canonical_name(clean) or norm
     vinfo = venue_by_name.get(norm) if venue_by_name else None
     vc = vinfo[0] if vinfo is not None else None
     lvl = vinfo[1] if vinfo is not None else ("G" if best_of == 5 else "A")

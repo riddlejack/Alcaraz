@@ -119,7 +119,10 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     predict.add_argument("player_a", nargs="?", help="first player name (e.g. 'Alcaraz')")
     predict.add_argument("player_b", nargs="?", help="second player name (e.g. 'Sinner')")
     predict.add_argument(
-        "--surface", default="hard", help="court surface: hard, clay, grass, or carpet"
+        "--surface",
+        default=None,
+        help="court surface: hard, clay, grass, or carpet (default: the --tournament's own "
+        "surface; hard when no tournament is named)",
     )
     predict.add_argument(
         "--best-of",
@@ -301,6 +304,7 @@ def _cmd_predict(args: argparse.Namespace) -> int:
     import os
     from pathlib import Path
 
+    from tennislab.alltier import tournaments_v5
     from tennislab.alltier.ensemble_v5 import V5Bundle, resolve_bundle_dir
     from tennislab.alltier.format_v5 import format_match_card, format_resolution_error
     from tennislab.alltier.state_v5 import PlayerResolutionError
@@ -332,16 +336,15 @@ def _cmd_predict(args: argparse.Namespace) -> int:
         print(f"alcaraz predict: {error}", file=sys.stderr)
         return 2
 
-    slam_names = {"australian open", "roland garros", "french open", "wimbledon", "us open"}
-
-    def _resolve_best_of(explicit: int | None, tournament: str | None, tier: str) -> int:
-        if explicit is not None:
-            return explicit
-        if tier.strip().lower() == "tour" and tournament:
-            t_norm = " ".join(tournament.strip().lower().replace("-", " ").split())
-            if t_norm in slam_names:
-                return 5
-        return 3
+    def _note_surface(surface: str | None, tournament: str | None, tier: str) -> None:
+        name = tournaments_v5.canonical_name(tournament)
+        usual = tournaments_v5.TOURNEY_SURFACE.get(name or "")
+        if surface and usual and tier != "challenger" and surface.strip().lower() != usual.lower():
+            print(
+                f"alcaraz predict: note: {tournament} is played on {usual.lower()}; "
+                f"using {surface.strip().lower()} as you asked",
+                file=sys.stderr,
+            )
 
     use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
     ascii_only = _stdout_needs_ascii()
@@ -379,13 +382,13 @@ def _cmd_predict(args: argparse.Namespace) -> int:
                         ind_cell = _parse_bool_cell(row.get("indoor"))
                         row_tier = (row.get("tier") or args.tier).strip() or args.tier
                         row_tourn = (row.get("tournament") or "").strip() or args.tournament
+                        row_surface = (row.get("surface") or "").strip() or args.surface
+                        _note_surface(row_surface, row_tourn, row_tier)
                         pred = bundle.predict(
                             pa,
                             pb,
-                            surface=(row.get("surface") or args.surface).strip() or args.surface,
-                            best_of=_resolve_best_of(
-                                int(bo_cell) if bo_cell else args.best_of, row_tourn, row_tier
-                            ),
+                            surface=row_surface,
+                            best_of=int(bo_cell) if bo_cell else args.best_of,
                             indoor=args.indoor if ind_cell is None else ind_cell,
                             tournament=row_tourn,
                             match_date=(row.get("date") or "").strip() or args.date,
@@ -417,11 +420,12 @@ def _cmd_predict(args: argparse.Namespace) -> int:
                 )
             return 0
 
+        _note_surface(args.surface, args.tournament, args.tier)
         pred = bundle.predict(
             args.player_a,
             args.player_b,
             surface=args.surface,
-            best_of=_resolve_best_of(args.best_of, args.tournament, args.tier),
+            best_of=args.best_of,
             indoor=args.indoor,
             tournament=args.tournament,
             match_date=args.date,
