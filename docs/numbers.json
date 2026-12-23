@@ -28,7 +28,8 @@
     "v5props": "docs/benchmarks/v5_props_2022_2025.json",
     "v5haz": "docs/benchmarks/v5_hazard_2022_2025.json",
     "b26v5": "docs/benchmarks/blind_2026_v5.json",
-    "gs26": "docs/benchmarks/grand_slams_2026_v5.json"
+    "gs26": "docs/benchmarks/grand_slams_2026_v5.json",
+    "aud": "docs/benchmarks/audit_2026_12.json"
   },
   "pages": [
     {
@@ -523,6 +524,36 @@
           "context": "Across 29 external repositories and papers audited through December 2026,",
           "text": "−0.0531",
           "value": "{{v5:uts_ingram_derived/current_minus_ingram|s4}}"
+        },
+        {
+          "context": "Across 21,361 matches (2017–2025),",
+          "text": "84",
+          "value": "{{aud:elo_gap_closed_pct/readme_low|int}}"
+        },
+        {
+          "context": "Across 21,361 matches (2017–2025),",
+          "text": "88%",
+          "value": "{{aud:elo_gap_closed_pct/readme_high|int}}%"
+        },
+        {
+          "context": "Keep the model updated.",
+          "text": "0.015",
+          "value": "{{aud:never_updated_in_2026/readme_loss|f3}}"
+        },
+        {
+          "context": "Across 29 external repositories and papers audited through December 2026,",
+          "text": "−0.0047",
+          "value": "{{aud:buildoak_like_for_like/v5_minus_buildoak|s4}}"
+        },
+        {
+          "context": "Across 29 external repositories and papers audited through December 2026,",
+          "text": "0.003",
+          "value": "{{aud:umbertolonardo_tennis_prediction_model/readme_behind_low|f3}}"
+        },
+        {
+          "context": "Across 29 external repositories and papers audited through December 2026,",
+          "text": "0.0035",
+          "value": "{{aud:umbertolonardo_tennis_prediction_model/readme_behind_high|f4}}"
         }
       ]
     },

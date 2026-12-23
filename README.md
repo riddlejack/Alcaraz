@@ -2,7 +2,7 @@
 
 **State-of-the-art open-source ATP tennis forecasting from public stats alone.**
 
-Alcaraz 5.0 predicts men's singles match winners, best-of-3 props, and match completion risk with no betting odds, injury reports, or scouting notes. Across 21,361 matches (2017–2025), it closes 91.2% of the gap from Elo to Pinnacle (90.5% on a strict two-day lag) and beats every public stats-only model we tested, yet still trails the closing line. Trained only on matches through 2025, it picked **367 of 485 Grand Slam match winners (75.7%)** and called all **4 of 4 Grand Slam finals** in 2026.
+Alcaraz 5.0 predicts men's singles match winners, best-of-3 props, and match completion risk with no betting odds, injury reports, or scouting notes. Across 21,361 matches (2017–2025), it closes 84–88% of the gap from a well-tuned Elo to Pinnacle (91.2% from the basic Elo in our tables, 90.5% on a strict two-day lag) and beats every public stats-only model we tested, yet still trails the closing line. Trained only on matches through 2025, it picked **367 of 485 Grand Slam match winners (75.7%)** and called all **4 of 4 Grand Slam finals** in 2026.
 
 [Quick start](#quick-start) · [Results](#results) · [2026 test](#frozen-2026-test) · [How it works](#how-it-works) · [Can you bet it?](#can-you-bet-it) · [Film](#explainer-film) · [License](#license-and-data)
 
@@ -17,6 +17,8 @@ uv run alcaraz predict "Player A" "Player B" --surface hard --demo
 ```
 
 *Once `make setup` finishes, the demo prediction runs offline in seconds on the bundled synthetic fixture (`data/sample_v5/`).*
+
+**Keep the model updated.** Without new results it loses about 0.015 log loss within a season. The download was trained through 15 December 2026, so don't score it on earlier seasons.
 
 **Using real players offline:** Trained weights stay out of Git, and a compact (`~7 MB`), pickle-free Alcaraz 5.0 bundle (`models-v5-2026-12-15-r3`, pure-JSON HGB, zero `.joblib`, cutoff `2026-12-15`, player summaries with no match records) is published separately on [GitHub Releases](https://github.com/riddlejack/Alcaraz/releases/tag/models-v5-2026-12-15-r3) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use only). Pull and verify it in one command with `uv run alcaraz pull-weights`, step it forward later with `alcaraz update-v5`, or train from scratch with `alcaraz train-v5`.
 
@@ -59,7 +61,7 @@ Every rung above uses a strict two-day lag (`D−2`) except `Option C` (earlier 
 
 ![Unified comparison of Alcaraz 5.0 against 29 audited public ATP tennis models showing paired as-released head-to-head runs and unaligned log-loss and Brier gaps to closing markets](docs/assets/alcaraz-models.svg)
 
-Across 29 external repositories and papers audited through December 2026, paired head-to-head runs put Alcaraz 5.0 ahead of every public stats-only model we could score on the same matches (`tennis_elo` leak-fixed −0.0118, BuildOak −0.0121, `tennis-ai` as shipped −0.0128 / walk-forward −0.0160, plus derived 2024–2025 contrasts on 5,270 matches vs [UTS](https://github.com/mcekovic/tennis-crystal-ball) −0.0336 and [Ingram](https://github.com/martiningram/tennis_bayes_point_based) −0.0531). Screened self-reported models are kept strictly separate on their own market windows (*unaligned — not paired wins*); exact commit SHAs, leak teardowns, Advaygupta's tier-mix breakdown, and odds-input exclusions live in [docs/BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md) and [screened_models_2026_12.json](docs/benchmarks/screened_models_2026_12.json).
+Across 29 external repositories and papers audited through December 2026, paired head-to-head runs put Alcaraz 5.0 ahead of every public stats-only model we could score on the same matches (`tennis_elo` leak-fixed −0.0118, BuildOak −0.0121 as published and about −0.0047 like for like, `tennis-ai` as shipped −0.0128 / walk-forward −0.0160, plus derived 2024–2025 contrasts on 5,270 matches vs [UTS](https://github.com/mcekovic/tennis-crystal-ball) −0.0336 and [Ingram](https://github.com/martiningram/tennis_bayes_point_based) −0.0531). The closest public rival we have found, [umbertolonardo/tennis-prediction-model](https://github.com/umbertolonardo/tennis-prediction-model), is about 0.003 to 0.0035 log loss behind. Screened self-reported models are kept strictly separate on their own market windows (*unaligned — not paired wins*); exact commit SHAs, leak teardowns, Advaygupta's tier-mix breakdown, and odds-input exclusions live in [docs/BENCHMARK_SCREENING.md](docs/BENCHMARK_SCREENING.md) and [screened_models_2026_12.json](docs/benchmarks/screened_models_2026_12.json).
 
 On 2022–2025 out-of-sample tests, the decoupled BO3 props head scores 0.6446 on `≥1 TB` vs 0.6663 base rate (4.98 MAE, 8,488 matches, [receipt](docs/benchmarks/v5_props_2022_2025.json)), and `I20` completion risk reaches 0.607 match-level AUC overall / 0.580 ATP Tour (54,017 matches, [receipt](docs/benchmarks/v5_hazard_2022_2025.json)).
 

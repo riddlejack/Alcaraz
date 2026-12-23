@@ -1,0 +1,55 @@
+{
+ "about": "Summary figures from the December 2026 audit of the public claims (no match rows). Log-loss differences: minus means Alcaraz 5.0 Option C is better. Intervals are 95% block bootstrap.",
+ "elo_gap_closed_pct": {
+  "basic_elo_in_our_tables": 91.2,
+  "plain_all_tier_elo_k32": 87.8,
+  "tennis_abstract_elo": 87.3,
+  "tennis_abstract_elo_recalibrated": 84.4,
+  "tuned_elo_of_umbertolonardo": 84.6,
+  "readme_low": 84,
+  "readme_high": 88
+ },
+ "umbertolonardo_tennis_prediction_model": {
+  "repo": "https://github.com/umbertolonardo/tennis-prediction-model",
+  "as_of": "2026-11-07",
+  "v5_minus_rival_2022_2025": {
+   "n": 10347,
+   "delta": -0.0029,
+   "interval_95": [
+    -0.0053,
+    -0.0006
+   ]
+  },
+  "v5_minus_rival_2017_2025": {
+   "n": 21361,
+   "delta": -0.0035,
+   "interval_95": [
+    -0.005,
+    -0.0019
+   ]
+  },
+  "v5_minus_rival_2015_2016": {
+   "delta": -0.0013,
+   "note": "within noise"
+  },
+  "readme_behind_low": 0.003,
+  "readme_behind_high": 0.0035
+ },
+ "buildoak_like_for_like": {
+  "note": "BuildOak fed the same lower-tier files, on its own clock. A lab-built variant, not a released model.",
+  "v5_minus_buildoak": -0.0047,
+  "check_by_second_auditor_2017_2024": -0.0049
+ },
+ "never_updated_in_2026": {
+  "n": 2540,
+  "note": "The 30 December 2025 bundle without new results against daily updates.",
+  "log_loss_never_updated": 0.6118,
+  "log_loss_daily": 0.5963,
+  "loss": 0.0155,
+  "interval_95": [
+   0.0042,
+   0.0271
+  ],
+  "readme_loss": 0.015
+ }
+}
